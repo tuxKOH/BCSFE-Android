@@ -1,6 +1,6 @@
 # Regional BCData snapshots
 
-Snapshot checked on 2026-11-13, against BCSFE-Python `85fb94c` and BCData commit
+Snapshot checked on 2026-11-28, against BCSFE-Python `85fb94c` and BCData commit
 `8644713249966c10a880e056c2f3e58fe21cd4a3`. These releases were extracted from
 the official regional APKs using the BCData README workflow because upstream
 metadata has not listed them yet. Upstream source checkouts and caches stay
@@ -10,7 +10,7 @@ outside this repository.
 | --- | --- | --- | --- |
 | JP | 16.0.3 | 888 | 352 |
 | EN | 15.7.0 | 882 | 349 |
-| TW | 15.7.0 | 882 | 349 |
+| TW | 15.7.1 | 882 | 349 |
 | KR | 15.7.0 | 882 | 349 |
 
 Source: <https://git.battlecatsmodding.org/fieryhenry/BCData>.
@@ -99,6 +99,22 @@ See [the native loading investigation](new-save-crash-2026-11.md) for the
 version-specific fixtures and explicit repair behavior, and
 [the emulator CLI](battlecats-cli.md) for reproducible game loading checks.
 Future format updates must include native loading, beyond upstream comparisons.
+
+## TW 15.7.1 update on 2026-11-28 (1.5.2)
+
+Upstream BCData and Python parser revisions are unchanged. The official
+TW 15.7.1 archive (1507010) was downloaded with apkdown, merged using BCData's
+APKEditor and extracted with tbctk-asset. Both DataLocal (8,959 files) and
+resLocal (1,131 files) match TW 15.7.0 byte for byte. Source archive digest,
+tool revisions and extraction provenance are recorded in game_data_sources.json.
+The supported ceiling, new-save factory, transfer requests and version conversion
+support TW 15.7.1; its native save format remains 15.7.0 (150700), so the
+factory and conversion menu use 150700 while network client metadata uses 150701.
+A native test rejected a 150701 header with an update dialog even in 15.7.1.
+JP remains 16.0.3 and EN/KR remain 15.7.0.
+
+See [the consumable corruption investigation](consumable-layout-2026-11.md)
+for the independently reproduced Catfruit offset bug and bounded-write tests.
 
 ## JP 16.0.3 update on 2026-11-13 (1.5.1)
 

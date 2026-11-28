@@ -1,5 +1,5 @@
 {
-  "checked_on": "2026-11-13",
+  "checked_on": "2026-11-28",
   "method": "APK extraction following the BCData README; these versions are not yet in upstream metadata",
   "recipe": "https://git.battlecatsmodding.org/fieryhenry/BCData",
   "bcdata_commit": "8644713249966c10a880e056c2f3e58fe21cd4a3",
@@ -22,11 +22,11 @@
       "archive_sha256": "56b487c5c0c61a64344fb89198e86fd794aa2ef7219ea6e95b9c5dbb2e0bc1b6"
     },
     "tw": {
-      "version": "15.7.0",
+      "version": "15.7.1",
       "package_name": "jp.co.ponos.battlecatstw",
-      "version_code": 1507000,
+      "version_code": 1507010,
       "provider": "APKPure via apkdown",
-      "archive_sha256": "21683c90234692ec2df80bdaaf0f0d7a46ba07e315f003bc1cd315f863f1ebb5"
+      "archive_sha256": "3b4c1d08602ff4d58164496dcfa31dee219d9dc51a9fa2fe4f54b88b2251dc32"
     },
     "kr": {
       "version": "15.7.0",
@@ -48,5 +48,5 @@
     }
   },
   "upstream_parser": "85fb94cbf00c6a74dbef58932610fb94ec8f7495",
-  "extraction_note": "16.0.3: BCData APKEditor merge and tbctk-asset extract_some (DataLocal/resLocal). Both packs are byte-identical to the previously verified JP 16.0.1 snapshot."
+  "extraction_note": "16.0.3: BCData APKEditor merge and tbctk-asset extract_some (DataLocal/resLocal). Both packs are byte-identical to the previously verified JP 16.0.1 snapshot. TW 15.7.1: official archive extracted with the same BCData workflow; DataLocal and resLocal are byte-identical to TW 15.7.0."
 }

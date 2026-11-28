@@ -15,7 +15,7 @@ import hashlib
 import json
 from pathlib import Path
 
-VERSIONS = {"en": "15.7.0", "jp": "16.0.3", "tw": "15.7.0", "kr": "15.7.0"}
+VERSIONS = {"en": "15.7.0", "jp": "16.0.3", "tw": "15.7.1", "kr": "15.7.0"}
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -86,7 +86,7 @@ def generate(cache: Path):
         snapshots.append(f"    private static final Snapshot {key.upper()} = new Snapshot({value}, "
                          + ", ".join((buy, picture, drops, limits, gifts, talents, missions, maps, schemes, orbs)) + ");")
         destination = manifest["regions"] if key == region else manifest["historical"]
-        destination[key] = {"version": version, "cat_count": len(unit), "orb_count": len(orb_rows), "sha256": hashes}
+        destination[key] = {"version": version, "save_version": 150700 if region == "tw" and version == "15.7.1" else value, "cat_count": len(unit), "orb_count": len(orb_rows), "sha256": hashes}
 
     source = '''package io.github.tuxkoh.bcsfe.core;
 

@@ -16,11 +16,25 @@ public final class GameDataProbe {
             System.out.println("Repaired native trailer: region="+save.region().code()+", version="+save.gameVersion());
             return;
         }
+        if(args.length==3&&"--consumables".equals(args[0])){
+            byte[] source=Files.readAllBytes(Path.of(args[1]));Path out=Path.of(args[2]);Files.createDirectories(out);
+            SaveDocument original=SaveDocument.open(source);
+            Files.writeString(out.resolve("catfruit.csv"),java.util.Arrays.toString(original.catfruit()));
+            if(!java.util.Arrays.equals(source,original.toBytes()))throw new AssertionError("Import changed source");
+            for(int index=0;index<29;index++){
+                SaveDocument edit=SaveDocument.open(source);edit.setCatfruit(index,0);
+                Files.write(out.resolve("catfruit-"+index+".save"),edit.toBytes());
+            }
+            original.setAllCatfruit(998);Files.write(out.resolve("catfruit-all.save"),original.toBytes());return;
+        }
         if(args.length==3&&"--items".equals(args[0])){
             byte[] source=Files.readAllBytes(Path.of(args[1]));
             Path out=Path.of(args[2]);Files.createDirectories(out);
             SaveDocument save=SaveDocument.open(source);
             Files.write(out.resolve("roundtrip.save"),save.toBytes());
+            save.setPlatinumTickets(6);save.setLegendTickets(2);save.setPlatinumShards(8);
+            Files.write(out.resolve("special-tickets.save"),save.toBytes());
+            save=SaveDocument.open(source);
             save.setLeadership(117);
             Files.write(out.resolve("leadership.save"),save.toBytes());
             for(int grade:new int[]{3,4,-1}){
@@ -108,7 +122,7 @@ public final class GameDataProbe {
             for(int i=0;i<GameDataRules.rankGiftCount(region,gv);i++)rules.append("gift,").append(i).append(',').append(GameDataRules.rankGiftThreshold(region,gv,i)).append('\n');
             Files.writeString(out.resolve(code+"-rules.csv"),rules);
             for(int version:new int[]{150501,150601,150700,150701,150702,150703,150704,160000,160001,160002}){
-                if(!GameVersions.supported(region,version)||version==gv)continue;
+                if(!GameVersions.supported(region,version)||version>GameVersions.latestSaveVersion(region)||version==gv)continue;
                 SaveDocument intermediate=SaveDocument.open(source);
                 intermediate.convertGameVersion(version);
                 byte[] imported=intermediate.toBytes();

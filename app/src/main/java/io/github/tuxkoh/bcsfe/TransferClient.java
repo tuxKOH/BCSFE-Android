@@ -158,7 +158,7 @@ final class TransferClient {
         String password=payload.getString("password");
         return new Authentication(requestToken(document,iq,password),password);
     }
-    private static String requestToken(io.github.tuxkoh.bcsfe.core.SaveDocument document,String iq,String password)throws Exception{JSONObject client=clientInfo(document.region().code(),document.gameVersion());client.put("password",password).put("accountCode",iq);JSONObject token=postAccountJson(endpoints.auth+"/v1/tokens",client,iq,null);String auth=token.optJSONObject("payload")==null?"":token.getJSONObject("payload").optString("token","");if(auth.isEmpty())throw new IllegalStateException("Token request failed");return auth;}
+    private static String requestToken(io.github.tuxkoh.bcsfe.core.SaveDocument document,String iq,String password)throws Exception{JSONObject client=clientInfo(document);client.put("password",password).put("accountCode",iq);JSONObject token=postAccountJson(endpoints.auth+"/v1/tokens",client,iq,null);String auth=token.optJSONObject("payload")==null?"":token.getJSONObject("payload").optString("token","");if(auth.isEmpty())throw new IllegalStateException("Token request failed");return auth;}
     /** Creates a writable copy without authenticating or modifying the source account. */
     static ReplacementSave createReplacementCopy(byte[] source,io.github.tuxkoh.bcsfe.core.SaveDocument.Region region) throws Exception {
         io.github.tuxkoh.bcsfe.core.SaveDocument replacement=region==null
@@ -184,11 +184,19 @@ final class TransferClient {
         long accountCreatedAt;try{accountCreatedAt=document.accountCreatedAt();}catch(RuntimeException unavailable){accountCreatedAt=0;}
         JSONObject body=new JSONObject().put("accountCode",inquiry).put("accountCreatedAt",accountCreatedAt).put("nonce",randomHex(32));JSONObject user=postAccountJson(endpoints.auth+"/v1/users",body,inquiry,null);JSONObject payload=user.optJSONObject("payload");if(payload==null)throw new IllegalStateException("Password creation failed");
         String password=payload.optString("password","");String refresh=payload.optString("passwordRefreshToken","");String account=payload.optString("accountCode",inquiry);if(password.isEmpty()||refresh.isEmpty())throw new IllegalStateException("Password creation failed");document.setInquiryCode(account);document.setPasswordRefreshToken(refresh);if(user.has("timestamp"))try{document.setAccountCreatedAt(user.getLong("timestamp"));}catch(RuntimeException unavailable){}document.setShowBanMessage(false);
-        JSONObject client=clientInfo(document.region().code(),document.gameVersion());client.put("password",password).put("accountCode",account);JSONObject token=postAccountJson(endpoints.auth+"/v1/tokens",client,account,null);String auth=token.optJSONObject("payload")==null?"":token.getJSONObject("payload").optString("token","");if(auth.isEmpty())throw new IllegalStateException("Token request failed");try{synchronizeManagedItems(document,auth);}catch(Exception ignored){}
+        JSONObject client=clientInfo(document);client.put("password",password).put("accountCode",account);JSONObject token=postAccountJson(endpoints.auth+"/v1/tokens",client,account,null);String auth=token.optJSONObject("payload")==null?"":token.getJSONObject("payload").optString("token","");if(auth.isEmpty())throw new IllegalStateException("Token request failed");try{synchronizeManagedItems(document,auth);}catch(Exception ignored){}
         JSONObject key=getJson(endpoints.save+"/v2/save/key?nonce="+randomHex(32),"Bearer "+auth).optJSONObject("payload");if(key==null||key.optString("key","").isEmpty())throw new IllegalStateException("Save key request failed");
         return new AccountResult(password);
     }
     private static void synchronizeManagedItems(io.github.tuxkoh.bcsfe.core.SaveDocument document,String auth) throws Exception {JSONObject body=new JSONObject().put("catfoodAmount",document.catFood()).put("isPaid",true).put("legendTicketAmount",document.legendTickets()).put("nonce",randomHex(32)).put("platinumTicketAmount",document.platinumTickets()).put("rareTicketAmount",document.rareTickets());String[] signed=accountHeaders(document.inquiryCode(),body.toString());String[] headers=new String[signed.length+1];System.arraycopy(signed,0,headers,0,signed.length);headers[headers.length-1]="Authorization: Bearer "+auth;JSONObject response=postJson(endpoints.managed+"/v1/managed-items",body,headers);if(response.optInt("statusCode",0)!=1)throw new IllegalStateException("Managed item upload failed");}
+    private static JSONObject clientInfo(io.github.tuxkoh.bcsfe.core.SaveDocument document) throws Exception {
+        String region=document.region().code();
+        // The network client follows the TW patch release even though its
+        // native serializer still writes the 15.7.0 format version.
+        int version="tw".equals(region)&&latestTransferVersion(region)==150701
+                ?150701:document.gameVersion();
+        return clientInfo(region,version);
+    }
     private static JSONObject clientInfo(String region) throws Exception { return clientInfo(region,latestTransferVersion(region)); }
     static int latestTransferVersion(String region) {
         return io.github.tuxkoh.bcsfe.core.GameVersions.latest(io.github.tuxkoh.bcsfe.core.SaveDocument.Region.fromCode(region));

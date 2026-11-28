@@ -35,9 +35,21 @@ def main():
                     return core.SaveFile(core.Data(raw))
 
                 save = load((ROOT / f"app/src/main/assets/new_saves/{region}.save").read_bytes())
-                save.set_gv(core.GameVersion.from_string(snapshot["version"]))
+                save.set_gv(core.GameVersion(snapshot["save_version"]))
                 save.cats.cats.extend(core.Cat.init(i) for i in range(len(save.cats.cats), snapshot["cat_count"]))
                 save.new_dialogs_2 = [80200, 100300, 110000, 90500, 90700, 0, 0]
+                # A 91000 value inside uiil1 used to find the same token twice
+                # and misidentify the legend-ticket field as another entry.
+                save.uiil1 = [(1, 91000), (2, 0)]
+                save.legend_tickets = 1
+                save.lineups.slots[0].name = "编队🐈 / にゃんこ"
+                # Purchases are nested dictionaries, not an always-empty count.
+                save.item_pack.purchases.purchases = {
+                    54: core.PurchaseSet({"pack.ordinary": core.PurchasedPack(True),
+                                          "礼包/パック": core.PurchasedPack(False)}),
+                    123456: core.PurchaseSet({}),
+                    987654: core.PurchaseSet({"x" * 1024: core.PurchasedPack(True)}),
+                }
                 save.talent_orbs.set_orb(30000, 17)  # Preserve unknown/native future IDs.
                 save.ushdshd2 = {1: [1, 2, 300], 4: []}
                 save.ushdd = {3: 1700000000.0}
@@ -72,6 +84,9 @@ def main():
                         assert parsed.behemoth_culling.serialize() == load(source).behemoth_culling.serialize()
 
                 equal("roundtrip", source)
+                save = load(source)
+                save.platinum_tickets, save.legend_tickets, save.platinum_shards = 6, 2, 8
+                equal("special-tickets", save.to_data().get_bytes())
                 save = load(source);save.leadership = 117
                 equal("leadership", save.to_data().get_bytes())
                 equipment = json.loads((Path.home() / ".local/share/bcsfe/game_data" / region /

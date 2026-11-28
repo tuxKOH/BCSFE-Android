@@ -27,9 +27,9 @@ for a one-time license key only when calculating a matching rare seed.
 
 The format core validates and rewrites the region-specific MD5 checksum and
 preserves unknown data. Current deep editors support 15.5.0 through JP 16.0.3 or
-EN/TW/KR 15.7.0, including intermediate patches such as JP 15.7.1–15.7.4 and 16.0.0.
+TW 15.7.1 or EN/KR 15.7.0, including intermediate patches such as JP 15.7.1–15.7.4 and 16.0.0.
 Intermediate patches use compatible regional BCData and keep their original save
-version. New saves use their region's latest supported
+version. TW 15.7.1 retains the native 15.7.0 save format. New saves use their region's latest supported native
 version and initialize all current cat records. Region conversion is byte-tested
 for 15.5. Version conversion supports 14.0 and 14.3 through the latest regional
 version, including the version-dependent Dojo, Enigma, and

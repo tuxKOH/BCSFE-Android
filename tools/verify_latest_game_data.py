@@ -70,7 +70,7 @@ def main():
 
             template = (ROOT / "app/src/main/assets/new_saves" / (region + ".save")).read_bytes()
             expected = load(template)
-            expected.set_gv(core.GameVersion.from_string(snapshot["version"]))
+            expected.set_gv(core.GameVersion(snapshot["save_version"]))
             expected.cats.cats.extend(core.Cat.init(i) for i in range(len(expected.cats.cats), snapshot["cat_count"]))
             # Upstream stops at marker 150300 and preserves its remaining bytes.
             # The native game needs the newer records, even for a brand-new save.
@@ -88,7 +88,7 @@ def main():
             for version in (150501, 150601, 150700, 150701, 150702, 150703, 150704, 160000, 160001, 160002):
                 major, minor, patch = map(int, snapshot["version"].split("."))
                 ceiling = major * 10000 + minor * 100 + patch
-                if version >= ceiling:
+                if version >= ceiling or version == snapshot["save_version"]:
                     continue
                 historical = json.loads((ROOT / "tools/game_data_manifest.json").read_text()).get("historical", {}).get("jp_157")
                 use_historical = region == "jp" and version <= 150704 and historical is not None

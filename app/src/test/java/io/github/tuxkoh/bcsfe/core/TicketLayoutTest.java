@@ -9,6 +9,118 @@ import java.security.MessageDigest;
 import static org.junit.Assert.*;
 
 public class TicketLayoutTest {
+    @Test public void opaqueLineupNameContainingCompleteAccountRecordsDoesNotHideRealToken() throws Exception {
+        for(SaveDocument.Region region:SaveDocument.Region.values()){
+            SaveDocument baseline=SaveDocument.fromNewSaveTemplate(Files.readAllBytes(
+                    Path.of("src/main/assets/new_saves/"+region.code()+".save")));
+            baseline.setLegendTickets(1);
+            Method legendField=SaveDocument.class.getDeclaredMethod("legendTicketOffset");legendField.setAccessible(true);
+            Method tokenField=SaveDocument.class.getDeclaredMethod("passwordRefreshTokenOffset");tokenField.setAccessible(true);
+            Method shardField=SaveDocument.class.getDeclaredMethod("platinumShardOffset");shardField.setAccessible(true);
+            int legend=(Integer)legendField.invoke(baseline),token=(Integer)tokenField.invoke(baseline);
+            byte[] source=baseline.toBytes();
+            int names=legend-4;
+            while(names>=0&&readInt(source,names)!=90900)names--;
+            assertTrue(names>=0);
+            int first=names+5;
+            assertEquals(0,readInt(source,first));
+            int end=(Integer)shardField.invoke(baseline)+9;
+            byte[] embedded=java.util.Arrays.copyOfRange(source,names,end);
+            byte[] payload=new byte[embedded.length+4096];
+            java.util.Arrays.fill(payload,(byte)0xff); // Native strings can contain arbitrary bytes.
+            System.arraycopy(embedded,0,payload,2048,embedded.length);
+            byte[] nested=new byte[source.length+payload.length];
+            System.arraycopy(source,0,nested,0,first+4);
+            putInt(nested,first,payload.length);
+            System.arraycopy(payload,0,nested,first+4,payload.length);
+            System.arraycopy(source,first+4,nested,first+4+payload.length,source.length-first-4);
+            refreshHash(nested,region);
+            SaveDocument actual=SaveDocument.open(nested);
+            assertArrayEquals(nested,actual.toBytes());
+            assertEquals(baseline.passwordRefreshToken(),actual.passwordRefreshToken());
+            assertEquals(1,actual.legendTickets());
+            assertEquals(baseline.platinumShards(),actual.platinumShards());
+            String replacement="0123456789012345678901234567890123456789";
+            actual.setPasswordRefreshToken(replacement);actual.setLegendTickets(2);
+            byte[] expected=nested.clone();
+            System.arraycopy(replacement.getBytes(StandardCharsets.US_ASCII),0,expected,token+payload.length+4,40);
+            putInt(expected,legend+payload.length,2);refreshHash(expected,region);
+            assertArrayEquals(expected,actual.toBytes());
+            // Keep scrubbed fixtures for an independent, offline upload test.
+            Path fixture=Path.of("build/opaque-name-regression/"+region.code()+".save");
+            Files.createDirectories(fixture.getParent());Files.write(fixture,nested);
+        }
+    }
+
+    @Test public void versionValueInsideAccountListResolvesOneTokenAndTheRealLegendField() throws Exception {
+        for(SaveDocument.Region region:SaveDocument.Region.values()){
+            SaveDocument baseline=SaveDocument.fromNewSaveTemplate(Files.readAllBytes(
+                    Path.of("src/main/assets/new_saves/"+region.code()+".save")));
+            baseline.setLegendTickets(1);
+            Method legendField=SaveDocument.class.getDeclaredMethod("legendTicketOffset");legendField.setAccessible(true);
+            Method tokenField=SaveDocument.class.getDeclaredMethod("passwordRefreshTokenOffset");tokenField.setAccessible(true);
+            int legend=(Integer)legendField.invoke(baseline),token=(Integer)tokenField.invoke(baseline);
+            byte[] source=baseline.toBytes();int count=source[legend+4]&255,extra=(2-count)*5;
+            byte[] repeated=new byte[source.length+extra];
+            System.arraycopy(source,0,repeated,0,legend+4);repeated[legend+4]=2;
+            repeated[legend+5]=1;putInt(repeated,legend+6,91000);
+            repeated[legend+10]=2;putInt(repeated,legend+11,0);
+            System.arraycopy(source,legend+5+count*5,repeated,legend+15,source.length-legend-5-count*5);
+            refreshHash(repeated,region);
+            SaveDocument actual=SaveDocument.open(repeated);
+            assertEquals(1,actual.legendTickets());
+            actual.setLegendTickets(2);
+            actual.setPasswordRefreshToken("0123456789012345678901234567890123456789");
+            byte[] expected=repeated.clone();putInt(expected,legend,2);
+            System.arraycopy("0123456789012345678901234567890123456789".getBytes(StandardCharsets.US_ASCII),0,
+                    expected,token+extra+4,40);refreshHash(expected,region);
+            assertArrayEquals(expected,actual.toBytes());
+        }
+    }
+
+    @Test public void platinumTicketsWalkAllNestedPurchaseRecords() throws Exception {
+        for(SaveDocument.Region region:SaveDocument.Region.values()){
+            byte[] source=SaveDocument.fromNewSaveTemplate(Files.readAllBytes(
+                    Path.of("src/main/assets/new_saves/"+region.code()+".save"))).toBytes();
+            SaveDocument baseline=SaveDocument.open(source);
+            Method skinField=SaveDocument.class.getDeclaredMethod("gamatotoSkinOffset");skinField.setAccessible(true);
+            int skin=(Integer)skinField.invoke(baseline),purchases=skin-8;
+            assertEquals(0,readInt(source,purchases));
+            java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();
+            writeInt(out,3);
+            writeInt(out,54);writeInt(out,2);
+            writePurchase(out,"pack.ordinary",true);writePurchase(out,"礼包/パック",false);
+            writeInt(out,123456);writeInt(out,0);
+            writeInt(out,987654);writeInt(out,1);
+            writePurchase(out,String.join("",java.util.Collections.nCopies(1024,"x")),true);
+            byte[] records=out.toByteArray(),expanded=new byte[source.length+records.length-4];
+            System.arraycopy(source,0,expanded,0,purchases);
+            System.arraycopy(records,0,expanded,purchases,records.length);
+            System.arraycopy(source,purchases+4,expanded,purchases+records.length,source.length-purchases-4);
+            refreshHash(expanded,region);
+            SaveDocument actual=SaveDocument.open(expanded);
+            assertEquals(baseline.platinumTickets(),actual.platinumTickets());
+            assertArrayEquals(expanded,actual.toBytes());
+            actual.setPlatinumTickets(6);
+            byte[] expected=expanded.clone();putInt(expected,skin+records.length,6);refreshHash(expected,region);
+            assertArrayEquals(expected,actual.toBytes());
+            assertEquals(6,SaveDocument.open(actual.toBytes()).platinumTickets());
+            // Reject malformed nested strings before writing anything.
+            putInt(expanded,purchases+12,Integer.MAX_VALUE);refreshHash(expanded,region);
+            SaveDocument broken=SaveDocument.open(expanded);
+            assertThrows(UnsupportedOperationException.class,()->broken.setPlatinumTickets(1));
+            assertArrayEquals(expanded,broken.toBytes());
+        }
+    }
+
+    private static void writeInt(java.io.ByteArrayOutputStream out,int value) {
+        for(int i=0;i<4;i++)out.write(value>>>(i*8));
+    }
+    private static void writePurchase(java.io.ByteArrayOutputStream out,String name,boolean purchased) {
+        byte[] key=name.getBytes(StandardCharsets.UTF_8);writeInt(out,key.length);
+        out.write(key,0,key.length);out.write(purchased?1:0);
+    }
+
     /** A valid upstream variable new_dialogs_2 list can resemble gatya_seen. */
     @Test public void ticketReadsDoNotSelectAFalseCatCountInVariableDialogs() throws Exception {
         for(SaveDocument.Region region:SaveDocument.Region.values()){
@@ -135,6 +247,14 @@ public class TicketLayoutTest {
     }
 
     @Test public void ambiguousAccountRecordsCannotModifySaveBytes() throws Exception {
+        checkAccountRecordDecoys(true);
+    }
+
+    @Test public void shortAccountLookalikeInDialogsDoesNotHideRealToken() throws Exception {
+        checkAccountRecordDecoys(false);
+    }
+
+    private void checkAccountRecordDecoys(boolean complete) throws Exception {
         for(SaveDocument.Region region:SaveDocument.Region.values()) {
             byte[] source=Files.readAllBytes(Path.of("src/main/assets/new_saves/"+region.code()+".save"));
             SaveDocument baseline=SaveDocument.open(source);
@@ -145,7 +265,10 @@ public class TicketLayoutTest {
             int token=(Integer)tokenField.invoke(baseline);
             int marker=(Integer)legendField.invoke(baseline)-4;
             int header=(Integer)dialogsField.invoke(baseline),oldCount=readInt(source,header);
-            int insert=header+4+oldCount*4,copyLength=token+75-marker;
+            Method shardField=SaveDocument.class.getDeclaredMethod("platinumShardOffset");
+            shardField.setAccessible(true);
+            int copyEnd=complete?(Integer)shardField.invoke(baseline)+9:token+75;
+            int insert=header+4+oldCount*4,copyLength=copyEnd-marker;
             int extra=(copyLength+3)/4*4;
             byte[] ambiguous=new byte[source.length+extra];
             System.arraycopy(source,0,ambiguous,0,insert);
@@ -156,10 +279,21 @@ public class TicketLayoutTest {
             System.arraycopy(source,marker,ambiguous,insert,copyLength);
             refreshHash(ambiguous,region);
             SaveDocument actual=SaveDocument.openForUpload(ambiguous,region);
-            IllegalStateException error=assertThrows(IllegalStateException.class,
-                    ()->actual.setPasswordRefreshToken("0123456789012345678901234567890123456789"));
-            assertTrue(error.getMessage().contains("Ambiguous"));
-            assertArrayEquals(ambiguous,actual.toBytes());
+            String replacement="0123456789012345678901234567890123456789";
+            if(complete){
+                IllegalStateException error=assertThrows(IllegalStateException.class,
+                        ()->actual.setPasswordRefreshToken(replacement));
+                assertTrue(error.getMessage().contains("Ambiguous"));
+                assertArrayEquals(ambiguous,actual.toBytes());
+            }else{
+                assertEquals(baseline.passwordRefreshToken(),actual.passwordRefreshToken());
+                assertEquals(baseline.legendTickets(),actual.legendTickets());
+                actual.setPasswordRefreshToken(replacement);
+                byte[] expected=ambiguous.clone();
+                System.arraycopy(replacement.getBytes(StandardCharsets.US_ASCII),0,expected,token+extra+4,40);
+                refreshHash(expected,region);
+                assertArrayEquals(expected,actual.toBytes());
+            }
         }
     }
 

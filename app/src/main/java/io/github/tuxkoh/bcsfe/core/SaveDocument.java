@@ -150,7 +150,7 @@ public final class SaveDocument {
                 || !"________________________________________".equals(document.passwordRefreshToken())) {
             throw new IllegalArgumentException("Not a bundled new-save template");
         }
-        document.convertGameVersion(GameVersions.latest(document.region));
+        document.convertGameVersion(GameVersions.latestSaveVersion(document.region));
         document.initializeLatestTemplateLists();
         document.repairIncompleteModernTail();
         return document;
@@ -540,6 +540,8 @@ public final class SaveDocument {
     public void convertGameVersion(int target) {
         int source=gameVersion();
         if(source==target)return;
+        if(target>GameVersions.latestSaveVersion(region))
+            throw new UnsupportedOperationException("Target exceeds the native save version");
         if((source>=150500&&!GameVersions.supported(region,source))
                 ||(target>=150500&&!GameVersions.supported(region,target)))
             throw new UnsupportedOperationException("Version conversion requires a validated game series");
@@ -726,7 +728,14 @@ public final class SaveDocument {
     public void setPlatinumShards(int value) { checkAmount("Platinum Shards",value,Math.max(0,(9-platinumTickets())*10+9));setProfiledInt(ProfileField.PLATINUM_SHARDS, value); }
     public void setNp(int value) { checkAmount("NP",value,9999);setProfiledInt(ProfileField.NP, value); }
     public void setLeadership(int value) { ensureItemProfile();checkAmount("Leadership",value,9999);putShort(officerPassCatOffset()-2,value);refreshHash(); }
-    public boolean hasItemProfile() { return profileOffset(ProfileField.NORMAL_TICKETS) >= 0; }
+    public boolean hasItemProfile() {
+        try {
+            profileOffset(ProfileField.NORMAL_TICKETS);
+            return true;
+        } catch (UnsupportedOperationException unavailable) {
+            return false;
+        }
+    }
     public int[] battleItems() { return intArray(battleItemsOffset(), 6); }
     public int[] catseyes() { CatLayout l=catLayout(); return intArray(l.catseyesStart, 6); }
     public int[] catamins() { CatLayout l=catLayout(); return intArray(l.cataminsStart, cataminCount(l)); }
@@ -1569,20 +1578,24 @@ public final class SaveDocument {
     private int findInt(int value) { for(int offset=4;offset<bytes.length-35;offset++)if(intAt(offset)==value)return offset;throw new IllegalStateException("Save marker is unavailable: "+value); }
     private static void writeInt(byte[] target,int offset,int value) { target[offset]=(byte)value;target[offset+1]=(byte)(value>>8);target[offset+2]=(byte)(value>>16);target[offset+3]=(byte)(value>>24); }
     private enum ProfileField { NORMAL_TICKETS, RARE_TICKETS, PLATINUM_TICKETS, LEGEND_TICKETS, PLATINUM_SHARDS, NP, LEADERSHIP }
-    private int profiledInt(ProfileField field) { int offset = profileOffset(field); if (offset < 0) throw new UnsupportedOperationException("No item profile for this save version"); return intAt(offset); }
-    private void setProfiledInt(ProfileField field, int value) { int offset = profileOffset(field); if (offset < 0) throw new UnsupportedOperationException("No item profile for this save version"); putInt(offset, value); refreshHash(); }
+    private int profiledInt(ProfileField field) { return intAt(profileOffset(field)); }
+    private void setProfiledInt(ProfileField field, int value) { putInt(profileOffset(field), value); refreshHash(); }
     private int profileOffset(ProfileField field) {
         boolean uploadRevision = uploadMode && canAttemptUnsafeUpload();
-        if ((!isOfficiallySupportedVersion() && !uploadRevision) || bytes.length < Offsets.offsets_143) return -1;
+        if ((!isOfficiallySupportedVersion() && !uploadRevision) || bytes.length < Offsets.offsets_143)
+            throw new UnsupportedOperationException("No item profile for this save version");
+        int offset;
         try {
-            int offset = switch (field) {
+            offset = switch (field) {
                 case NORMAL_TICKETS -> catLayoutUnchecked().gatyaSeenCountOffset-8; case RARE_TICKETS -> catLayoutUnchecked().gatyaSeenCountOffset-4; case PLATINUM_TICKETS -> gamatotoSkinOffset()+4;
                 case LEGEND_TICKETS -> legendTicketOffset(); case PLATINUM_SHARDS -> platinumShardOffset(); case NP -> findInt(80000)-5; case LEADERSHIP -> officerPassCatOffset()-2;
             };
-            return offset >= 0 && offset + 4 <= bytes.length-Offsets.offsets_130 ? offset : -1;
         } catch (RuntimeException malformedLayout) {
-            return -1;
+            throw new UnsupportedOperationException("Item field unavailable: " + field, malformedLayout);
         }
+        if (offset < 0 || offset + 4 > bytes.length-Offsets.offsets_130)
+            throw new UnsupportedOperationException("Item field out of bounds: " + field);
+        return offset;
     }
     private int byteAt(int offset) { if (offset < 0 || offset >= bytes.length-Offsets.offsets_130) throw new IllegalStateException("Save byte is unavailable at offset=" + offset + " length=" + bytes.length); return bytes[offset] & 255; }
     private void putInt(int offset, int value) { bytes[offset] = (byte) value; bytes[offset + 1] = (byte) (value >> 8); bytes[offset + 2] = (byte) (value >> 16); bytes[offset + 3] = (byte) (value >> 24); }
@@ -1669,10 +1682,33 @@ public final class SaveDocument {
         int count = intAt(table);
         if (count < 0 || count > 512) throw new IllegalStateException("Invalid Gamatoto helper table");
         int end = table + 4 + count * 4;
-        if (byteAt(end) > 1 || intAt(end + 1) != 54 || intAt(end + 9) != 54) {
+        if (byteAt(end) > 1 || intAt(end + 1) != 54) {
             throw new IllegalStateException("Gamatoto skin field is unavailable");
         }
-        return end + 13;
+        // ItemPack.Purchases is an int-keyed dictionary of string-keyed
+        // dictionaries. The second marker 54 follows all purchase records.
+        int limit=bytes.length-Offsets.offsets_130,p=end+5;
+        int groups=boundedCountAt(p,4,8,limit);p+=4;
+        for(int group=0;group<groups;group++){
+            p+=4; // Pack ID, including unknown/future IDs.
+            int purchases=boundedCountAt(p,4,5,limit);p+=4;
+            for(int purchase=0;purchase<purchases;purchase++){
+                int length=boundedCountAt(p,4,1,limit);p+=4+length;
+                if(p>=limit||byteAt(p++)>1)
+                    throw new IllegalStateException("Invalid item-pack purchase flag");
+            }
+        }
+        if(p+12>limit||rawIntAt(p)!=54)
+            throw new IllegalStateException("Gamatoto skin field is unavailable");
+        return p+4;
+    }
+
+    private int boundedCountAt(int offset,int prefix,int entryBytes,int limit) {
+        if(offset<0||offset+prefix>limit)throw new IllegalStateException("Truncated save collection");
+        int count=rawIntAt(offset);
+        if(count<0||(long)offset+prefix+(long)count*entryBytes>limit)
+            throw new IllegalStateException("Invalid save collection size");
+        return count;
     }
 
     /** date_3 is immediately after the six battle-item amounts and UI fields. */
@@ -1802,6 +1838,7 @@ public final class SaveDocument {
     }
     private int passwordRefreshTokenOffset() {
         int limit=bytes.length-Offsets.offsets_130, found=-1;
+        List<int[]> layouts=accountRecordLayouts();
         // Later, variable-length tables can put this record more than 100 KB
         // from EOF. Validate the upstream 9.10 -> 10.0 -> 10.1 structure
         // instead of assuming a fixed distance from the end of the save.
@@ -1814,7 +1851,13 @@ public final class SaveDocument {
             if(byteAt(offset-2)>1||byteAt(offset-1)>1||rawIntAt(offset)!=40
                     ||byteAt(offset+44)>1||rawIntAt(offset+63)!=100000
                     ||rawIntAt(offset+71)!=100100)continue;
-            if(found>=0)throw new IllegalStateException("Ambiguous password refresh token field");
+            // A short marker sequence may also appear in unrelated variable
+            // tables. Require the entire following item/capsule/shard chain.
+            if(platinumShardOffsetAfterToken(offset)<0)continue;
+            if(insideLineupNames(offset,layouts))continue;
+            // Integers inside uiil1 may equal 91000 and resolve to this same
+            // token. Multiple paths to one field are not multiple fields.
+            if(found>=0&&found!=offset)throw new IllegalStateException("Ambiguous password refresh token field");
             found=offset;
         }
         if(found>=0)return found;
@@ -1822,33 +1865,97 @@ public final class SaveDocument {
     }
     private int legendTicketOffset() {
         int token=passwordRefreshTokenOffset();
-        for(int count=0;count<=255;count++){
-            int offset=token-7-count*5;
-            if(offset>=4&&rawIntAt(offset-4)==91000&&(bytes[offset+4]&255)==count
-                    &&(bytes[token-2]&255)<=1&&(bytes[token-1]&255)<=1)return offset;
+        // Resolve the start by walking the preceding lineup-name record.
+        // Searching backwards from the token can mistake a uiil1 value of
+        // 91000 for the record marker and overwrite a dictionary entry.
+        int found=-1;
+        List<int[]> layouts=accountRecordLayouts();
+        for(int[] layout:layouts){
+            int offset=layout[0];
+            if(layout[1]!=token||insideLineupNames(offset,layouts))continue;
+            if(found>=0&&found!=offset)throw new IllegalStateException("Ambiguous legend ticket field");
+            found=offset;
         }
+        if(found>=0)return found;
         throw new IllegalStateException("Legend ticket field is unavailable");
+    }
+    /** [legend field, token field, names start, names end]. Names are opaque
+     * length-prefixed native strings and may themselves contain save records. */
+    private List<int[]> accountRecordLayouts() {
+        List<int[]> layouts=new ArrayList<>();
+        int limit=bytes.length-Offsets.offsets_130;
+        for(int marker=0;marker<=limit-90;marker++){
+            if(rawIntAt(marker)!=90900)continue;
+            int[] layout=accountRecordAfterNames(marker,limit,false);
+            if(layout==null)layout=accountRecordAfterNames(marker,limit,true);
+            if(layout!=null)layouts.add(layout);
+        }
+        return layouts;
+    }
+    private int[] accountRecordAfterNames(int marker,int limit,boolean characterCounted) {
+        int p=marker+4,count=gameVersion()>=110600?byteAt(p++):15,start=p;
+        if(count>127)return null;
+        for(int i=0;i<count;i++){
+            p=lineupNameEnd(p,limit,characterCounted);
+            if(p<0)return null;
+        }
+        if(p+11>limit||rawIntAt(p)!=91000)return null;
+        int token=p+11+byteAt(p+8)*5;
+        if(token+75>limit||byteAt(token-2)>1||byteAt(token-1)>1
+                ||rawIntAt(token)!=40||byteAt(token+44)>1
+                ||rawIntAt(token+63)!=100000||rawIntAt(token+71)!=100100
+                ||platinumShardOffsetAfterToken(token)<0)return null;
+        return new int[]{p+4,token,start,p};
+    }
+    private boolean insideLineupNames(int field,List<int[]> layouts) {
+        for(int[] layout:layouts)if(field>=layout[2]&&field<layout[3])return true;
+        return false;
+    }
+    private int lineupNameEnd(int offset,int limit,boolean characterCounted) {
+        if(offset<0||offset+4>limit)return -1;
+        int length=rawIntAt(offset),start=offset+4;
+        if(length<0||(long)start+length>limit)return -1;
+        if(!characterCounted)return start+length;
+        java.nio.charset.CharsetDecoder decoder=java.nio.charset.StandardCharsets.UTF_8.newDecoder();
+        try{
+            decoder.decode(java.nio.ByteBuffer.wrap(bytes,start,length));
+            return start+length;
+        }catch(java.nio.charset.CharacterCodingException invalidByteLength){
+            // Older native names can count UTF-8 code points instead of bytes.
+            int p=start;
+            for(int i=0;i<length;i++){
+                if(p>=limit)return -1;
+                int lead=byteAt(p),width=lead<128?1:lead>=194&&lead<224?2:lead<240&&lead>=224?3:lead>=240&&lead<=244?4:0;
+                if(width==0||p+width>limit)return -1;
+                try{decoder.reset();decoder.decode(java.nio.ByteBuffer.wrap(bytes,p,width));}
+                catch(java.nio.charset.CharacterCodingException invalid){return -1;}
+                p+=width;
+            }
+            return p;
+        }
     }
     private int platinumShardOffset() {
         // EN has an earlier, unrelated 100600 region marker. Walk the
         // upstream suffix from the validated account record instead of
         // treating the first occurrence of that integer as a ticket anchor.
-        int p=passwordRefreshTokenOffset()+67;
-        p+=4; // date_int
-        if(intAt(p)!=100100)throw new IllegalStateException("Invalid shard date marker");
-        p+=4;
+        int shard=platinumShardOffsetAfterToken(passwordRefreshTokenOffset());
+        if(shard<0)throw new IllegalStateException("Platinum shard field is unavailable");
+        return shard;
+    }
+    private int platinumShardOffsetAfterToken(int token) {
+        int limit=bytes.length-Offsets.offsets_130,p=token+75;
+        if(p<0||p+114+4>limit)return -1;
         for(int i=0;i<6;i++,p+=19){
             if(byteAt(p)>1||byteAt(p+1)>1)
-                throw new IllegalStateException("Invalid shard endless-item prefix");
+                return -1;
         }
-        if(intAt(p)!=100300)throw new IllegalStateException("Invalid shard item marker");
+        if(rawIntAt(p)!=100300)return -1;
         p+=4;
+        if(p>=limit)return -1;
         int capsules=byteAt(p++);p+=capsules*4;
-        if(byteAt(p++)>1||intAt(p)!=100400)
-            throw new IllegalStateException("Invalid shard capsule prefix");
+        if(p+22>limit||byteAt(p++)>1||rawIntAt(p)!=100400)return -1;
         int shard=p+4+8; // marker, then ud10
-        if(byteAt(shard+4)>1||intAt(shard+5)!=100600)
-            throw new IllegalStateException("Platinum shard field is unavailable");
+        if(byteAt(shard+4)>1||rawIntAt(shard+5)!=100600)return -1;
         return shard;
     }
     private int[] treasureChestTable() {
@@ -2550,47 +2657,12 @@ public final class SaveDocument {
         int formsEnd = guideCount - 4 - count * 4;
         int constrainedForms = recoverCountAnchorInRange(formsCount, count, formsStart, formsEnd, 1);
         if (constrainedForms >= 0) formsCount = constrainedForms;
-        catfruitCount = recoverCountAnchor(catfruitCount, 29, 32768, 0, 3);
-        fourthCount = recoverCountAnchor(fourthCount, count, 32768, 0, 4);
-        eyesUsedCount = recoverCountAnchor(eyesUsedCount, count, 32768, 0, 5);
-        // The upstream reader consumes these lists in one uninterrupted
-        // sequence: catfruit, fourth forms, catseyes-used, catseyes, then
-        // catamins.  Prefer that exact chain over independent "nearest count"
-        // searches.  A real save can contain many unrelated sixes and runs of
-        // values in the valid item range; choosing one of those candidates
-        // silently displays the wrong Catseye inventory.
-        int sequentialFourth = catfruitCount + 4 + 29 * 4;
-        boolean sequentialEyesValid = false;
-        if (safeIntAt(sequentialFourth) == count
-                && validCatList(sequentialFourth + 4, count, 4)) {
-            fourthCount = sequentialFourth;
-            int sequentialEyesUsed = sequentialFourth + 4 + count * 4;
-            if (safeIntAt(sequentialEyesUsed) == count
-                    && validCatList(sequentialEyesUsed + 4, count, 5)) {
-                eyesUsedCount = sequentialEyesUsed;
-                int sequentialEyes = sequentialEyesUsed + 4 + count * 4;
-                if (safeIntAt(sequentialEyes) == 6
-                        && validCatList(sequentialEyes + 4, 6, 6)) {
-                    int sequentialAmins = sequentialEyes + 4 + 6 * 4;
-                    if (validCataminList(sequentialAmins)) {
-                        eyesCount = sequentialEyes;
-                        aminsCount = sequentialAmins;
-                        sequentialEyesValid = true;
-                    }
-                }
-            }
-        }
-        if (!sequentialEyesValid) {
-            // Keep the structural fallback for older/irregular profiles, but
-            // only use it when the canonical serialized chain is unavailable.
-            eyesCount = recoverCatseyesCountAnchor(eyesCount);
-            // Upstream reads catseyes and then immediately reads catamins as
-            // two consecutive int lists.  Catamins is not guaranteed to
-            // contain exactly three records, so derive its count from the
-            // recovered catseye list instead of searching for a coincidental
-            // integer equal to 3.
-            aminsCount = eyesCount + 4 + 6 * 4;
-        }
+        // These five lists are consecutive. A Catfruit amount of 29 can
+        // resemble a count word, so validate the complete chain before
+        // choosing any anchor; independent recovery can overlap records.
+        int[] consumables=consumableListChain(catfruitCount,count);
+        catfruitCount=consumables[0];fourthCount=consumables[1];
+        eyesUsedCount=consumables[2];eyesCount=consumables[3];aminsCount=consumables[4];
         boolean formsValid = intAt(formsCount) == count
                 && validCatList(formsCount + 4, count, 1);
         // Locate gatya-seen structurally; preserve unknown integer flags.
@@ -2614,6 +2686,24 @@ public final class SaveDocument {
                 guideCount,guideCount+4,catfruitCount,catfruitCount+4,fourthCount,fourthCount+4,
                 eyesUsedCount,eyesUsedCount+4,eyesCount,eyesCount+4,aminsCount,aminsCount+4);
         return catLayoutCache;
+    }
+
+    private int[] consumableListChain(int expected,int cats) {
+        int limit=bytes.length-Offsets.offsets_130,found=-1;
+        int[] result=null;
+        for(int fruit=Math.max(0,expected-32768);fruit<=Math.min(limit-4,expected+32768);fruit++){
+            if(rawIntAt(fruit)!=29)continue;
+            int fourth=fruit+4+29*4,used=fourth+4+cats*4;
+            int eyes=used+4+cats*4,amins=eyes+4+6*4;
+            if(amins+4>limit||rawIntAt(fourth)!=cats||rawIntAt(used)!=cats
+                    ||rawIntAt(eyes)!=6||!validCataminList(amins))continue;
+            // Inventory limits apply to requested edits, not existing bytes.
+            // Structural boundaries must still locate an over-limit amount.
+            if(found>=0)throw new IllegalStateException("Ambiguous consumable list chain");
+            found=fruit;result=new int[]{fruit,fourth,used,eyes,amins};
+        }
+        if(result==null)throw new IllegalStateException("Consumable list chain is unavailable");
+        return result;
     }
 
     /**

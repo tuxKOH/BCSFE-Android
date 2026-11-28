@@ -1027,11 +1027,33 @@ public final class MainActivity extends AppCompatActivity {
     private interface IndexedNumberChange { void apply(int index, int value); }
     private interface StringChange { void apply(String value); }
     private void editTickets() {
-        if (!document.hasItemProfile()) { unsupportedVersion(); return; }
+        if (!document.isOfficiallySupportedVersion()) { unsupportedVersion(); return; }
         String[] labels = getResources().getStringArray(R.array.ticket_labels);
-        int[] values = {document.normalTickets(), document.rareTickets(), document.platinumTickets(), document.legendTickets()};
+        java.util.function.IntSupplier[] readers = {
+                document::normalTickets, document::rareTickets, document::platinumTickets, document::legendTickets
+        };
         NumberChange[] changes = {document::setNormalTickets, document::setRareTickets, document::setPlatinumTickets, document::setLegendTickets};
-        String[] rows={labels[0]+": "+values[0],labels[1]+": "+values[1],labels[2]+": "+values[2],labels[3]+": "+values[3],labels[4]};new AlertDialog.Builder(this).setTitle(R.string.tickets_title).setItems(rows,(d,i)->{if(i<4)editNumberText(labels[i],values[i],changes[i]);else tradeRareTickets();}).setNegativeButton(R.string.close,null).show();
+        int[] values = new int[readers.length];
+        RuntimeException[] errors = new RuntimeException[readers.length];
+        String[] rows = labels.clone();
+        for (int i = 0; i < readers.length; i++) {
+            try {
+                values[i] = readers[i].getAsInt();
+                rows[i] = labels[i] + ": " + values[i];
+            } catch (RuntimeException error) {
+                errors[i] = error;
+                rows[i] = getString(R.string.ticket_read_unavailable, labels[i]);
+            }
+        }
+        new AlertDialog.Builder(this).setTitle(R.string.tickets_title)
+                .setItems(rows, (dialog, index) -> {
+                    boolean trade = index == readers.length;
+                    int ticket = trade ? 1 : index;
+                    if (errors[ticket] != null) showFieldError(errors[ticket]);
+                    else if (trade) tradeRareTickets();
+                    else editNumberText(labels[ticket], values[ticket], changes[ticket]);
+                })
+                .setNegativeButton(R.string.close, null).show();
     }
     private void tradeRareTickets() { EditText field=numberField(R.string.rare_trade_amount,"1");new AlertDialog.Builder(this).setTitle(R.string.rare_trade_title).setView(dialogInput(field)).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{document.tradeRareTickets(Integer.parseInt(field.getText().toString()));persistApplied();}catch(IllegalStateException e){Toast.makeText(this,R.string.storage_full,Toast.LENGTH_LONG).show();}catch(Exception e){Toast.makeText(this,R.string.invalid_number,Toast.LENGTH_SHORT).show();}}).show(); }
     private void editSeeds() {
