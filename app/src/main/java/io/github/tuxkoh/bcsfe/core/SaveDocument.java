@@ -1804,15 +1804,36 @@ public final class SaveDocument {
     private int officerPassCatOffset() {
         int found=-1,limit=bytes.length-Offsets.offsets_130;
         for (int marker = 0; marker <= limit-21; marker++) {
-            if (rawIntAt(marker) != 80000 || byteAt(marker + 4) > 1) continue;
-            if (rawIntAt(marker+11)!=80200 || byteAt(marker+16)>1
-                    || rawIntAt(marker+17)!=80300) continue;
+            if (!isOfficerPassRecord(marker)) continue;
             // [80000][ub7][leadership(short)][cat id(short)][cat form(short)][80200].
             if(found>=0)throw new IllegalStateException("Ambiguous Leadership field");
             found=marker+7;
         }
         if(found<0)throw new IllegalStateException("Leadership field is unavailable");
         return found;
+    }
+
+    private boolean isOfficerPassRecord(int marker) {
+        return rawIntAt(marker)==80000 && byteAt(marker+4)<=1
+                && rawIntAt(marker+11)==80200 && byteAt(marker+16)<=1
+                && rawIntAt(marker+17)==80300;
+    }
+
+    /** The int list between 80300 and 80500 can contain bytes that resemble other records. */
+    private int[] stageIdsPayloadBounds(int limit) {
+        int[] bounds = null;
+        for (int marker = 0; marker <= limit-29; marker++) {
+            if (!isOfficerPassRecord(marker)) continue;
+            int count = rawIntAt(marker+21);
+            int start = marker+25;
+            long end = start + 4L*count;
+            if (count < 0 || end > limit-4 || rawIntAt((int)end)!=80500) continue;
+            // A second disjoint list leaves the boundaries uncertain.
+            if (bounds != null) return null;
+            bounds = new int[]{start, (int)end};
+            marker = (int)end+3;
+        }
+        return bounds;
     }
 
     /** The Dojo ranking record starts after marker 66 and ends at marker 67. */
@@ -1837,8 +1858,13 @@ public final class SaveDocument {
         return best >= 0 ? best : fixed(Offsets.offsets_79);
     }
     private int passwordRefreshTokenOffset() {
-        int limit=bytes.length-Offsets.offsets_130, found=-1;
-        List<int[]> layouts=accountRecordLayouts();
+        int limit = bytes.length-Offsets.offsets_130;
+        int[] stageIds = stageIdsPayloadBounds(limit);
+        return passwordRefreshTokenOffset(limit, stageIds, accountRecordLayouts(limit, stageIds));
+    }
+
+    private int passwordRefreshTokenOffset(int limit, int[] stageIds, List<int[]> layouts) {
+        int found = -1;
         // Later, variable-length tables can put this record more than 100 KB
         // from EOF. Validate the upstream 9.10 -> 10.0 -> 10.1 structure
         // instead of assuming a fixed distance from the end of the save.
@@ -1853,7 +1879,9 @@ public final class SaveDocument {
                     ||rawIntAt(offset+71)!=100100)continue;
             // A short marker sequence may also appear in unrelated variable
             // tables. Require the entire following item/capsule/shard chain.
-            if(platinumShardOffsetAfterToken(offset)<0)continue;
+            int shard = platinumShardOffsetAfterToken(offset);
+            if(shard<0)continue;
+            if(insideStageIds(marker, shard, stageIds))continue;
             if(insideLineupNames(offset,layouts))continue;
             // Integers inside uiil1 may equal 91000 and resolve to this same
             // token. Multiple paths to one field are not multiple fields.
@@ -1864,12 +1892,14 @@ public final class SaveDocument {
         throw new IllegalStateException("Password refresh token field is unavailable");
     }
     private int legendTicketOffset() {
-        int token=passwordRefreshTokenOffset();
+        int limit = bytes.length-Offsets.offsets_130;
+        int[] stageIds = stageIdsPayloadBounds(limit);
+        List<int[]> layouts = accountRecordLayouts(limit, stageIds);
+        int token = passwordRefreshTokenOffset(limit, stageIds, layouts);
         // Resolve the start by walking the preceding lineup-name record.
         // Searching backwards from the token can mistake a uiil1 value of
         // 91000 for the record marker and overwrite a dictionary entry.
         int found=-1;
-        List<int[]> layouts=accountRecordLayouts();
         for(int[] layout:layouts){
             int offset=layout[0];
             if(layout[1]!=token||insideLineupNames(offset,layouts))continue;
@@ -1881,18 +1911,21 @@ public final class SaveDocument {
     }
     /** [legend field, token field, names start, names end]. Names are opaque
      * length-prefixed native strings and may themselves contain save records. */
-    private List<int[]> accountRecordLayouts() {
+    private List<int[]> accountRecordLayouts(int limit, int[] stageIds) {
         List<int[]> layouts=new ArrayList<>();
-        int limit=bytes.length-Offsets.offsets_130;
         for(int marker=0;marker<=limit-90;marker++){
             if(rawIntAt(marker)!=90900)continue;
-            int[] layout=accountRecordAfterNames(marker,limit,false);
-            if(layout==null)layout=accountRecordAfterNames(marker,limit,true);
+            int[] layout=accountRecordAfterNames(marker,limit,false,stageIds);
+            if(layout==null)layout=accountRecordAfterNames(marker,limit,true,stageIds);
             if(layout!=null)layouts.add(layout);
         }
         return layouts;
     }
-    private int[] accountRecordAfterNames(int marker,int limit,boolean characterCounted) {
+    private boolean insideStageIds(int recordStart, int shard, int[] bounds) {
+        // The validated record ends after the shard count, flag and 100600.
+        return bounds != null && recordStart >= bounds[0] && shard + 9 <= bounds[1];
+    }
+    private int[] accountRecordAfterNames(int marker,int limit,boolean characterCounted,int[] stageIds) {
         int p=marker+4,count=gameVersion()>=110600?byteAt(p++):15,start=p;
         if(count>127)return null;
         for(int i=0;i<count;i++){
@@ -1903,8 +1936,9 @@ public final class SaveDocument {
         int token=p+11+byteAt(p+8)*5;
         if(token+75>limit||byteAt(token-2)>1||byteAt(token-1)>1
                 ||rawIntAt(token)!=40||byteAt(token+44)>1
-                ||rawIntAt(token+63)!=100000||rawIntAt(token+71)!=100100
-                ||platinumShardOffsetAfterToken(token)<0)return null;
+                ||rawIntAt(token+63)!=100000||rawIntAt(token+71)!=100100)return null;
+        int shard = platinumShardOffsetAfterToken(token);
+        if (shard < 0 || insideStageIds(marker, shard, stageIds)) return null;
         return new int[]{p+4,token,start,p};
     }
     private boolean insideLineupNames(int field,List<int[]> layouts) {

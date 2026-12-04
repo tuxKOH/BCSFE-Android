@@ -9,6 +9,58 @@ import java.security.MessageDigest;
 import static org.junit.Assert.*;
 
 public class TicketLayoutTest {
+    @Test public void countedStageIdsCanContainAccountAndStageMarkers() throws Exception {
+        SaveDocument.Region region = SaveDocument.Region.TW;
+        SaveDocument baseline = SaveDocument.fromNewSaveTemplate(Files.readAllBytes(
+                Path.of("src/main/assets/new_saves/tw.save")));
+        Method officerField = SaveDocument.class.getDeclaredMethod("officerPassCatOffset");
+        Method tokenField = SaveDocument.class.getDeclaredMethod("passwordRefreshTokenOffset");
+        Method legendField = SaveDocument.class.getDeclaredMethod("legendTicketOffset");
+        Method shardField = SaveDocument.class.getDeclaredMethod("platinumShardOffset");
+        for (Method field : new Method[]{officerField, tokenField, legendField, shardField})
+            field.setAccessible(true);
+        byte[] source = baseline.toBytes();
+        int stageCount = (Integer) officerField.invoke(baseline) + 14;
+        int stageEnd = stageCount + 4 + readInt(source, stageCount) * 4;
+        assertEquals(80300, readInt(source, stageCount - 4));
+        assertEquals(80500, readInt(source, stageEnd));
+        int token = (Integer) tokenField.invoke(baseline);
+        int legend = (Integer) legendField.invoke(baseline);
+        int names = legend - 4;
+        while (readInt(source, names) != 90900) names--;
+        int accountEnd = (Integer) shardField.invoke(baseline) + 9;
+        int accountBytes = accountEnd - names;
+        int nestedStageBytes = stageEnd + 4 - (stageCount - 21);
+        int extra = 4 * ((nestedStageBytes + 2 * accountBytes + 3) / 4);
+        byte[] expanded = new byte[source.length + extra];
+        System.arraycopy(source, 0, expanded, 0, stageEnd);
+        System.arraycopy(source, stageCount - 21, expanded, stageEnd, nestedStageBytes);
+        System.arraycopy(source, names, expanded, stageEnd + nestedStageBytes, accountBytes);
+        System.arraycopy(source, names, expanded, stageEnd + nestedStageBytes + accountBytes, accountBytes);
+        System.arraycopy(source, stageEnd, expanded, stageEnd + extra, source.length - stageEnd);
+        putInt(expanded, stageCount, readInt(source, stageCount) + extra / 4);
+        refreshHash(expanded, region);
+
+        SaveDocument actual = SaveDocument.openForUpload(expanded, region);
+        assertEquals(baseline.legendTickets(), actual.legendTickets());
+        assertEquals(baseline.platinumShards(), actual.platinumShards());
+        String replacement = "0123456789012345678901234567890123456789";
+        actual.setPasswordRefreshToken(replacement);
+        actual.setLegendTickets(2);
+        byte[] expected = expanded.clone();
+        System.arraycopy(replacement.getBytes(StandardCharsets.US_ASCII), 0, expected, token + extra + 4, 40);
+        putInt(expected, legend + extra, 2);
+        refreshHash(expected, region);
+        assertArrayEquals(expected, actual.toBytes());
+
+        // A missing list terminator cannot authorize ignoring either record.
+        putInt(expanded, stageEnd + extra, 0);
+        refreshHash(expanded, region);
+        SaveDocument malformed = SaveDocument.openForUpload(expanded, region);
+        assertThrows(IllegalStateException.class, () -> malformed.setPasswordRefreshToken(replacement));
+        assertArrayEquals(expanded, malformed.toBytes());
+    }
+
     @Test public void opaqueLineupNameContainingCompleteAccountRecordsDoesNotHideRealToken() throws Exception {
         for(SaveDocument.Region region:SaveDocument.Region.values()){
             SaveDocument baseline=SaveDocument.fromNewSaveTemplate(Files.readAllBytes(
