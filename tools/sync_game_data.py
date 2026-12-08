@@ -15,7 +15,8 @@ import hashlib
 import json
 from pathlib import Path
 
-VERSIONS = {"en": "15.7.0", "jp": "16.0.3", "tw": "15.7.1", "kr": "15.7.0"}
+VERSIONS = {"en": "15.7.0", "jp": "16.0.3", "tw": "16.0.0", "kr": "15.7.0"}
+HISTORICAL_VERSIONS = {"jp_157": "15.7.4", "tw_157": "15.7.1"}
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -38,7 +39,7 @@ def generate(cache: Path):
                 "upstream_parser": provenance["upstream_parser"],
                 "provenance": provenance, "regions": {}, "historical": {}}
     max_cats = 0
-    for key, version in list(VERSIONS.items()) + [("jp_157", "15.7.4")]:
+    for key, version in list(VERSIONS.items()) + list(HISTORICAL_VERSIONS.items()):
         region = key.split("_")[0]
         directory = cache / region / version / "DataLocal"
         hashes = {}
@@ -103,7 +104,9 @@ final class UpstreamGameData {
     }
 
     static Snapshot forVersion(SaveDocument.Region region, int version) {
-        return region == SaveDocument.Region.JP && version <= JP_157.version ? JP_157 : forRegion(region);
+        if (region == SaveDocument.Region.JP && version <= JP_157.version) return JP_157;
+        if (region == SaveDocument.Region.TW && version <= TW_157.version) return TW_157;
+        return forRegion(region);
     }
 
     static Snapshot matching(SaveDocument.Region region, int version) {

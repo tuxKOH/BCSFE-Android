@@ -3,13 +3,13 @@ package io.github.tuxkoh.bcsfe.core;
 import java.io.ByteArrayOutputStream;
 
 /** Native records after the 15.3 marker, absent from the legacy bundled templates.
- * Verified against JP 16.0.1/16.0.3 and TW 15.7.0 native serializers.
+ * Verified against JP 16.0.1/16.0.3 and TW 15.7.0/16.0.0 native serializers.
  * Defaults contain no account identifiers, device values or timestamps.
  */
 final class ModernSaveTail {
     private ModernSaveTail() {}
 
-    static byte[] emptyContinuation(int version) {
+    static byte[] emptyContinuation(SaveDocument.Region region, int version) {
         if (version < 150500 || version > 160003)
             throw new IllegalArgumentException("Unverified modern save trailer version");
         ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -37,11 +37,11 @@ final class ModernSaveTail {
         integer(out, 0); shortValue(out, 0); shortValue(out, 0);
         integer(out, 150600);
         if (version >= 150700) {
-            zeros(out, version >= 160000 ? 21 : 16);
+            zeros(out, version >= 160000 && region != SaveDocument.Region.TW ? 21 : 16);
             integer(out, 150700);
         }
         if (version >= 160000) {
-            zeros(out, 23); // 16.0's empty native records and final double
+            zeros(out, region == SaveDocument.Region.TW ? 27 : 23);
             integer(out, 160000);
         }
         if (version >= 160003) {
@@ -50,6 +50,33 @@ final class ModernSaveTail {
             integer(out, 160003);
         }
         return out.toByteArray();
+    }
+
+    private static byte[] tw160000Defaults(boolean needs157Record) {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        if (needs157Record) {
+            zeros(out, 16);
+            integer(out, 150700);
+        }
+        zeros(out, 27); // Empty map/list records, flags and final double.
+        integer(out, 160000);
+        return out.toByteArray();
+    }
+
+    /** A complete TW 15.7 save keeps its compact chapters and gains the 16.0 record. */
+    static byte[] tw160000Upgrade(byte[] data, int end, int source) {
+        if (end >= 4 && integerAt(data, end - 4) == 160000) return null;
+        if (source >= 150700 && end >= 24 && integerAt(data, end - 24) == 150600
+                && integerAt(data, end - 4) == 150700) return tw160000Defaults(false);
+        if (source >= 150600 && source < 150700 && end >= 4 && integerAt(data, end - 4) == 150600) {
+            return tw160000Defaults(true);
+        }
+        if (source < 150600 && end >= 22 && integerAt(data, end - 22) == 150300
+                && integerAt(data, end - 4) == 150400) {
+            byte[] defaults = emptyContinuation(SaveDocument.Region.TW, 160000);
+            return java.util.Arrays.copyOfRange(defaults, 18, defaults.length);
+        }
+        throw new UnsupportedOperationException("Unverified TW trailer for 16.0 conversion");
     }
 
     static byte[] version160003Defaults() {

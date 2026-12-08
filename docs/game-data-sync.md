@@ -1,16 +1,15 @@
 # Regional BCData snapshots
 
-Snapshot checked on 2026-11-28, against BCSFE-Python `85fb94c` and BCData commit
-`8644713249966c10a880e056c2f3e58fe21cd4a3`. These releases were extracted from
-the official regional APKs using the BCData README workflow because upstream
-metadata has not listed them yet. Upstream source checkouts and caches stay
-outside this repository.
+Snapshot checked on 2026-12-08 against BCSFE-Python `a54abde` and BCData
+`55306e8`. The regional snapshots were extracted from the official APKs
+following the BCData README. Upstream source checkouts and caches stay outside
+this repository.
 
 | Region | Version | unitbuy cat records | Known rank gifts |
 | --- | --- | --- | --- |
 | JP | 16.0.3 | 888 | 352 |
 | EN | 15.7.0 | 882 | 349 |
-| TW | 15.7.1 | 882 | 349 |
+| TW | 16.0.0 | 888 | 352 |
 | KR | 15.7.0 | 882 | 349 |
 
 Source: <https://git.battlecatsmodding.org/fieryhenry/BCData>.
@@ -27,6 +26,7 @@ are regenerated independently into both Android locales. Historical 15.5/15.6
 rules remain intact and are selected for saves of those versions. The previous
 JP 15.7.4 snapshot is also retained: JP saves through 15.7.4 use its 882-cat and
 349-reward tables, while 16.0.0 through 16.0.3 use the new 888-cat/352-reward snapshot.
+TW retains its own 15.7.1 rules for older saves and uses its 16.0.0 rules for 16.0.0.
 
 The shared 15.5 serialization layout is also supported for intermediate patch
 versions, bounded by each region's latest snapshot above. As in upstream
@@ -99,6 +99,16 @@ See [the native loading investigation](new-save-crash-2026-11.md) for the
 version-specific fixtures and explicit repair behavior, and
 [the emulator CLI](battlecats-cli.md) for reproducible game loading checks.
 Future format updates must include native loading, beyond upstream comparisons.
+
+## TW 16.0.0 update on 2026-12-08 (1.5.4)
+
+BCData had no TW 16.0.0 snapshot when checked. The 1600000 APK was obtained
+through the apkdown provider API, merged with the BCData APKEditor, and extracted
+with tbctk-asset. Factory saves and the version converter use the native
+`160000` header. Transfers use 16.0.0 for reception and for 16.0.0 uploads.
+The game writes a TW-specific tail. The factory builds that tail, and upgrades
+from recognized 15.7 records append the 16.0 block while keeping the existing
+records intact. See the [native trailer fixtures](../app/src/test/resources/native_tails/README.md).
 
 ## TW 15.7.1 update on 2026-11-28 (1.5.2)
 

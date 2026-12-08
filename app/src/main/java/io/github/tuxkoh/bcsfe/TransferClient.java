@@ -190,12 +190,7 @@ final class TransferClient {
     }
     private static void synchronizeManagedItems(io.github.tuxkoh.bcsfe.core.SaveDocument document,String auth) throws Exception {JSONObject body=new JSONObject().put("catfoodAmount",document.catFood()).put("isPaid",true).put("legendTicketAmount",document.legendTickets()).put("nonce",randomHex(32)).put("platinumTicketAmount",document.platinumTickets()).put("rareTicketAmount",document.rareTickets());String[] signed=accountHeaders(document.inquiryCode(),body.toString());String[] headers=new String[signed.length+1];System.arraycopy(signed,0,headers,0,signed.length);headers[headers.length-1]="Authorization: Bearer "+auth;JSONObject response=postJson(endpoints.managed+"/v1/managed-items",body,headers);if(response.optInt("statusCode",0)!=1)throw new IllegalStateException("Managed item upload failed");}
     private static JSONObject clientInfo(io.github.tuxkoh.bcsfe.core.SaveDocument document) throws Exception {
-        String region=document.region().code();
-        // The network client follows the TW patch release even though its
-        // native serializer still writes the 15.7.0 format version.
-        int version="tw".equals(region)&&latestTransferVersion(region)==150701
-                ?150701:document.gameVersion();
-        return clientInfo(region,version);
+        return clientInfo(document.region().code(),document.gameVersion());
     }
     private static JSONObject clientInfo(String region) throws Exception { return clientInfo(region,latestTransferVersion(region)); }
     static int latestTransferVersion(String region) {

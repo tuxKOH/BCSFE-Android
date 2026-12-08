@@ -16,7 +16,8 @@ No accounts, credentials, identifiers or complete player saves are included.
 | 15.5 | 18 | 150400 |
 | 15.6 | 171 | 150600 |
 | 15.7 | 191 | 150700 |
-| 16.0.0–16.0.2 | 695 | 160000 |
+| JP 16.0.0–16.0.2 | 695 | 160000 |
+| TW 16.0.0 | 694 | 160000 |
 | 16.0.3 | 703 | 160003 |
 
 Markers terminate the preceding records. In 16.0 the compact table grows from
@@ -43,3 +44,9 @@ An existing 16.0.3 record, including nonempty lists, is retained verbatim when
 converting down and back, consistent with upstream's preservation of opaque
 trailing records. Malformed or unknown trailer boundaries reject an upgrade
 before modifying the source.
+
+The TW 16.0.0 fixture was captured from the native emulator's rewrite of the
+bundled TW 15.5 template on 2026-12-08. It retains the five compact chapters
+and the 16-byte interval between markers 150600 and 150700. The 27-byte
+record before 160000 agrees with the TW ARM64 writer at
+`0x8f3c98`–`0x8f3cf0`. Only scalar state was cleared in the fixture.

@@ -32,7 +32,8 @@ def main():
     subprocess.run(["javac", "-cp", str(classes), "-d", str(probe), str(ROOT / "tools/GameDataProbe.java")], check=True)
     subprocess.run(["java", "-cp", str(probe) + ":" + str(classes), "io.github.tuxkoh.bcsfe.core.GameDataProbe",
                     str(ROOT / "app/src/main/assets/new_saves"), str(out)], check=True)
-    versions = json.loads((ROOT / "tools/game_data_manifest.json").read_text())["regions"]
+    manifest = json.loads((ROOT / "tools/game_data_manifest.json").read_text())
+    versions = manifest["regions"]
     comparisons = 0
     failures = []
 
@@ -74,7 +75,14 @@ def main():
             expected.cats.cats.extend(core.Cat.init(i) for i in range(len(expected.cats.cats), snapshot["cat_count"]))
             # Upstream stops at marker 150300 and preserves its remaining bytes.
             # The native game needs the newer records, even for a brand-new save.
-            native_fixture = "jp-16.0.3" if snapshot["version"] == "16.0.3" else "jp-16.0.1" if snapshot["version"].startswith("16.") else "tw-15.7.0"
+            if region == "tw" and snapshot["save_version"] == 160000:
+                native_fixture = "tw-16.0.0"
+            elif snapshot["version"] == "16.0.3":
+                native_fixture = "jp-16.0.3"
+            elif snapshot["version"].startswith("16."):
+                native_fixture = "jp-16.0.1"
+            else:
+                native_fixture = "tw-15.7.0"
             native_tail = bytes.fromhex((ROOT / f"app/src/test/resources/native_tails/{native_fixture}-default-continuation.hex").read_text())
             expected.remaining_data += native_tail
             raw = (out / (region + "-new.save")).read_bytes()
@@ -88,10 +96,10 @@ def main():
             for version in (150501, 150601, 150700, 150701, 150702, 150703, 150704, 160000, 160001, 160002):
                 major, minor, patch = map(int, snapshot["version"].split("."))
                 ceiling = major * 10000 + minor * 100 + patch
-                if version >= ceiling or version == snapshot["save_version"]:
+                if version >= ceiling or version == snapshot["save_version"] or (region == "tw" and 150700 < version < 160000):
                     continue
-                historical = json.loads((ROOT / "tools/game_data_manifest.json").read_text()).get("historical", {}).get("jp_157")
-                use_historical = region == "jp" and version <= 150704 and historical is not None
+                historical = manifest["historical"].get(f"{region}_157")
+                use_historical = historical is not None and version < 160000
                 active_directory = args.cache / region / historical["version"] if use_historical else directory
                 fixture = out / f"{region}-intermediate-{version}.save"
                 edited = out / f"{region}-intermediate-{version}-edited.save"

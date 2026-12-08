@@ -35,20 +35,44 @@ public class ModernSaveTailTest {
                 StandardCharsets.US_ASCII).replaceAll("\\s", ""));
         assertEquals(695, nativeDefault.length);
         for(int version:new int[]{160000,160001,160002})
-            assertArrayEquals(nativeDefault, ModernSaveTail.emptyContinuation(version));
+            assertArrayEquals(nativeDefault, ModernSaveTail.emptyContinuation(SaveDocument.Region.JP, version));
         byte[] native160003 = HexFormat.of().parseHex(new String(Files.readAllBytes(Path.of(
                 "src/test/resources/native_tails/jp-16.0.3-default-continuation.hex")),
                 StandardCharsets.US_ASCII).replaceAll("\\s", ""));
         assertEquals(703, native160003.length);
-        assertArrayEquals(native160003, ModernSaveTail.emptyContinuation(160003));
-        assertThrows(IllegalArgumentException.class,()->ModernSaveTail.emptyContinuation(160004));
+        assertArrayEquals(native160003, ModernSaveTail.emptyContinuation(SaveDocument.Region.JP, 160003));
+        assertThrows(IllegalArgumentException.class,()->ModernSaveTail.emptyContinuation(SaveDocument.Region.JP, 160004));
         byte[] twDefault = HexFormat.of().parseHex(new String(Files.readAllBytes(Path.of(
                 "src/test/resources/native_tails/tw-15.7.0-default-continuation.hex")),
                 StandardCharsets.US_ASCII).replaceAll("\\s", ""));
         assertEquals(191, twDefault.length);
-        assertArrayEquals(twDefault, ModernSaveTail.emptyContinuation(150700));
-        assertArrayEquals(Arrays.copyOf(twDefault, 171), ModernSaveTail.emptyContinuation(150600));
-        assertArrayEquals(Arrays.copyOf(twDefault, 18), ModernSaveTail.emptyContinuation(150500));
+        assertArrayEquals(twDefault, ModernSaveTail.emptyContinuation(SaveDocument.Region.TW, 150700));
+        assertArrayEquals(Arrays.copyOf(twDefault, 171), ModernSaveTail.emptyContinuation(SaveDocument.Region.TW, 150600));
+        assertArrayEquals(Arrays.copyOf(twDefault, 18), ModernSaveTail.emptyContinuation(SaveDocument.Region.TW, 150500));
+        byte[] tw160000 = HexFormat.of().parseHex(new String(Files.readAllBytes(Path.of(
+                "src/test/resources/native_tails/tw-16.0.0-default-continuation.hex")),
+                StandardCharsets.US_ASCII).replaceAll("\\s", ""));
+        assertEquals(694, tw160000.length);
+        assertArrayEquals(tw160000, ModernSaveTail.emptyContinuation(SaveDocument.Region.TW, 160000));
+    }
+
+    @Test public void upgradingTw157PreservesProgressAndAppendsNativeRecord() throws Exception {
+        SaveDocument.Region region = SaveDocument.Region.TW;
+        SaveDocument save = SaveDocument.open(template(region));
+        save.convertGameVersion(150700);
+        byte[] source = save.toBytes();
+        int end = source.length - 32;
+        source[end - 17] = 1; // Nonzero state in the 15.7 record.
+        rehash(source, region);
+        save = SaveDocument.open(source);
+        save.convertGameVersion(160000);
+        byte[] upgraded = save.toBytes();
+        assertArrayEquals(Arrays.copyOfRange(source, 4, end), Arrays.copyOfRange(upgraded, 4, end));
+        assertEquals(31, upgraded.length - source.length);
+        assertEquals(160000, ByteBuffer.wrap(upgraded).order(ByteOrder.LITTLE_ENDIAN).getInt(upgraded.length - 36));
+        save.convertGameVersion(150700);
+        save.convertGameVersion(160000);
+        assertArrayEquals(upgraded, save.toBytes());
     }
 
     @Test public void upgradingNative160001AppendsOnlyNewRecordAndDowngradeRetainsIt() throws Exception {
@@ -124,7 +148,7 @@ public class ModernSaveTailTest {
             SaveDocument save = SaveDocument.fromNewSaveTemplate(raw);
             assertFalse(save.hasIncompleteModernTail());
             assertArrayEquals(original, raw);
-            byte[] tail = ModernSaveTail.emptyContinuation(save.gameVersion());
+            byte[] tail = ModernSaveTail.emptyContinuation(region, save.gameVersion());
             byte[] bytes = save.toBytes();
             assertArrayEquals(tail, Arrays.copyOfRange(bytes, bytes.length - 32 - tail.length, bytes.length - 32));
         }

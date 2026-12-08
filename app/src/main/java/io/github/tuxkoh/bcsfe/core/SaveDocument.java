@@ -168,11 +168,7 @@ public final class SaveDocument {
     /** Explicit repair: append only missing native defaults; retain every existing field. */
     public boolean repairIncompleteModernTail() {
         if (!hasIncompleteModernTail()) return false;
-        byte[] continuation = ModernSaveTail.emptyContinuation(gameVersion());
-        int end = bytes.length - Offsets.offsets_130;
-        splice(end, 0, continuation.length);
-        System.arraycopy(continuation, 0, bytes, end, continuation.length);
-        refreshHash();
+        appendModernTail(ModernSaveTail.emptyContinuation(region, gameVersion()));
         return true;
     }
 
@@ -542,12 +538,20 @@ public final class SaveDocument {
         if(source==target)return;
         if(target>GameVersions.latestSaveVersion(region))
             throw new UnsupportedOperationException("Target exceeds the native save version");
+        if(region == Region.TW && target == 150701)
+            throw new UnsupportedOperationException("TW 15.7.1 uses the 15.7.0 save format");
         if((source>=150500&&!GameVersions.supported(region,source))
                 ||(target>=150500&&!GameVersions.supported(region,target)))
             throw new UnsupportedOperationException("Version conversion requires a validated game series");
         // Resolve this before any mutation. Existing opaque native records are
         // retained on downgrade, just as upstream retains remaining_data.
-        boolean append160003 = needsVersion160003Defaults(target);
+        byte[] tailUpgrade = null;
+        if (needsVersion160003Defaults(target)) {
+            tailUpgrade = ModernSaveTail.version160003Defaults();
+        } else if (region == Region.TW && target == 160000 && source >= 150500
+                && !hasIncompleteModernTail()) {
+            tailUpgrade = ModernSaveTail.tw160000Upgrade(bytes, bytes.length - Offsets.offsets_130, source);
+        }
         // Known prefix gates match upstream; the native trailer also needs its
         // later records when an old, incomplete template is upgraded.
         int latest=GameVersions.latest(region);
@@ -566,7 +570,7 @@ public final class SaveDocument {
                 }
             }
             int start=findInt(140000)+4,end=findInt(140300)+4;splice(start,end-start,0);
-            putInt(gameVersionOffset,target);refreshHash();repairIncompleteModernTail();appendVersion160003Defaults(append160003);return;
+            putInt(gameVersionOffset,target);refreshHash();repairIncompleteModernTail();appendModernTail(tailUpgrade);return;
         }
         if(source==140000&&target>=140300&&target<=latest){
             if(target>=140500)convert140500EmbeddedLayout(source,target);
@@ -577,7 +581,7 @@ public final class SaveDocument {
             tail[p++]=0;tail[p++]=0;p+=4;writeInt(tail,p,140200);p+=4;
             tail[p++]=0;p+=extra;tail[p++]=0;tail[p++]=0;p+=4;p+=2;tail[p++]=0;writeInt(tail,p,140300);
             splice(marker140000+4,0,tail.length);System.arraycopy(tail,0,bytes,marker140000+4,tail.length);
-            putInt(gameVersionOffset,target);refreshHash();repairIncompleteModernTail();appendVersion160003Defaults(append160003);return;
+            putInt(gameVersionOffset,target);refreshHash();repairIncompleteModernTail();appendModernTail(tailUpgrade);return;
         }
         if(source<140300||source>latest||target<140300||target>latest)throw new UnsupportedOperationException("Version conversion exceeds the validated regional range");
         convert140500EmbeddedLayout(source,target);
@@ -591,7 +595,7 @@ public final class SaveDocument {
         putInt(gameVersionOffset,target);
         refreshHash();
         repairIncompleteModernTail();
-        appendVersion160003Defaults(append160003);
+        appendModernTail(tailUpgrade);
     }
     private boolean needsVersion160003Defaults(int target) {
         if (target < 160003 || hasIncompleteModernTail()) return false;
@@ -600,9 +604,8 @@ public final class SaveDocument {
         if (end >= 4 && rawIntAt(end - 4) == 160000) return true;
         throw new UnsupportedOperationException("Unverified native trailer for 16.0.3 conversion");
     }
-    private void appendVersion160003Defaults(boolean required) {
-        if (!required) return;
-        byte[] defaults = ModernSaveTail.version160003Defaults();
+    private void appendModernTail(byte[] defaults) {
+        if (defaults == null) return;
         int end = bytes.length - Offsets.offsets_130;
         splice(end, 0, defaults.length);
         System.arraycopy(defaults, 0, bytes, end, defaults.length);

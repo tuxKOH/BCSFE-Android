@@ -23,26 +23,26 @@
     }
   },
   "tw": {
-    "version": "15.7.1",
+    "version": "16.0.0",
     "sha256": {
       "medalname.tsv": "39d8d3dcc5ff6a21764bcc951ceef71437876c811e9ce614e70993d02e9d1ccd",
-      "Map_Name.csv": "82b6898982356069ebcaf0135dec3f55bddc170199908b7ea6c95663bd4620c4",
+      "Map_Name.csv": "8c59a57a5787f54bdc09651757ecfcd5785f61b8ac45376b79cb4003176bf848",
       "StageName0_tw.csv": "4bd47507b311c735ac923cb99898da565607ecbbc3224ee5be97bc29f73e8366",
       "StageName1_tw.csv": "0c80013386b868361bdf2aefd925de972ca7000c4968b13246e43c624b297ef6",
       "StageName2_tw.csv": "53379a183fcfdd1f9fb89547a1e3de11c713df986b4e4e67d72b9cabae50cf79",
       "StageName_RN_tw.csv": "1c18397f7d9158f9ba7be363536af406ef35da60265573bf32e68423b8d59173",
-      "StageName_RS_tw.csv": "9cb6d2dffe4a64da7f4f0df4e85ae45f96b117dc94e14427e6161f17b66ac965",
-      "StageName_RC_tw.csv": "5858531cf162cd2898a181000ff36529937ffa413ffa76bbd7e7bb496438f7da",
+      "StageName_RS_tw.csv": "0c352fda8897c2ab9dd23b445bf5a0ab22ee78495b3bc6d368b0b965d719e041",
+      "StageName_RC_tw.csv": "c5cbc066b6407222e532f167d09f1792ddbaa2b903a01306cfab3b15fba37907",
       "StageName_RNA_tw.csv": "d507ef5ff3c9b7c78e0f10113c05abe2558ae1b4660e6d63f116d8e7828ce547",
       "StageName_RB_tw.csv": "101fee1fb77f70995a27fc9414d27e66753ccb113328a452593ced99da6f5fd9",
-      "StageName_RV_tw.csv": "fbda626744d134afddfce2a1afd0a4a26ae44df9b22eff8655aa12773942af94",
-      "StageName_RA_tw.csv": "0fc1ca6f2cde9ea20d60dba8ac35a9592447e56ae6f78620314c4a013661ed34",
+      "StageName_RV_tw.csv": "a4b9f624af12ae5f0a635c9c99d97d30eaa041b4a7efac35b490abe8a42f33b8",
+      "StageName_RA_tw.csv": "ae95c8ba42fdf272bb6b7969ce760d7723617d7d30a1d698510c4932ea33eeca",
       "StageName_RH_tw.csv": "e298dd4f51a032665599b529c24727fd5135bb8650a55016f2ae6e47c57e70e4",
       "StageName_RCA_tw.csv": "4d0a22309c43ea74a2a8ca0477e2962b854391ec2c18d62c5d9d06bc6550f999",
-      "StageName_RND_tw.csv": "1fcb699befcb2c4455bfc0e7a07f2ee1c98d544748903c154fe684182153da58",
+      "StageName_RND_tw.csv": "c7039e9d412d35a0046acac68c8360c27b94782bbded85099ecf56c6c399e155",
       "StageName_RD_tw.csv": "475b2335dc4d851022a506e264076e19a4dd816e8f5fe5452569c16f472d978e",
       "StageName_RQ_tw.csv": "7f0bafc8be970f45f09247c775410dad612cb1843f7a24dff2e62e9c445c8d08",
-      "StageName_RSR_tw.csv": "bd55c7866c9269eaa46ab9092a795d5c7bc92376da400dc20dc5598a4523a810"
+      "StageName_RSR_tw.csv": "003d3ae60f91dae52cd9a94167a9b001598f638720ba52c60e45eac0ad0c8c2a"
     }
   },
   "jp": {

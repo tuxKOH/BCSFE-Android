@@ -1,11 +1,11 @@
 {
   "source": "https://git.battlecatsmodding.org/fieryhenry/BCData",
-  "upstream_parser": "85fb94cbf00c6a74dbef58932610fb94ec8f7495",
+  "upstream_parser": "a54abdeae8399cdb50c3f153f4c7ad1a6f315530",
   "provenance": {
-    "checked_on": "2026-11-28",
-    "method": "APK extraction following the BCData README; these versions are not yet in upstream metadata",
+    "checked_on": "2026-12-08",
+    "method": "APK extraction following the BCData README",
     "recipe": "https://git.battlecatsmodding.org/fieryhenry/BCData",
-    "bcdata_commit": "8644713249966c10a880e056c2f3e58fe21cd4a3",
+    "bcdata_commit": "55306e8d7692ba32b7318b6fc207557c963e16e6",
     "apkdown_commit": "32d32ebac89635f7d2c6c6b168c11dcfaefb1a21",
     "tbctk_commit": "c21e94c4e51243f50dade44d137cd644c7b57e6d",
     "apkeditor_sha256": "c242f5fc4591667a0084668320d0016a20e7c2abae102c1bd4d640e11d9f60ee",
@@ -25,11 +25,11 @@
         "archive_sha256": "56b487c5c0c61a64344fb89198e86fd794aa2ef7219ea6e95b9c5dbb2e0bc1b6"
       },
       "tw": {
-        "version": "15.7.1",
+        "version": "16.0.0",
         "package_name": "jp.co.ponos.battlecatstw",
-        "version_code": 1507010,
+        "version_code": 1600000,
         "provider": "APKPure via apkdown",
-        "archive_sha256": "3b4c1d08602ff4d58164496dcfa31dee219d9dc51a9fa2fe4f54b88b2251dc32"
+        "archive_sha256": "edce1504c592930d4f1f37daf43a156419e7fb03af7f08d889d47253a42d29b0"
       },
       "kr": {
         "version": "15.7.0",
@@ -48,10 +48,19 @@
           "provider": "APKPure via apkdown",
           "archive_sha256": "40723b9e502a9a3b0d8c58757f2aa4879b73d8808e4acd5021a183bf78c5fb19"
         }
+      },
+      "tw": {
+        "15.7.1": {
+          "version": "15.7.1",
+          "package_name": "jp.co.ponos.battlecatstw",
+          "version_code": 1507010,
+          "provider": "APKPure via apkdown",
+          "archive_sha256": "3b4c1d08602ff4d58164496dcfa31dee219d9dc51a9fa2fe4f54b88b2251dc32"
+        }
       }
     },
-    "upstream_parser": "85fb94cbf00c6a74dbef58932610fb94ec8f7495",
-    "extraction_note": "16.0.3: BCData APKEditor merge and tbctk-asset extract_some (DataLocal/resLocal). Both packs are byte-identical to the previously verified JP 16.0.1 snapshot. TW 15.7.1: official archive extracted with the same BCData workflow; DataLocal and resLocal are byte-identical to TW 15.7.0."
+    "upstream_parser": "a54abdeae8399cdb50c3f153f4c7ad1a6f315530",
+    "extraction_note": "TW 16.0.0: APKEditor merge and tbctk-asset extract_some (DataLocal/resLocal); the original base APK signer matches TW 15.7.1. Historical TW 15.7.1 packs match TW 15.7.0. JP 16.0.3 packs match JP 16.0.1."
   },
   "regions": {
     "en": {
@@ -91,20 +100,20 @@
       }
     },
     "tw": {
-      "version": "15.7.1",
-      "save_version": 150700,
-      "cat_count": 882,
+      "version": "16.0.0",
+      "save_version": 160000,
+      "cat_count": 888,
       "orb_count": 310,
       "sha256": {
-        "unitbuy.csv": "9290ecb94dc88af700faa4b8c14ceefb6c69732ab20abdc76bccc9fa815d98fa",
-        "nyankoPictureBookData.csv": "5e2c0a1bd1c8ae753ab09f765004e33604680a54f6737a9eecea01c45b58167e",
-        "drop_chara.csv": "e3ffd3f52cff68f834bd0cbbd7b5291cc842e3204b9c67502ca939376bd110d1",
-        "unitlimit.csv": "68b91c9b9535b5ef9778b52caf80c08aeb696b0e2a0104fa49a1f74bd46c4d92",
-        "rankGift.csv": "7095a9795df67c13f020565fe3f38bdc2256b9cfbf083ebab45c226429c36c2a",
-        "SkillAcquisition.csv": "b1c2491fb78161cff77d9750400d635e37766a832feffd70512b11ff660578c7",
-        "Mission_Condition.csv": "2cf63875e04a0becf221921363728c89b5cc2e71cfaec4fc10be635828db5464",
-        "Map_option.csv": "072cfe26551cad1e5bb4920ba592f64d3e76b6261cbc4aa44aff8073786a9563",
-        "schemeItemData.tsv": "f2f04552ba9bda4a9ec2da234980750e38aa7ee6ae9c0960c3f6282bd4a64d17",
+        "unitbuy.csv": "278b393fa065d0dbf4fcda5c8a6983be5217f726786febb27335dd57676e3936",
+        "nyankoPictureBookData.csv": "8211c32c17c29b6476eacb00595926e141d5f61d2cfcbce7297e47a73a483477",
+        "drop_chara.csv": "a90d742e398e9b4a1a449afe1167c0960ba3d9b3a64dcdcbc1de8811eee9a78b",
+        "unitlimit.csv": "2147e7aa6b306dfba7052e01a20c4a7fff6177c0ccc8bc1e3d3b380d67bca069",
+        "rankGift.csv": "96add12d9f83406c0a75631398c3eedf19391452bacdc8984ba000b066709d6c",
+        "SkillAcquisition.csv": "1162d587cfc9539aedc39b859762529194fbcd9268a6a314aae157f373724ad1",
+        "Mission_Condition.csv": "d7497baf540e352b05762fff240df78d206ac7e43abb62f6a86e3b2a8b887dd4",
+        "Map_option.csv": "028aa6be8417f19ea6c7516a16c1279214416f4f3fd4fe70b5bc7a943cdc8827",
+        "schemeItemData.tsv": "16a5187ce8e5de78d761cf44298e5f8af1ce38ffc68ed975138f878ac2f3a071",
         "equipmentlist.json": "da6340b98ee605687f2225ec5a0b8b1f3109e2b801107fed4773cdfe7b419ca2"
       }
     },
@@ -143,6 +152,24 @@
         "Mission_Condition.csv": "5617a3f409c7426cc58888fd10e167f339ae6161256efcd839368d334808b9d0",
         "Map_option.csv": "1245863d40d2d97cfac06e5b7374350fa316145279471088f5721f9755faaf59",
         "schemeItemData.tsv": "a61d90a92e06c9f53b9012f84ce0f3b62f06816748559f54300e96242bce2387",
+        "equipmentlist.json": "da6340b98ee605687f2225ec5a0b8b1f3109e2b801107fed4773cdfe7b419ca2"
+      }
+    },
+    "tw_157": {
+      "version": "15.7.1",
+      "save_version": 150700,
+      "cat_count": 882,
+      "orb_count": 310,
+      "sha256": {
+        "unitbuy.csv": "9290ecb94dc88af700faa4b8c14ceefb6c69732ab20abdc76bccc9fa815d98fa",
+        "nyankoPictureBookData.csv": "5e2c0a1bd1c8ae753ab09f765004e33604680a54f6737a9eecea01c45b58167e",
+        "drop_chara.csv": "e3ffd3f52cff68f834bd0cbbd7b5291cc842e3204b9c67502ca939376bd110d1",
+        "unitlimit.csv": "68b91c9b9535b5ef9778b52caf80c08aeb696b0e2a0104fa49a1f74bd46c4d92",
+        "rankGift.csv": "7095a9795df67c13f020565fe3f38bdc2256b9cfbf083ebab45c226429c36c2a",
+        "SkillAcquisition.csv": "b1c2491fb78161cff77d9750400d635e37766a832feffd70512b11ff660578c7",
+        "Mission_Condition.csv": "2cf63875e04a0becf221921363728c89b5cc2e71cfaec4fc10be635828db5464",
+        "Map_option.csv": "072cfe26551cad1e5bb4920ba592f64d3e76b6261cbc4aa44aff8073786a9563",
+        "schemeItemData.tsv": "f2f04552ba9bda4a9ec2da234980750e38aa7ee6ae9c0960c3f6282bd4a64d17",
         "equipmentlist.json": "da6340b98ee605687f2225ec5a0b8b1f3109e2b801107fed4773cdfe7b419ca2"
       }
     }

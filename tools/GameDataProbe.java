@@ -122,7 +122,8 @@ public final class GameDataProbe {
             for(int i=0;i<GameDataRules.rankGiftCount(region,gv);i++)rules.append("gift,").append(i).append(',').append(GameDataRules.rankGiftThreshold(region,gv,i)).append('\n');
             Files.writeString(out.resolve(code+"-rules.csv"),rules);
             for(int version:new int[]{150501,150601,150700,150701,150702,150703,150704,160000,160001,160002}){
-                if(!GameVersions.supported(region,version)||version>GameVersions.latestSaveVersion(region)||version==gv)continue;
+                if(!java.util.Arrays.stream(GameVersions.conversionTargets(region)).anyMatch(target -> target == version)
+                        || version==gv)continue;
                 SaveDocument intermediate=SaveDocument.open(source);
                 intermediate.convertGameVersion(version);
                 byte[] imported=intermediate.toBytes();

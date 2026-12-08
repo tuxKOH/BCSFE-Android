@@ -50,7 +50,7 @@
     <string name="update_notes_unavailable">此 Release 未提供更新日志。</string>
     <string name="view_release">查看 Release</string>
     <string name="open_release_failed">无法打开 Release 页面。</string>
-    <string name="supported_versions_notice">完整编辑支持 15.5.0 至日版 16.0.3、台版 15.7.1、英版／韩版 15.7.0，包含中间补丁版本。中间版本使用兼容的同地区 BCData，不更改存档原版本号。创建存档使用当前地区最新受支持版本。其他存档可以导入查看和导出，但未被正式支持。版本转换支持 14.0，以及 14.3 至当前地区最新受支持版本，包含日版 15.7.1 至 15.7.4 和 16.0.0 至 16.0.2，以及各地区 15.6.1／15.5.1。 台版 15.7.1 的新建存档与版本转换使用游戏原生的 15.7.0 存档格式。</string>
+    <string name="supported_versions_notice">完整编辑支持 15.5.0 至日版 16.0.3、台版 16.0.0、英版／韩版 15.7.0，包含中间补丁版本。中间版本使用兼容的同地区 BCData，不更改存档原版本号。创建存档使用当前地区最新受支持版本。其他存档可以导入查看和导出，但未被正式支持。版本转换支持 14.0，以及 14.3 至当前地区最新受支持版本，包含日版 15.7.1 至 15.7.4 和 16.0.0 至 16.0.2，以及各地区 15.6.1／15.5.1。</string>
     <string name="unsupported_import_warning_title">版本未被正式支持</string>
     <string name="unsupported_import_warning">版本未被正式支持！异常猫名单或许缺乏，部分值或许为乱码！ 如果看到乱码值 请勿修改 可能会触发游戏数据异常提示导致封号！</string>
     <string name="language">语言</string><string name="change_language">切换语言</string><string name="choose_language">选择语言</string>
@@ -1320,7 +1320,7 @@
         <item>" /  / "</item>
         <item>" /  / "</item>
         <item>"上杉謙信 / 武神・上杉謙信 / 亂爆武神・上杉謙信 / 多聞天軍神・上杉謙信"</item>
-        <item>"冥界卡莉法 / 冥界卡莉法Ｘ / 冥界卡莉法ＸＸ"</item>
+        <item>"冥界卡莉法 / 冥界卡莉法Ｘ / 冥界卡莉法ＸＸ / 究極卡莉法ＸＸ"</item>
         <item>"幽靈鷙 / 轉生靈鳥幽靈鷙 / 怒靈鷙"</item>
         <item>"狂亂飛踢公主 / 狂亂飛踢公主CC / 大狂亂飛踢公主"</item>
         <item>" /  / "</item>
@@ -1381,7 +1381,7 @@
         <item>"英里 / 英里CC / 英里CC"</item>
         <item>"菲歐 / 菲歐CC / 菲歐CC"</item>
         <item>"SV-001 / SV-001CC / SV-001CC"</item>
-        <item>"艾倫‧歐尼爾 / 艾倫‧歐尼爾CC / 艾倫‧歐尼爾CC"</item>
+        <item>"艾倫・歐尼爾 / 艾倫・歐尼爾CC / 艾倫・歐尼爾CC"</item>
         <item>"火星人 / 火星人CC / 火星人CC"</item>
         <item>"超巨型戰車 / 超巨型戰車CC / 黃金超巨型戰車CC"</item>
         <item>"木星王者 / 木星王者CC / 黃金木星王者CC"</item>
@@ -1931,19 +1931,19 @@
         <item>"烏賊 / 烏賊CC / 烏賊CC"</item>
         <item>"戴天鬼 / 戴天鬼CC / 戴天鬼CC"</item>
         <item>"開花爺爺 / 暴食怪樹大櫻 / 暴食怪樹大櫻"</item>
-        <item>"771-1"</item>
+        <item>"771_1"</item>
         <item>"生命賢者Dr. 諾瓦 / 生命賢者貓諾瓦 / 生命賢者貓諾瓦"</item>
         <item>"南瓜索多姆 / 南瓜燈索多姆 / 南瓜燈索多姆"</item>
         <item>"木乃伊相撲貓 / 萬聖節變裝女士 / 萬聖節變裝女士"</item>
         <item>"特命交警阿酷賽爾 / 酷頑夜警阿酷賽爾 / 酷頑夜警阿酷賽爾"</item>
-        <item>"776-1"</item>
+        <item>"776_1"</item>
         <item>"見習武士貓 / 武將貓 / 武將貓"</item>
         <item>"冬將軍・成田甲斐 / 冬大將軍・成田甲斐 / 冬大將軍・成田甲斐"</item>
         <item>"小圓貓＆小焰 / 魔法結社貓咪小圓 / 魔法結社貓咪小圓"</item>
         <item>"幼天女露娜 / 救濟天女露娜夏 / 救濟天女露娜夏"</item>
         <item>"保齡球選手貓 / 躲避球選手貓 / 躲避球選手貓"</item>
         <item>"眼擊貓 / 眼擊白骨貓 / 眼擊白骨貓"</item>
-        <item>"783-1"</item>
+        <item>"783_1"</item>
         <item>"俏喵 / 超級明星俏喵 / 超級明星俏喵"</item>
         <item>" /  / "</item>
         <item>"殺意噁心貓 / 真・殺意噁心貓 / 真・殺意噁心貓"</item>
@@ -1961,9 +1961,9 @@
         <item>"海王貓 / 海王貓CC / 海王貓CC"</item>
         <item>"獨步貓 / 獨步貓CC / 獨步貓CC"</item>
         <item>"曲射砲台・砲擊團 / 迎擊砲隊・重砲團 / 迎擊砲隊・重砲團"</item>
-        <item>"801-1"</item>
+        <item>"801_1"</item>
         <item>"理之賢者扭頓 / 理之賢者喵頓 / 理之賢者喵頓"</item>
-        <item>"802-1"</item>
+        <item>"803_1"</item>
         <item>"索尼克 / 索尼克＆貓咪 / 索尼克＆貓咪"</item>
         <item>"塔爾斯 / 塔爾斯＆貓咪 / 塔爾斯＆貓咪"</item>
         <item>"納克魯斯 / 納克魯斯＆貓咪 / 納克魯斯＆貓咪"</item>
@@ -1973,20 +1973,20 @@
         <item>"夏特貓 / 夏特貓CC / 夏特貓CC"</item>
         <item>"頂尖特務史塔爾 / 王牌特務史塔爾 / 王牌特務史塔爾"</item>
         <item>"護法神韋馱天 / 護法神韋天將軍 / 護法神韋天將軍"</item>
-        <item>"812-1"</item>
+        <item>"813_1"</item>
         <item>"巨大擬濱蟹 / 巨大擬濱蟹CC / 巨大擬濱蟹CC"</item>
         <item>"EVA量產機 / EVA貓量產機 / EVA貓量產機"</item>
         <item>"月影少年薰 / 落月使者薰 / 落月使者薰"</item>
-        <item>"817-1"</item>
+        <item>"817_1"</item>
         <item>"樹精靈小魔麗 / 樹木精靈魔麗林 / 樹木精靈魔麗林"</item>
-        <item>"819-1"</item>
+        <item>"819_1"</item>
         <item>"木工貓 / 饒舌歌手貓 / 饒舌歌手貓"</item>
         <item>"海濱姵卡薩 / 海濱姵卡薩ν / 海濱姵卡薩ν"</item>
         <item>"822_1"</item>
         <item>"顧問貓 / 經營夥伴貓 / 經營夥伴貓"</item>
         <item>" /  / "</item>
         <item>"魔導師希朵咪 / 火焰大魔導師希朵咪 / 火焰大魔導師希朵咪"</item>
-        <item>"826-1"</item>
+        <item>"826_1"</item>
         <item>"倩咪 / 倩咪CC / 倩咪CC"</item>
         <item>"蛛俐 / 蛛俐CC / 蛛俐CC"</item>
         <item>"桑吉爾夫貓 / 桑吉爾夫貓CC / 桑吉爾夫貓CC"</item>
@@ -1999,8 +1999,8 @@
         <item>"彩帶貓 / 桃戰士貓 / 桃戰士貓"</item>
         <item>"貓咪王 / 超偉大貓咪王DX / 超偉大貓咪王DX"</item>
         <item>"幼騎士路諾 / 滿月騎士路諾斯 / 滿月騎士路諾斯"</item>
-        <item>"839-1"</item>
-        <item>"840-1"</item>
+        <item>"839_1"</item>
+        <item>"840_1"</item>
         <item>"竈門炭治郎 / 竈門炭治郎CC / 竈門炭治郎CC"</item>
         <item>"竈門禰󠄀豆子 / 竈門禰󠄀豆子CC / 竈門禰󠄀豆子CC"</item>
         <item>"我妻善逸 / 我妻善逸CC / 我妻善逸CC"</item>
@@ -2018,8 +2018,8 @@
         <item>"淘之賢者達而文 / 淘之賢者貓而文 / 淘之賢者貓而文"</item>
         <item>"856_1"</item>
         <item>" /  / "</item>
-        <item>" /  / "</item>
-        <item>" /  / "</item>
+        <item>"咖啡師貓 / 銀戰士貓 / 銀戰士貓"</item>
+        <item>"司令官貓 / 金戰士貓 / 金戰士貓"</item>
         <item>"孤月騎士路諾斯 / 晦月騎士黑路諾斯 / 晦月騎士黑路諾斯"</item>
         <item>"861_1"</item>
         <item>"嵐龍機沃爾內德 / 嵐龍機王沃爾內德 / 嵐龍機王沃爾內德"</item>
@@ -2036,19 +2036,19 @@
         <item>"叢林獵人多萌耶 / 叢林大師多萌耶 / 叢林大師多萌耶"</item>
         <item>"搖滾俏喵 / 搖滾明星俏喵 / 搖滾明星俏喵"</item>
         <item>"龍一 / 龍一＆龍二 / 龍一＆龍二"</item>
-        <item>"735_1"</item>
-        <item>"756-1"</item>
+        <item>"876_1"</item>
+        <item>"877_1"</item>
         <item>"因幡的白兔 / 巨鯊戰白兔 / 巨鯊戰白兔"</item>
         <item>" /  / "</item>
         <item>" /  / "</item>
         <item>" /  / "</item>
         <item>" /  / "</item>
-        <item>""</item>
-        <item>""</item>
-        <item>""</item>
-        <item>""</item>
-        <item>""</item>
-        <item>""</item>
+        <item>" /  / "</item>
+        <item>" /  / "</item>
+        <item>" /  / "</item>
+        <item>" /  / "</item>
+        <item>"永恆的冒險者艾塔妮絲 / 真理的探究者艾塔妮絲 / 真理的探究者艾塔妮絲"</item>
+        <item>"888_1"</item>
     </string-array>
     <string-array name="cat_names_jp">
         <item>"ネコ / ネコビルダー / ネコモヒカン"</item>

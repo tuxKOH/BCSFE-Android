@@ -3383,10 +3383,10 @@
         <item>"大煙火大會開幕！"</item>
         <item>""</item>
         <item>"第1話 正義英雄參戰！"</item>
-        <item>"第4話 秘密的特訓"</item>
-        <item>"第5話 與宿敵重逢"</item>
+        <item>"第4話 秘密特訓(旧)"</item>
+        <item>"第5話 宿敵再び(旧)"</item>
         <item>"第6話 來襲的黑幕"</item>
-        <item>"最終話 邪惡的終點"</item>
+        <item>"最終話 悪の終着点(旧)"</item>
         <item>"生日禮物！"</item>
         <item>"2025回憶相簿"</item>
         <item>"2025年度最多演出敵人前五名！"</item>
@@ -3398,14 +3398,15 @@
         <item>"After School～情書～"</item>
         <item>"復活節秘密好吃驚！"</item>
         <item>"1億1111萬下載紀念HAPPY大禮！"</item>
+        <item>"賭上真正和平的戰役"</item>
         <item>""</item>
-        <item>""</item>
-        <item>""</item>
-        <item>""</item>
-        <item>""</item>
+        <item>"第4話 秘密的特訓"</item>
+        <item>"第5話 與宿敵重逢"</item>
+        <item>"最終話 邪惡的終點"</item>
         <item>"絕・藍色衝擊"</item>
         <item>"逆轉人生遊樂園"</item>
         <item>"暑假的最後趕作業"</item>
+        <item>""</item>
     </string-array>
     <string-array name="stage_names_tw_rs">
         <item>"富二代的豪宅 初級\t富二代的豪宅 中級\t富二代的豪宅 高級"</item>
@@ -3821,11 +3822,11 @@
         <item>"好漂亮～ 極難\t好漂亮～ 超極難"</item>
         <item>""</item>
         <item>"突然現身的怪人\t逼近城鎮的危機\t滿目瘡痍的日常\t四處逃竄的人們\t不斷蔓延的暗影\t挺身而出的英雄\t遭到殲滅的邪惡\t卑劣至極的怪人\t熱血沸騰的正義\t邪惡絕不可饒恕"</item>
-        <item>"木之修行\t風之修行\t玉之修行\t拳之修行\t愛之修行"</item>
+        <item>"木之修行\t風之修行\t球之修行\t拳之修行\t愛之修行"</item>
         <item>"強強聯手的兩人\t如惡夢般的組合\t震耳欲聾的地鳴\t壓倒性的體格差\t群雄並起的決戰"</item>
         <item>"瓦爾魔恩的威脅\t考驗勇氣的時刻\t逼近的戰慄軍團\t傷痕累累的身體\t分崩離析的和平\t守護大家的笑容\t絕望的萬丈深淵\t賭上未來的戰鬥\t不屈的正義之心\t窮途末路的巨惡"</item>
         <item>"槁木死灰的開始\t幾近崩潰的內心\t承載希望的巨影\t交叉線的貓與闇\t貓咪戰隊永不滅"</item>
-        <item>"賀！13週年！！"</item>
+        <item>"賀！13.5週年！！"</item>
         <item>"春天的回憶\t夏天的回憶\t秋天的回憶\t冬天的回憶"</item>
         <item>"總算第五名\t還是第四名\t竄升第三名\t竟然第二名\t重返第一名\t今年沒出場"</item>
         <item>"我的抽屜空空的\t隔壁卻有巧克力\t反正我又不愛吃"</item>
@@ -3836,14 +3837,15 @@
         <item>"筆尖上的熱情思念\t已經送到第100封"</item>
         <item>"發現島名由來的那天\t因海底火山爆發形成\t摩艾石像的眼有靈力\t這是最後的不可思議"</item>
         <item>"賀！突破1億1111萬人"</item>
+        <item>"怪人的垂死掙扎\t閃耀的七彩正義"</item>
         <item>""</item>
-        <item>""</item>
-        <item>""</item>
-        <item>""</item>
-        <item>""</item>
+        <item>"木之修行\t風之修行\t球之修行\t拳之修行\t愛之修行"</item>
+        <item>"強強聯手的兩人\t如惡夢般的組合\t震耳欲聾的地鳴\t壓倒性的體格差\t群雄並起的決戰"</item>
+        <item>"槁木死灰的開始\t幾近崩潰的內心\t承載希望的巨影\t交叉線的貓與闇\t貓咪戰隊永不滅"</item>
         <item>"河豚座行星群　超極難\t河豚座流星群　超極難"</item>
         <item>"試試手氣\t一夜致富\t梭哈全押"</item>
         <item>"8/29 觀察研究&amp;勞作&amp;習題\t8/30 讀書心得&amp;生活日記\t8/31 逃避現實"</item>
+        <item>""</item>
     </string-array>
     <string-array name="map_names_tw_rc">
         <item>"ふるさと自衛隊"</item>
@@ -4146,8 +4148,8 @@
         <item>"癒術士進化之路 困難\t癒術士進化之路 超級難"</item>
         <item>""</item>
         <item>""</item>
-        <item>"鬼軍曹 艾倫‧歐尼爾\t超巨型戰車大進擊\t鐵桶護衛之木星王者"</item>
-        <item>"惡魔化身‧莫丁 超級難"</item>
+        <item>"鬼軍曹 艾倫・歐尼爾\t超巨型戰車大進擊\t鐵桶護衛之木星王者"</item>
+        <item>"惡魔化身・莫丁 超級難"</item>
         <item>""</item>
         <item>"城與龍與貓咪們\t是人類都這樣的\t看我來回穿梭戰場\t煩惱是不敢和女生說話\t一直假裝沒看到\t畢竟是傳統\t為了要更可愛喵\t姆哈！我都興奮了！"</item>
         <item>"城與龍劍士進化之路　初級\t騎馬兵進化之路　初級\t阿修羅進化之路　初級\t戰鬥熱氣球進化之路　中級\t龍騎士進化之路　中級\t萌貓女進化之路　中級\t獨眼藍胖進化之路　高級\t巨魔像進化之路　高級"</item>
@@ -4625,7 +4627,7 @@
         <item>"喵別塔【惡】"</item>
         <item>"喵別塔【古】"</item>
         <item>"黃金貓咪塔"</item>
-        <item>""</item>
+        <item>"魅惑的墮天樓"</item>
     </string-array>
     <string-array name="stage_names_tw_rv">
         <item>"1樓\t2樓\t3樓\t4樓\t5樓\t6樓\t7樓\t8樓\t9樓\t10樓\t11樓\t12樓\t13樓\t14樓\t15樓\t16樓\t17樓\t18樓\t19樓\t20樓\t21樓\t22樓\t23樓\t24樓\t25樓\t26樓\t27樓\t28樓\t29樓\t30樓\t31樓\t32樓\t33樓\t34樓\t35樓\t36樓\t37樓\t38樓\t39樓\t40樓\t41樓\t42樓\t43樓\t44樓\t45樓\t46樓\t47樓\t48樓\t49樓\t50樓"</item>
@@ -4639,7 +4641,7 @@
         <item>"1樓\t2樓\t3樓\t4樓\t5樓\t6樓\t7樓\t8樓\t9樓\t頂樓"</item>
         <item>"1樓\t2樓\t3樓\t4樓\t5樓\t6樓\t7樓\t8樓\t9樓\t頂樓"</item>
         <item>"1樓\t2樓\t3樓\t4樓\t5樓\t6樓\t7樓\t8樓\t9樓\t10樓\t11樓\t12樓\t13樓\t14樓\t15樓\t16樓\t17樓\t18樓\t19樓\t20樓\t21樓\t22樓\t23樓\t24樓\t25樓\t26樓\t27樓\t28樓\t29樓\t30樓\t31樓\t32樓\t33樓\t34樓\t35樓\t36樓\t37樓\t38樓\t39樓\t40樓\t41樓\t42樓\t43樓\t44樓\t45樓\t46樓\t47樓\t48樓\t49樓\t50樓"</item>
-        <item>""</item>
+        <item>"1樓\t2樓\t3樓\t4樓\t5樓\t6樓\t7樓\t8樓\t9樓\t10樓\t11樓\t12樓\t13樓\t14樓\t15樓\t16樓\t17樓\t18樓\t19樓\t20樓\t21樓\t22樓\t23樓\t24樓\t25樓\t26樓\t27樓\t28樓\t29樓\t頂樓"</item>
     </string-array>
     <string-array name="map_names_tw_ra">
         <item>"巨大生物強襲 !"</item>
@@ -4718,7 +4720,7 @@
         <item>"貓咪的暑假 享樂天堂"</item>
         <item>"1億2000萬下載紀念 大慶祝！"</item>
         <item>"第2話 邪惡的巨顏"</item>
-        <item>"第3話 漆黑的貴婦"</item>
+        <item>"第3話 黒き貴婦人(旧)"</item>
         <item>"今年也請多指教強襲！"</item>
         <item>"貓咪們的大逆襲"</item>
         <item>""</item>
@@ -4806,7 +4808,7 @@
         <item>"馬年 Lv.1\t馬年 Lv.2\t馬年 Lv.3\t馬年 Lv.4\t馬年 Lv.5\t馬年 Lv.6\t馬年 Lv.7\t馬年 Lv.8\t馬年 Lv.9\t馬年 Lv.MAX"</item>
         <item>"殺意 Lv.1\t殺意 Lv.2\t殺意 Lv.3\t殺意 Lv.4\t殺意 Lv.5\t殺意 Lv.6\t殺意 Lv.7\t殺意 Lv.8\t殺意 Lv.9\t殺意 Lv.10\t殺意 Lv.11\t殺意 Lv.12\t殺意 Lv.13\t殺意 Lv.14\t殺意 Lv.MAX"</item>
         <item>""</item>
-        <item>""</item>
+        <item>"殘酷的鞭子 Lv.1\t殘酷的鞭子 Lv.2\t殘酷的鞭子 Lv.3\t殘酷的鞭子 Lv.4\t殘酷的鞭子 Lv.5\t殘酷的鞭子 Lv.6\t殘酷的鞭子 Lv.7\t殘酷的鞭子 Lv.8\t殘酷的鞭子 Lv.9\t殘酷的鞭子 Lv.MAX"</item>
         <item>"大富豪打發時間\t強烈慾望刺激物\t寸步不讓競標戰\t咚咚連續落槌聲\t永無止盡的慾望\t享受極樂的殿堂\t標錯位數的出價\t絕無僅有的珍品\t注定爆表的預算\t前所未見的帳單"</item>
     </string-array>
     <string-array name="map_names_tw_rh">
@@ -5057,6 +5059,7 @@
         <item>"偏愛化學實驗場"</item>
         <item>"糖分超標遊樂園"</item>
         <item>"完美拉麵烏托邦"</item>
+        <item>"舞動解放區"</item>
     </string-array>
     <string-array name="stage_names_tw_rnd">
         <item>"初始的世界"</item>
@@ -5096,6 +5099,7 @@
         <item>"戀愛依存的化合物\t用滴管測量的愛情\t心動訊號即時觀測\t嫉妒燃起焰色反應\t滿載喜歡戀愛機制\t過濾後的真情實意"</item>
         <item>"甜點王國的入口\t年輪蛋糕轉轉樂\t危險雪酪大怒神\t甜蜜朦朧夢鄉裡\t幕後甜點職人坊\t可麗露雲霄飛車"</item>
         <item>"黃金湯頭油田區\t美味濃稠叉燒州\t筍乾風味大天橋\t黑白玉米大領地\t粉色漩渦魚板塔\t一碗拉麵的幸福"</item>
+        <item>"倫巴風情酒吧\t土下座華爾滋\t缺氧窒息之舞\t嘻哈國會質詢\t臨檢盤查舞步\t熬夜後跳森巴"</item>
     </string-array>
     <string-array name="map_names_tw_rd">
         <item>"傳奇尋寶記"</item>
@@ -5143,8 +5147,10 @@
         <item>""</item>
         <item>""</item>
         <item>""</item>
+        <item>""</item>
     </string-array>
     <string-array name="stage_names_tw_rsr">
+        <item>"Round 1\tRound 2\tRound 3\tRound 4\tRound 5"</item>
         <item>"Round 1\tRound 2\tRound 3\tRound 4\tRound 5"</item>
         <item>"Round 1\tRound 2\tRound 3\tRound 4\tRound 5"</item>
         <item>"Round 1\tRound 2\tRound 3\tRound 4\tRound 5"</item>

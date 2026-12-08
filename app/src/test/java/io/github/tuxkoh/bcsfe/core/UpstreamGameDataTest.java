@@ -6,14 +6,15 @@ import java.nio.file.Path;
 import static org.junit.Assert.*;
 
 public class UpstreamGameDataTest {
-    @Test public void twPatchUsesNativeSaveVersionAndDoesNotOfferRejectedHeader() throws Exception {
-        assertEquals(150701,GameVersions.latest(SaveDocument.Region.TW));
-        assertEquals(150700,GameVersions.latestSaveVersion(SaveDocument.Region.TW));
+    @Test public void twUses160000AndDoesNotOfferNonNative157Headers() throws Exception {
+        assertEquals(160000,GameVersions.latest(SaveDocument.Region.TW));
+        assertEquals(160000,GameVersions.latestSaveVersion(SaveDocument.Region.TW));
         SaveDocument save=SaveDocument.fromNewSaveTemplate(template(SaveDocument.Region.TW));
-        byte[] before=save.toBytes();assertEquals(150700,save.gameVersion());
-        assertThrows(UnsupportedOperationException.class,()->save.convertGameVersion(150701));
-        assertArrayEquals(before,save.toBytes());
-        for(int version:GameVersions.conversionTargets(SaveDocument.Region.TW))assertTrue(version<=150700);
+        assertEquals(160000,save.gameVersion());
+        int[] targets=GameVersions.conversionTargets(SaveDocument.Region.TW);
+        assertEquals(160000,targets[0]);
+        assertEquals(150700,targets[1]);
+        for(int i=1;i<targets.length;i++)assertTrue(targets[i]<=150700);
     }
     private static byte[] template(SaveDocument.Region region) throws Exception {
         return Files.readAllBytes(Path.of("src/main/assets/new_saves/"+region.code()+".save"));
@@ -24,7 +25,8 @@ public class UpstreamGameDataTest {
             byte[] source=template(region), before=source.clone();
             SaveDocument legacy=SaveDocument.open(source);
             SaveDocument created=SaveDocument.fromNewSaveTemplate(source);
-            int count=region==SaveDocument.Region.JP?888:882;
+            boolean version16 = region == SaveDocument.Region.JP || region == SaveDocument.Region.TW;
+            int count=version16?888:882;
             assertArrayEquals(before,source);
             assertEquals(region,created.region());
             assertEquals(GameVersions.latestSaveVersion(region),created.gameVersion());
@@ -32,7 +34,7 @@ public class UpstreamGameDataTest {
             assertFalse(created.needsUnsupportedImportWarning());
             assertTrue(created.hasItemProfile());
             assertEquals(count,created.catCount());
-            assertEquals(region==SaveDocument.Region.JP?352:349,created.knownUserRankRewardCount());
+            assertEquals(version16?352:349,created.knownUserRankRewardCount());
             assertEquals(legacy.normalTickets(),created.normalTickets());
             assertEquals(legacy.rareTickets(),created.rareTickets());
             assertArrayEquals(legacy.catfruit(),created.catfruit());
@@ -120,8 +122,9 @@ public class UpstreamGameDataTest {
         assertFalse(GameVersions.supported(SaveDocument.Region.TW,150704));
         assertTrue(GameVersions.supported(SaveDocument.Region.TW,150701));
         assertFalse(GameVersions.supported(SaveDocument.Region.TW,150702));
-        assertArrayEquals(new int[]{150700,150601,150600,150501,150500},
-                java.util.Arrays.copyOf(GameVersions.conversionTargets(SaveDocument.Region.TW),5));
+        assertArrayEquals(new int[]{160000,150700,150601,150600,150501,150500},
+                java.util.Arrays.copyOf(GameVersions.conversionTargets(SaveDocument.Region.TW),6));
+        assertFalse(GameVersions.supported(SaveDocument.Region.TW,160001));
         assertTrue(GameVersions.supported(SaveDocument.Region.JP,160002));
         assertTrue(GameVersions.supported(SaveDocument.Region.JP,160003));
         assertFalse(GameVersions.supported(SaveDocument.Region.JP,160004));
