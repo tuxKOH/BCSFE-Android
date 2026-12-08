@@ -10,12 +10,13 @@ public final class GameVersions {
     }
 
     public static int latestSaveVersion(SaveDocument.Region region) {
-        return latest(region);
+        if (region == null) throw new IllegalArgumentException("Missing region");
+        return UpstreamGameData.forRegion(region).saveVersion;
     }
 
     public static boolean supported(SaveDocument.Region region, int version) {
         int series=version/100;
-        return version >= 150500 && version <= latest(region)
+        return version >= 150500 && version <= latestSaveVersion(region)
                 && (region != SaveDocument.Region.TW || version <= 150701 || version >= 160000)
                 && ((series>=1505 && series<=1507) || series==1600);
     }

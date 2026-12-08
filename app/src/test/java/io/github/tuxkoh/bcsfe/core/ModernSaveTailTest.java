@@ -25,7 +25,7 @@ public class ModernSaveTailTest {
     }
     private static byte[] broken(SaveDocument.Region region) throws Exception {
         byte[] bytes = template(region);
-        ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).putInt(GameVersions.latest(region));
+        ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).putInt(GameVersions.latestSaveVersion(region));
         return rehash(bytes, region);
     }
 

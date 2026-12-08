@@ -706,12 +706,12 @@ final class UpstreamGameData {
     private static final int[][] TABLE_36 = decode(
             "H4sIAAAAAAACAw3KsQHAQAgDsd7TYB4C7L9YrlCnpxrVqk4damtHu9rThc66kyNgJB4KjQ+DBc8888wzzzzzzDPPPPOSl7zkJS/rBzpAAmaGAAAA");
 
-    private static final Snapshot EN = new Snapshot(150700, TABLE_0, TABLE_1, TABLE_2, TABLE_3, TABLE_4, TABLE_5, TABLE_6, TABLE_7, TABLE_8, TABLE_9);
-    private static final Snapshot JP = new Snapshot(160003, TABLE_10, TABLE_11, TABLE_12, TABLE_13, TABLE_14, TABLE_15, TABLE_16, TABLE_17, TABLE_18, TABLE_9);
-    private static final Snapshot TW = new Snapshot(160000, TABLE_19, TABLE_20, TABLE_21, TABLE_13, TABLE_14, TABLE_22, TABLE_23, TABLE_17, TABLE_24, TABLE_9);
-    private static final Snapshot KR = new Snapshot(150700, TABLE_0, TABLE_25, TABLE_26, TABLE_3, TABLE_4, TABLE_5, TABLE_27, TABLE_7, TABLE_24, TABLE_9);
-    private static final Snapshot JP_157 = new Snapshot(150704, TABLE_28, TABLE_29, TABLE_30, TABLE_3, TABLE_4, TABLE_31, TABLE_32, TABLE_7, TABLE_18, TABLE_9);
-    private static final Snapshot TW_157 = new Snapshot(150701, TABLE_0, TABLE_33, TABLE_34, TABLE_3, TABLE_4, TABLE_5, TABLE_35, TABLE_7, TABLE_36, TABLE_9);
+    private static final Snapshot EN = new Snapshot(150700, 150700, TABLE_0, TABLE_1, TABLE_2, TABLE_3, TABLE_4, TABLE_5, TABLE_6, TABLE_7, TABLE_8, TABLE_9);
+    private static final Snapshot JP = new Snapshot(160004, 160003, TABLE_10, TABLE_11, TABLE_12, TABLE_13, TABLE_14, TABLE_15, TABLE_16, TABLE_17, TABLE_18, TABLE_9);
+    private static final Snapshot TW = new Snapshot(160000, 160000, TABLE_19, TABLE_20, TABLE_21, TABLE_13, TABLE_14, TABLE_22, TABLE_23, TABLE_17, TABLE_24, TABLE_9);
+    private static final Snapshot KR = new Snapshot(150700, 150700, TABLE_0, TABLE_25, TABLE_26, TABLE_3, TABLE_4, TABLE_5, TABLE_27, TABLE_7, TABLE_24, TABLE_9);
+    private static final Snapshot JP_157 = new Snapshot(150704, 150704, TABLE_28, TABLE_29, TABLE_30, TABLE_3, TABLE_4, TABLE_31, TABLE_32, TABLE_7, TABLE_18, TABLE_9);
+    private static final Snapshot TW_157 = new Snapshot(150701, 150700, TABLE_0, TABLE_33, TABLE_34, TABLE_3, TABLE_4, TABLE_5, TABLE_35, TABLE_7, TABLE_36, TABLE_9);
 
     static Snapshot forRegion(SaveDocument.Region region) {
         return switch (region) { case EN -> EN; case JP -> JP; case TW -> TW; case KR -> KR; };
@@ -733,12 +733,12 @@ final class UpstreamGameData {
     }
 
     static final class Snapshot {
-        final int version;
+        final int version, saveVersion;
         final int[][] unitBuy, pictureBook, drops, unitLimits, rankGifts, talents, missions, maps, schemes, orbs;
 
-        Snapshot(int version, int[][] unitBuy, int[][] pictureBook, int[][] drops, int[][] unitLimits,
+        Snapshot(int version, int saveVersion, int[][] unitBuy, int[][] pictureBook, int[][] drops, int[][] unitLimits,
                  int[][] rankGifts, int[][] talents, int[][] missions, int[][] maps, int[][] schemes, int[][] orbs) {
-            this.version=version; this.unitBuy=unitBuy; this.pictureBook=pictureBook;
+            this.version=version; this.saveVersion=saveVersion; this.unitBuy=unitBuy; this.pictureBook=pictureBook;
             this.drops=drops; this.unitLimits=unitLimits; this.rankGifts=rankGifts;
             this.talents=talents; this.missions=missions; this.maps=maps; this.schemes=schemes; this.orbs=orbs;
         }

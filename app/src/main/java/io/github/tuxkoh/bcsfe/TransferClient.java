@@ -190,7 +190,12 @@ final class TransferClient {
     }
     private static void synchronizeManagedItems(io.github.tuxkoh.bcsfe.core.SaveDocument document,String auth) throws Exception {JSONObject body=new JSONObject().put("catfoodAmount",document.catFood()).put("isPaid",true).put("legendTicketAmount",document.legendTickets()).put("nonce",randomHex(32)).put("platinumTicketAmount",document.platinumTickets()).put("rareTicketAmount",document.rareTickets());String[] signed=accountHeaders(document.inquiryCode(),body.toString());String[] headers=new String[signed.length+1];System.arraycopy(signed,0,headers,0,signed.length);headers[headers.length-1]="Authorization: Bearer "+auth;JSONObject response=postJson(endpoints.managed+"/v1/managed-items",body,headers);if(response.optInt("statusCode",0)!=1)throw new IllegalStateException("Managed item upload failed");}
     private static JSONObject clientInfo(io.github.tuxkoh.bcsfe.core.SaveDocument document) throws Exception {
-        return clientInfo(document.region().code(),document.gameVersion());
+        String region = document.region().code();
+        int version = document.gameVersion();
+        if (version == io.github.tuxkoh.bcsfe.core.GameVersions.latestSaveVersion(document.region())) {
+            version = latestTransferVersion(region);
+        }
+        return clientInfo(region,version);
     }
     private static JSONObject clientInfo(String region) throws Exception { return clientInfo(region,latestTransferVersion(region)); }
     static int latestTransferVersion(String region) {

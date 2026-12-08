@@ -18,11 +18,12 @@
         "archive_sha256": "d5d18a7ddda050e67bc70c9b0a49a3ef09760e4c653fc08dfb045b9f84fb40f5"
       },
       "jp": {
-        "version": "16.0.3",
+        "version": "16.0.4",
         "package_name": "jp.co.ponos.battlecats",
-        "version_code": 1600030,
+        "version_code": 1600040,
         "provider": "APKPure via apkdown",
-        "archive_sha256": "56b487c5c0c61a64344fb89198e86fd794aa2ef7219ea6e95b9c5dbb2e0bc1b6"
+        "archive_sha256": "7253a6e5be4b830cc954b0f6d3ae37c179127a23cea86e696fa411f221b1cd38",
+        "save_version": 160003
       },
       "tw": {
         "version": "16.0.0",
@@ -55,12 +56,13 @@
           "package_name": "jp.co.ponos.battlecatstw",
           "version_code": 1507010,
           "provider": "APKPure via apkdown",
-          "archive_sha256": "3b4c1d08602ff4d58164496dcfa31dee219d9dc51a9fa2fe4f54b88b2251dc32"
+          "archive_sha256": "3b4c1d08602ff4d58164496dcfa31dee219d9dc51a9fa2fe4f54b88b2251dc32",
+          "save_version": 150700
         }
       }
     },
     "upstream_parser": "a54abdeae8399cdb50c3f153f4c7ad1a6f315530",
-    "extraction_note": "TW 16.0.0: APKEditor merge and tbctk-asset extract_some (DataLocal/resLocal); the original base APK signer matches TW 15.7.1. Historical TW 15.7.1 packs match TW 15.7.0. JP 16.0.3 packs match JP 16.0.1."
+    "extraction_note": "TW 16.0.0: APKEditor merge and tbctk-asset extract_some (DataLocal/resLocal); the original base APK signer matches TW 15.7.1. Historical TW 15.7.1 packs match TW 15.7.0. JP 16.0.3 packs match JP 16.0.1. JP 16.0.4 DataLocal and resLocal match 16.0.3 byte for byte; the native header and final marker are both 160003."
   },
   "regions": {
     "en": {
@@ -82,7 +84,7 @@
       }
     },
     "jp": {
-      "version": "16.0.3",
+      "version": "16.0.4",
       "save_version": 160003,
       "cat_count": 888,
       "orb_count": 310,

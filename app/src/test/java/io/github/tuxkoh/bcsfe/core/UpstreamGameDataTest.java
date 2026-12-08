@@ -111,7 +111,7 @@ public class UpstreamGameDataTest {
         assertEquals(28500,GameDataRules.rankGiftThreshold(SaveDocument.Region.JP,150702,348));
         assertEquals(28500,GameDataRules.rankGiftThreshold(SaveDocument.Region.TW,150700,348));
         for(SaveDocument.Region region:SaveDocument.Region.values()){
-            int latest=GameVersions.latest(region);
+            int latest=GameVersions.latestSaveVersion(region);
             assertTrue(GameVersions.supported(region,latest));
             assertEquals(GameVersions.latestSaveVersion(region),GameVersions.conversionTargets(region)[0]);
             for(int i=0;i<GameDataRules.dropPairCount(region,latest);i++){
@@ -127,6 +127,8 @@ public class UpstreamGameDataTest {
         assertFalse(GameVersions.supported(SaveDocument.Region.TW,160001));
         assertTrue(GameVersions.supported(SaveDocument.Region.JP,160002));
         assertTrue(GameVersions.supported(SaveDocument.Region.JP,160003));
+        assertEquals(160004,GameVersions.latest(SaveDocument.Region.JP));
+        assertEquals(160003,GameVersions.latestSaveVersion(SaveDocument.Region.JP));
         assertFalse(GameVersions.supported(SaveDocument.Region.JP,160004));
         assertFalse(GameVersions.supported(SaveDocument.Region.JP,150800));
         assertArrayEquals(new int[]{160003,160002,160001,160000,150704,150703,150702,150701,150700},
@@ -149,7 +151,7 @@ public class UpstreamGameDataTest {
                 assertArrayEquals(region+" via "+version,raw,save.toBytes());
             }
             SaveDocument save=SaveDocument.open(raw);
-            assertThrows(UnsupportedOperationException.class,()->save.convertGameVersion(GameVersions.latest(region)+1));
+            assertThrows(UnsupportedOperationException.class,()->save.convertGameVersion(GameVersions.latestSaveVersion(region)+1));
             assertThrows(UnsupportedOperationException.class,()->save.convertGameVersion(150800));
             assertArrayEquals(raw,save.toBytes());
         }

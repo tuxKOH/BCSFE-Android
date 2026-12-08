@@ -7,7 +7,7 @@ this repository.
 
 | Region | Version | unitbuy cat records | Known rank gifts |
 | --- | --- | --- | --- |
-| JP | 16.0.3 | 888 | 352 |
+| JP | 16.0.4 | 888 | 352 |
 | EN | 15.7.0 | 882 | 349 |
 | TW | 16.0.0 | 888 | 352 |
 | KR | 15.7.0 | 882 | 349 |
@@ -99,6 +99,14 @@ See [the native loading investigation](new-save-crash-2026-11.md) for the
 version-specific fixtures and explicit repair behavior, and
 [the emulator CLI](battlecats-cli.md) for reproducible game loading checks.
 Future format updates must include native loading, beyond upstream comparisons.
+
+## JP 16.0.4 update (1.5.5)
+
+The 1600040 APK was extracted using the BCData workflow. Both DataLocal and
+resLocal match JP 16.0.3 byte for byte. The native game writes header and
+terminal marker `160003`. Transfers advertise client version `160004` for
+reception and for current JP saves. The factory and converter use native
+save version `160003`.
 
 ## TW 16.0.0 update on 2026-12-08 (1.5.4)
 

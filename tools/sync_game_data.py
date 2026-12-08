@@ -15,7 +15,7 @@ import hashlib
 import json
 from pathlib import Path
 
-VERSIONS = {"en": "15.7.0", "jp": "16.0.3", "tw": "16.0.0", "kr": "15.7.0"}
+VERSIONS = {"en": "15.7.0", "jp": "16.0.4", "tw": "16.0.0", "kr": "15.7.0"}
 HISTORICAL_VERSIONS = {"jp_157": "15.7.4", "tw_157": "15.7.1"}
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -84,10 +84,16 @@ def generate(cache: Path):
         orbs = pack([[row["gradeID"], row["content"], row.get("attribute", -1)] for row in orb_rows])
         major, minor, patch = map(int, version.split("."))
         value = major * 10000 + minor * 100 + patch
-        snapshots.append(f"    private static final Snapshot {key.upper()} = new Snapshot({value}, "
+        if key == region:
+            metadata = provenance["regions"][region]
+            destination = manifest["regions"]
+        else:
+            metadata = provenance["historical"][region][version]
+            destination = manifest["historical"]
+        save_version = metadata.get("save_version", value)
+        snapshots.append(f"    private static final Snapshot {key.upper()} = new Snapshot({value}, {save_version}, "
                          + ", ".join((buy, picture, drops, limits, gifts, talents, missions, maps, schemes, orbs)) + ");")
-        destination = manifest["regions"] if key == region else manifest["historical"]
-        destination[key] = {"version": version, "save_version": 150700 if region == "tw" and version == "15.7.1" else value, "cat_count": len(unit), "orb_count": len(orb_rows), "sha256": hashes}
+        destination[key] = {"version": version, "save_version": save_version, "cat_count": len(unit), "orb_count": len(orb_rows), "sha256": hashes}
 
     source = '''package io.github.tuxkoh.bcsfe.core;
 
@@ -119,12 +125,12 @@ final class UpstreamGameData {
     }
 
     static final class Snapshot {
-        final int version;
+        final int version, saveVersion;
         final int[][] unitBuy, pictureBook, drops, unitLimits, rankGifts, talents, missions, maps, schemes, orbs;
 
-        Snapshot(int version, int[][] unitBuy, int[][] pictureBook, int[][] drops, int[][] unitLimits,
+        Snapshot(int version, int saveVersion, int[][] unitBuy, int[][] pictureBook, int[][] drops, int[][] unitLimits,
                  int[][] rankGifts, int[][] talents, int[][] missions, int[][] maps, int[][] schemes, int[][] orbs) {
-            this.version=version; this.unitBuy=unitBuy; this.pictureBook=pictureBook;
+            this.version=version; this.saveVersion=saveVersion; this.unitBuy=unitBuy; this.pictureBook=pictureBook;
             this.drops=drops; this.unitLimits=unitLimits; this.rankGifts=rankGifts;
             this.talents=talents; this.missions=missions; this.maps=maps; this.schemes=schemes; this.orbs=orbs;
         }

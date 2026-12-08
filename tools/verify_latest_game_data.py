@@ -77,7 +77,7 @@ def main():
             # The native game needs the newer records, even for a brand-new save.
             if region == "tw" and snapshot["save_version"] == 160000:
                 native_fixture = "tw-16.0.0"
-            elif snapshot["version"] == "16.0.3":
+            elif snapshot["save_version"] == 160003:
                 native_fixture = "jp-16.0.3"
             elif snapshot["version"].startswith("16."):
                 native_fixture = "jp-16.0.1"
