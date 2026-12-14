@@ -77,7 +77,7 @@ def main():
             # The native game needs the newer records, even for a brand-new save.
             if region == "tw" and snapshot["save_version"] == 160000:
                 native_fixture = "tw-16.0.0"
-            elif snapshot["save_version"] == 160003:
+            elif snapshot["save_version"] >= 160003:
                 native_fixture = "jp-16.0.3"
             elif snapshot["version"].startswith("16."):
                 native_fixture = "jp-16.0.1"
@@ -93,14 +93,13 @@ def main():
                 target = int(path.stem.rsplit("-", 1)[1])
                 save.set_gv(core.GameVersion(target))
                 equal(region + " convert " + str(target), save.to_data().get_bytes(), path.read_bytes())
-            for version in (150501, 150601, 150700, 150701, 150702, 150703, 150704, 160000, 160001, 160002):
+            for version in (150501, 150601, 150700, 150701, 150702, 150703, 150704, 160000, 160001, 160002, 160003):
                 major, minor, patch = map(int, snapshot["version"].split("."))
                 ceiling = major * 10000 + minor * 100 + patch
                 if version >= ceiling or version == snapshot["save_version"] or (region == "tw" and 150700 < version < 160000):
                     continue
-                historical = manifest["historical"].get(f"{region}_157")
-                use_historical = historical is not None and version < 160000
-                active_directory = args.cache / region / historical["version"] if use_historical else directory
+                historical = manifest["historical"].get(f"{region}_{157 if version < 160000 else 160}")
+                active_directory = args.cache / region / historical["version"] if historical else directory
                 fixture = out / f"{region}-intermediate-{version}.save"
                 edited = out / f"{region}-intermediate-{version}-edited.save"
                 save = load(raw)
@@ -109,7 +108,7 @@ def main():
                 equal(region + f" intermediate {version} serializer", save.to_data().get_bytes(), intermediate)
                 equal(region + f" intermediate {version} round trip", load(intermediate).to_data().get_bytes(), intermediate)
                 save.normal_tickets, save.rare_tickets = 123, 234
-                cat_count = historical["cat_count"] if use_historical else snapshot["cat_count"]
+                cat_count = historical["cat_count"] if historical else snapshot["cat_count"]
                 cat = save.cats.cats[min(len(save.cats.cats), cat_count) - 1]
                 helper = core.PowerUpHelper(cat, save)
                 helper.reset_upgrade()

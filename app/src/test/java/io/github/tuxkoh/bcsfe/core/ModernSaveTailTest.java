@@ -76,7 +76,9 @@ public class ModernSaveTailTest {
     }
 
     @Test public void upgradingNative160001AppendsOnlyNewRecordAndDowngradeRetainsIt() throws Exception {
-        byte[] latest = SaveDocument.fromNewSaveTemplate(template(SaveDocument.Region.JP)).toBytes();
+        SaveDocument baseline = SaveDocument.fromNewSaveTemplate(template(SaveDocument.Region.JP));
+        baseline.convertGameVersion(160003);
+        byte[] latest = baseline.toBytes();
         byte[] older = Arrays.copyOf(latest, latest.length - 8);
         ByteBuffer.wrap(older).order(ByteOrder.LITTLE_ENDIAN).putInt(160001);
         rehash(older, SaveDocument.Region.JP);
@@ -90,7 +92,9 @@ public class ModernSaveTailTest {
     }
 
     @Test public void populated160003RecordIsPreservedAcrossEditsAndConversions() throws Exception {
-        byte[] latest = SaveDocument.fromNewSaveTemplate(template(SaveDocument.Region.JP)).toBytes();
+        SaveDocument baseline = SaveDocument.fromNewSaveTemplate(template(SaveDocument.Region.JP));
+        baseline.convertGameVersion(160003);
+        byte[] latest = baseline.toBytes();
         // Nonempty lists with a version-like value must not be mistaken for markers.
         byte[] record = HexFormat.of().parseHex("0200007102002a00000001000700000003710200");
         int start = latest.length - 32 - 8;
@@ -100,11 +104,13 @@ public class ModernSaveTailTest {
         SaveDocument save = SaveDocument.open(populated);
         assertArrayEquals(populated, save.toBytes());
         save.convertGameVersion(160002);
-        save.convertGameVersion(160003);
-        assertArrayEquals(populated, save.toBytes());
+        save.convertGameVersion(160100);
         save.setCatFood(123);
         byte[] edited = save.toBytes();
         assertArrayEquals(record, Arrays.copyOfRange(edited, start, edited.length - 32));
+        save.setCatFood(baseline.catFood());
+        save.convertGameVersion(160003);
+        assertArrayEquals(populated, save.toBytes());
     }
 
     @Test public void malformed160003RecordRejectsUpgradeBeforeMutation() throws Exception {

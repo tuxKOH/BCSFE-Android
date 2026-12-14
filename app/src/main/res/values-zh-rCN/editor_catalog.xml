@@ -6000,6 +6000,13 @@
         <item>"ワンチャンス遊技場"</item>
         <item>"夏の終わり、宿題"</item>
         <item>"バースデープレゼント！"</item>
+        <item>"2026年思い出アルバム"</item>
+        <item>"2026年最多出演敵ベスト５！"</item>
+        <item>"にゃんこチョコボックス"</item>
+        <item>"にゃんこ大投票会場"</item>
+        <item>"にゃんこ大投票会場"</item>
+        <item>"にゃんこ大投票会場"</item>
+        <item>"お祭りにゃんこ ～春節編～"</item>
     </string-array>
     <string-array name="stage_names_jp_rs">
         <item>"ネコボン屋敷 初級\tネコボン屋敷 中級\tネコボン屋敷 上級"</item>
@@ -6439,6 +6446,13 @@
         <item>"運試し\t一攫千金\tオールイン"</item>
         <item>"8/29 観察日記とドリルとプリント\t8/30 読書感想文と自由研究と絵日記\t8/31 逃走"</item>
         <item>"祝！14周年！！"</item>
+        <item>"春の思い出\t夏の思い出\t秋の思い出\t冬の思い出"</item>
+        <item>"かろうじて5位\t不動の4位\t僅差で3位\tくやしい2位\t圧倒的な1位\t出番なし"</item>
+        <item>"開ける・うれしい・おいしい"</item>
+        <item>"「愛」に一票"</item>
+        <item>"「お金」に一票"</item>
+        <item>"「にゃんこ」に一票"</item>
+        <item>"太陰暦のお正月らしい\t大玉花火でド派手にお祝い\t赤い袋でお年玉ねだり\t挨拶回りは長寿祈願\t帰省で全国大移動"</item>
     </string-array>
     <string-array name="map_names_jp_rc">
         <item>"ふるさと自衛隊"</item>
@@ -7278,7 +7292,7 @@
         <item>"ビッグペンZ強襲"</item>
         <item>"2月強襲！"</item>
         <item>"続・2月強襲！"</item>
-        <item>"お祭りにゃんこ ～春節編～"</item>
+        <item>"お祭りにゃんこ ～春節編～(旧)"</item>
         <item>"ネコたちの逆襲(旧)"</item>
         <item>"3月強襲！"</item>
         <item>"続・3月強襲！"</item>
@@ -7319,6 +7333,7 @@
         <item>"強襲！いたずらウッディ"</item>
         <item>"第3話 黒き貴婦人"</item>
         <item>"億万長者オークション"</item>
+        <item>"ことよろにゃ強襲！(ΦωΦ)"</item>
     </string-array>
     <string-array name="stage_names_jp_ra">
         <item>"警戒 Lv.1\t警戒 Lv.2\t警戒 Lv.3\t警戒 Lv.4\t警戒Lv.5\t警戒 Lv.6\t警戒 Lv.7\t警戒 Lv.8\t警戒 Lv.9\t警戒 Lv.10\t警戒 Lv.11\t警戒 Lv.12\t警戒 Lv.13\t警戒 Lv.14\t警戒 Lv.15\t警戒 Lv.16\t警戒 Lv.17\t警戒 Lv.18\t警戒 Lv.19\t警戒 Lv.20"</item>
@@ -7403,6 +7418,7 @@
         <item>"いたずら Lv.1\tいたずら Lv.2\tいたずら Lv.3\tいたずら Lv.4\tいたずら Lv.5\tいたずら Lv.6\tいたずら Lv.7\tいたずら Lv.8\tいたずら Lv.9\tいたずら Lv.10\tいたずら Lv.11\tいたずら Lv.12\tいたずら Lv.13\tいたずら Lv.14\tいたずら Lv.15\tいたずら Lv.16\tいたずら Lv.17\tいたずら Lv.18\tいたずら Lv.19\tいたずら Lv.MAX"</item>
         <item>"非道なる鞭 Lv.1\t非道なる鞭 Lv.2\t非道なる鞭 Lv.3\t非道なる鞭 Lv.4\t非道なる鞭 Lv.5\t非道なる鞭 Lv.6\t非道なる鞭 Lv.7\t非道なる鞭 Lv.8\t非道なる鞭 Lv.9\t非道なる鞭 Lv.MAX"</item>
         <item>"大富豪の暇つぶし\tディザイア刺激物\t一歩も退かぬ競り合い\tハンマーの連打音\t尽きぬ欲望\t享楽の殿堂\t桁間違え入札\t珠玉の珍品\t運命の予算オーバー\t見たことない請求額"</item>
+        <item>"未年 Lv.1\t未年 Lv.2\t未年 Lv.3\t未年 Lv.4\t未年 Lv.5\t未年 Lv.6\t未年 Lv.7\t未年 Lv.8\t未年 Lv.9\t未年 Lv.MAX"</item>
     </string-array>
     <string-array name="map_names_jp_rh">
         <item>"アテイム古戦場"</item>
@@ -7653,6 +7669,8 @@
         <item>"シュガーハイランド"</item>
         <item>"理想郷ビバラメン"</item>
         <item>"ダンシング解放区"</item>
+        <item>"わくわくハードワーク"</item>
+        <item>"ブンガク山岳"</item>
     </string-array>
     <string-array name="stage_names_jp_rnd">
         <item>"はじまりの世界"</item>
@@ -7693,6 +7711,8 @@
         <item>"別腹の入り口\tバウム回転木馬\tデンジャラスソルベ\t甘いまどろみ\t裏方菓子職人\tカヌレ山コースター"</item>
         <item>"黄金スープ油田\tトロリチャー州\tメンマ大橋\t混沌コーンゾーン\tナルー塔\t一杯の幸せ"</item>
         <item>"ルンバ酒場\t土下座のワルツ\t酸欠の舞\tヒップホップ国会答弁\t職質ステップ\t徹夜明けのサンバ"</item>
+        <item>"ワンオペ荒野\t暗がりオフィス\t幻影休暇村\tザンギョー山\tデスク下野営地\t禁忌の連勤術"</item>
+        <item>"プロローグ案内所\tびんびんフラッグ\tご都合主義の泉\tクライマックス広場\tどんでん返しの坂\tエンディングゲート"</item>
     </string-array>
     <string-array name="map_names_jp_rd">
         <item>"レジェンドクエスト"</item>
@@ -7741,8 +7761,12 @@
         <item>""</item>
         <item>""</item>
         <item>""</item>
+        <item>""</item>
+        <item>""</item>
     </string-array>
     <string-array name="stage_names_jp_rsr">
+        <item>"Round 1\tRound 2\tRound 3\tRound 4\tRound 5"</item>
+        <item>"Round 1\tRound 2\tRound 3\tRound 4\tRound 5"</item>
         <item>"Round 1\tRound 2\tRound 3\tRound 4\tRound 5"</item>
         <item>"Round 1\tRound 2\tRound 3\tRound 4\tRound 5"</item>
         <item>"Round 1\tRound 2\tRound 3\tRound 4\tRound 5"</item>

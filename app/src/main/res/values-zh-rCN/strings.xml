@@ -50,7 +50,7 @@
     <string name="update_notes_unavailable">此 Release 未提供更新日志。</string>
     <string name="view_release">查看 Release</string>
     <string name="open_release_failed">无法打开 Release 页面。</string>
-    <string name="supported_versions_notice">完整编辑支持 15.5.0 至日版 16.0.4（使用 16.0.3 存档格式）、台版 16.0.0、英版／韩版 15.7.0，包含中间补丁版本。中间版本使用兼容的同地区 BCData，不更改存档原版本号。创建存档使用当前地区最新受支持版本。其他存档可以导入查看和导出，但未被正式支持。版本转换支持 14.0，以及 14.3 至当前地区最新受支持版本，包含日版 15.7.1 至 15.7.4 和 16.0.0 至 16.0.2，以及各地区 15.6.1／15.5.1。</string>
+    <string name="supported_versions_notice">完整编辑支持 15.5.0 至日版 16.1.0、台版 16.0.0、英版／韩版 15.7.0，包含中间补丁版本。中间版本使用兼容的同地区 BCData，不更改存档原版本号。创建存档使用当前地区最新受支持版本。其他存档可以导入查看和导出，但未被正式支持。版本转换支持 14.0，以及 14.3 至当前地区最新受支持版本，包含日版 15.7.1 至 15.7.4 和 16.0.0 至 16.0.2，以及各地区 15.6.1／15.5.1。</string>
     <string name="unsupported_import_warning_title">版本未被正式支持</string>
     <string name="unsupported_import_warning">版本未被正式支持！异常猫名单或许缺乏，部分值或许为乱码！ 如果看到乱码值 请勿修改 可能会触发游戏数据异常提示导致封号！</string>
     <string name="language">语言</string><string name="change_language">切换语言</string><string name="choose_language">选择语言</string>
@@ -1159,6 +1159,10 @@
         <item>""</item>
         <item>""</item>
         <item>""</item>
+        <item>""</item>
+        <item>""</item>
+        <item>""</item>
+        <item>""</item>
     </string-array>
     <string-array name="cat_names_tw">
         <item>"貓咪 / 健美貓 / 摩西根貓"</item>
@@ -2049,6 +2053,10 @@
         <item>" /  / "</item>
         <item>"永恆的冒險者艾塔妮絲 / 真理的探究者艾塔妮絲 / 真理的探究者艾塔妮絲"</item>
         <item>"888_1"</item>
+        <item>""</item>
+        <item>""</item>
+        <item>""</item>
+        <item>""</item>
     </string-array>
     <string-array name="cat_names_jp">
         <item>"ネコ / ネコビルダー / ネコモヒカン"</item>
@@ -2502,7 +2510,7 @@
         <item>"宮本武蔵 / 剣神・宮本武蔵 / 無双の剣神・宮本武蔵"</item>
         <item>"聖会長ジャンヌダルク / 聖会長ジャンヌダルクψ / 神聖会長ジャンヌダルクψ"</item>
         <item>"天城龍バベル / 魔城龍バベル / 天魔城龍バベル"</item>
-        <item>"うしわか丸 / 巨大神兵ベンケイ / 巨大神兵ベンケイ"</item>
+        <item>"うしわか丸 / 巨大神兵ベンケイ / 巨大神機ビッグバンベンケイ"</item>
         <item>"古代ネコ / 現代ネコ / 未来ネコ"</item>
         <item>"きたろう / ゲゲゲの鬼太郎 / ゲゲゲの鬼太郎"</item>
         <item>"目玉おやじ / 入浴おやじ / 入浴おやじ"</item>
@@ -2939,6 +2947,10 @@
         <item>"監獄ちびネコ / 脱獄ちびネコアーマー / 脱獄ちびネコアーマー"</item>
         <item>"悠久の冒険者エターニス / 真理の探究者エターニス / 真理の探究者エターニス"</item>
         <item>"888_1"</item>
+        <item>"幼獣アル / 神獣アルミス / 神獣アルミス"</item>
+        <item>"恋慕の狐娘ヒメユリ / 恋煩いの狐姫ヒメユリ / 恋煩いの狐姫ヒメユリ"</item>
+        <item>"チョコボックスネコ / チョコボックス金ネコ / チョコボックス金ネコ"</item>
+        <item>"ネコ大根 / ネコ大根餅 / ネコ大根餅"</item>
     </string-array>
     <string-array name="cat_names_kr">
         <item>"고양이 / 고양이 빌더 / 고양이 모히칸"</item>
@@ -3823,6 +3835,10 @@
         <item>" /  / "</item>
         <item>" /  / "</item>
         <item>" /  / "</item>
+        <item>""</item>
+        <item>""</item>
+        <item>""</item>
+        <item>""</item>
         <item>""</item>
         <item>""</item>
         <item>""</item>

@@ -15,8 +15,8 @@ import hashlib
 import json
 from pathlib import Path
 
-VERSIONS = {"en": "15.7.0", "jp": "16.0.4", "tw": "16.0.0", "kr": "15.7.0"}
-HISTORICAL_VERSIONS = {"jp_157": "15.7.4", "tw_157": "15.7.1"}
+VERSIONS = {"en": "15.7.0", "jp": "16.1.0", "tw": "16.0.0", "kr": "15.7.0"}
+HISTORICAL_VERSIONS = {"jp_157": "15.7.4", "tw_157": "15.7.1", "jp_160": "16.0.4"}
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -110,7 +110,10 @@ final class UpstreamGameData {
     }
 
     static Snapshot forVersion(SaveDocument.Region region, int version) {
-        if (region == SaveDocument.Region.JP && version <= JP_157.version) return JP_157;
+        if (region == SaveDocument.Region.JP) {
+            if (version <= JP_157.saveVersion) return JP_157;
+            if (version <= JP_160.saveVersion) return JP_160;
+        }
         if (region == SaveDocument.Region.TW && version <= TW_157.version) return TW_157;
         return forRegion(region);
     }

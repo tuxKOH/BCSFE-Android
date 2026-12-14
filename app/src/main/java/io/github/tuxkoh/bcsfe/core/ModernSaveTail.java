@@ -10,7 +10,7 @@ final class ModernSaveTail {
     private ModernSaveTail() {}
 
     static byte[] emptyContinuation(SaveDocument.Region region, int version) {
-        if (version < 150500 || version > 160003)
+        if (!GameVersions.supported(region, version))
             throw new IllegalArgumentException("Unverified modern save trailer version");
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         // Markers terminate records. After marker 15.3 comes 15.4's boolean,

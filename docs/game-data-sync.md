@@ -1,13 +1,13 @@
 # Regional BCData snapshots
 
-Snapshot checked on 2026-12-08 against BCSFE-Python `a54abde` and BCData
-`55306e8`. The regional snapshots were extracted from the official APKs
+Snapshot checked on 2026-12-14 against BCSFE-Python `a54abde` and BCData
+`b3a701f`. The regional snapshots were extracted from the official APKs
 following the BCData README. Upstream source checkouts and caches stay outside
 this repository.
 
 | Region | Version | unitbuy cat records | Known rank gifts |
 | --- | --- | --- | --- |
-| JP | 16.0.4 | 888 | 352 |
+| JP | 16.1.0 | 892 | 355 |
 | EN | 15.7.0 | 882 | 349 |
 | TW | 16.0.0 | 888 | 352 |
 | KR | 15.7.0 | 882 | 349 |
@@ -25,7 +25,8 @@ map crowns, scheme items, and Talent Orb grades/effects/attributes. Identical re
 are regenerated independently into both Android locales. Historical 15.5/15.6
 rules remain intact and are selected for saves of those versions. The previous
 JP 15.7.4 snapshot is also retained: JP saves through 15.7.4 use its 882-cat and
-349-reward tables, while 16.0.0 through 16.0.3 use the new 888-cat/352-reward snapshot.
+349-reward tables. JP saves from 16.0.0 through 16.0.3 use the 16.0.4 snapshot
+with 888 cats and 352 rewards. JP 16.1.0 uses the 892-cat, 355-reward snapshot.
 TW retains its own 15.7.1 rules for older saves and uses its 16.0.0 rules for 16.0.0.
 
 The shared 15.5 serialization layout is also supported for intermediate patch
@@ -99,6 +100,13 @@ See [the native loading investigation](new-save-crash-2026-11.md) for the
 version-specific fixtures and explicit repair behavior, and
 [the emulator CLI](battlecats-cli.md) for reproducible game loading checks.
 Future format updates must include native loading, beyond upstream comparisons.
+
+## JP 16.1.0 update (1.5.6)
+
+The 1601000 APK was extracted using the BCData workflow. The native game
+writes header `160100` and retains the `160003` terminal record, so the
+factory and converter reuse the verified 16.0.3 trailer structure. Transfer
+requests use the 16.1.0 client version for reception and current JP saves.
 
 ## JP 16.0.4 update (1.5.5)
 

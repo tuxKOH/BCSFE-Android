@@ -9,6 +9,31 @@ import java.security.MessageDigest;
 import static org.junit.Assert.*;
 
 public class TicketLayoutTest {
+    @Test public void emptyNativeRefreshTokenKeepsTicketsAndEndlessItemsAccessible() throws Exception {
+        SaveDocument.Region region = SaveDocument.Region.JP;
+        SaveDocument baseline = SaveDocument.fromNewSaveTemplate(Files.readAllBytes(
+                Path.of("src/main/assets/new_saves/jp.save")));
+        Method tokenField = SaveDocument.class.getDeclaredMethod("passwordRefreshTokenOffset");
+        tokenField.setAccessible(true);
+        int token = (Integer) tokenField.invoke(baseline);
+        byte[] source = baseline.toBytes();
+        byte[] empty = new byte[source.length - 40];
+        System.arraycopy(source, 0, empty, 0, token);
+        System.arraycopy(source, token + 44, empty, token + 4, source.length - token - 44);
+        refreshHash(empty, region);
+
+        SaveDocument actual = SaveDocument.open(empty);
+        assertEquals("", actual.passwordRefreshToken());
+        assertEquals(baseline.legendTickets(), actual.legendTickets());
+        assertEquals(baseline.platinumShards(), actual.platinumShards());
+        assertEquals(baseline.endlessBattleDurationMinutes(0), actual.endlessBattleDurationMinutes(0), 0);
+        assertArrayEquals(empty, actual.toBytes());
+        assertThrows(IllegalArgumentException.class, () -> actual.setPasswordRefreshToken("short"));
+        assertArrayEquals(empty, actual.toBytes());
+        actual.setPasswordRefreshToken(baseline.passwordRefreshToken());
+        assertArrayEquals(source, actual.toBytes());
+    }
+
     @Test public void countedStageIdsCanContainAccountAndStageMarkers() throws Exception {
         SaveDocument.Region region = SaveDocument.Region.TW;
         SaveDocument baseline = SaveDocument.fromNewSaveTemplate(Files.readAllBytes(

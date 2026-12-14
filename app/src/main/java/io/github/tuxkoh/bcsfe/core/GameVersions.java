@@ -18,11 +18,11 @@ public final class GameVersions {
         int series=version/100;
         return version >= 150500 && version <= latestSaveVersion(region)
                 && (region != SaveDocument.Region.TW || version <= 150701 || version >= 160000)
-                && ((series>=1505 && series<=1507) || series==1600);
+                && ((series>=1505 && series<=1507) || (series==1600 && version<=160003) || version==160100);
     }
 
     public static int[] conversionTargets(SaveDocument.Region region) {
-        int[] candidates={160002,160001,160000,150704,150703,150702,150701,150700,150601,150600,150501,150500,
+        int[] candidates={160003,160002,160001,160000,150704,150703,150702,150701,150700,150601,150600,150501,150500,
                 150400,150300,150200,150100,150000,140700,140500,140300,140000};
         int latest=latestSaveVersion(region);
         return java.util.stream.IntStream.concat(java.util.stream.IntStream.of(latest),

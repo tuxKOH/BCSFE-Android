@@ -50,7 +50,7 @@
     <string name="update_notes_unavailable">No release notes were provided.</string>
     <string name="view_release">View release</string>
     <string name="open_release_failed">Could not open the release page.</string>
-    <string name="supported_versions_notice">Full editing supports 15.5.0 through JP 16.0.4 (16.0.3 save format) or TW 16.0.0 or EN/KR 15.7.0, including intermediate patch versions. Intermediate versions use compatible regional BCData without changing the save version. New saves use the latest supported version for their region. Other saves can be imported for inspection and export, but are not officially supported. Version conversion supports 14.0 and 14.3 through the latest supported regional version, including JP 15.7.1–15.7.4 and 16.0.0–16.0.2 and regional 15.6.1/15.5.1.</string>
+    <string name="supported_versions_notice">Full editing supports 15.5.0 through JP 16.1.0 or TW 16.0.0 or EN/KR 15.7.0, including intermediate patch versions. Intermediate versions use compatible regional BCData without changing the save version. New saves use the latest supported version for their region. Other saves can be imported for inspection and export, but are not officially supported. Version conversion supports 14.0 and 14.3 through the latest supported regional version, including JP 15.7.1–15.7.4 and 16.0.0–16.0.2 and regional 15.6.1/15.5.1.</string>
     <string name="unsupported_import_warning_title">Version not officially supported</string>
     <string name="unsupported_import_warning">This version is not officially supported. The abnormal-cat list may be incomplete, and some values may appear garbled. If you see garbled values, do not edit them; this may trigger an in-game data error and could lead to a ban.</string>
     <string name="language">Language</string><string name="change_language">Change language</string><string name="choose_language">Choose language</string>
@@ -1159,6 +1159,10 @@
         <item>""</item>
         <item>""</item>
         <item>""</item>
+        <item>""</item>
+        <item>""</item>
+        <item>""</item>
+        <item>""</item>
     </string-array>
     <string-array name="cat_names_tw">
         <item>"貓咪 / 健美貓 / 摩西根貓"</item>
@@ -2049,6 +2053,10 @@
         <item>" /  / "</item>
         <item>"永恆的冒險者艾塔妮絲 / 真理的探究者艾塔妮絲 / 真理的探究者艾塔妮絲"</item>
         <item>"888_1"</item>
+        <item>""</item>
+        <item>""</item>
+        <item>""</item>
+        <item>""</item>
     </string-array>
     <string-array name="cat_names_jp">
         <item>"ネコ / ネコビルダー / ネコモヒカン"</item>
@@ -2502,7 +2510,7 @@
         <item>"宮本武蔵 / 剣神・宮本武蔵 / 無双の剣神・宮本武蔵"</item>
         <item>"聖会長ジャンヌダルク / 聖会長ジャンヌダルクψ / 神聖会長ジャンヌダルクψ"</item>
         <item>"天城龍バベル / 魔城龍バベル / 天魔城龍バベル"</item>
-        <item>"うしわか丸 / 巨大神兵ベンケイ / 巨大神兵ベンケイ"</item>
+        <item>"うしわか丸 / 巨大神兵ベンケイ / 巨大神機ビッグバンベンケイ"</item>
         <item>"古代ネコ / 現代ネコ / 未来ネコ"</item>
         <item>"きたろう / ゲゲゲの鬼太郎 / ゲゲゲの鬼太郎"</item>
         <item>"目玉おやじ / 入浴おやじ / 入浴おやじ"</item>
@@ -2939,6 +2947,10 @@
         <item>"監獄ちびネコ / 脱獄ちびネコアーマー / 脱獄ちびネコアーマー"</item>
         <item>"悠久の冒険者エターニス / 真理の探究者エターニス / 真理の探究者エターニス"</item>
         <item>"888_1"</item>
+        <item>"幼獣アル / 神獣アルミス / 神獣アルミス"</item>
+        <item>"恋慕の狐娘ヒメユリ / 恋煩いの狐姫ヒメユリ / 恋煩いの狐姫ヒメユリ"</item>
+        <item>"チョコボックスネコ / チョコボックス金ネコ / チョコボックス金ネコ"</item>
+        <item>"ネコ大根 / ネコ大根餅 / ネコ大根餅"</item>
     </string-array>
     <string-array name="cat_names_kr">
         <item>"고양이 / 고양이 빌더 / 고양이 모히칸"</item>
@@ -3823,6 +3835,10 @@
         <item>" /  / "</item>
         <item>" /  / "</item>
         <item>" /  / "</item>
+        <item>""</item>
+        <item>""</item>
+        <item>""</item>
+        <item>""</item>
         <item>""</item>
         <item>""</item>
         <item>""</item>

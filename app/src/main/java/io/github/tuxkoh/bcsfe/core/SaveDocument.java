@@ -776,7 +776,18 @@ public final class SaveDocument {
     public String inquiryCode() { ensureItemProfile(); return stringAt(inquiryCodeOffset()); }
     public String passwordRefreshToken() { ensureItemProfile(); return stringAt(passwordRefreshTokenOffset()); }
     public void setInquiryCode(String value) { ensureItemProfile();putFixedString(inquiryCodeOffset(),value);refreshHash(); }
-    public void setPasswordRefreshToken(String value) { ensureItemProfile();putFixedString(passwordRefreshTokenOffset(),value);refreshHash(); }
+    public void setPasswordRefreshToken(String value) {
+        ensureItemProfile();
+        int offset = passwordRefreshTokenOffset();
+        if (rawIntAt(offset) == 0 && value != null
+                && value.getBytes(java.nio.charset.StandardCharsets.UTF_8).length == 40) {
+            if (hashOffset >= 0) throw new UnsupportedOperationException("Cannot resize an inspection save");
+            splice(offset + 4, 0, 40);
+            putInt(offset, 40);
+        }
+        putFixedString(offset, value);
+        refreshHash();
+    }
     /**
      * Returns whether this save has the refresh-token field used by account
      * transfer/authentication.  Some newer or force-inspection layouts still
@@ -787,8 +798,7 @@ public final class SaveDocument {
     public boolean canSetPasswordRefreshToken() {
         try {
             if (!hasItemProfile()) return false;
-            passwordRefreshTokenOffset();
-            return true;
+            return rawIntAt(passwordRefreshTokenOffset()) != 0 || hashOffset < 0;
         } catch (RuntimeException unavailable) {
             return false;
         }
@@ -1875,11 +1885,6 @@ public final class SaveDocument {
             if(rawIntAt(marker)!=91000)continue;
             int count=byteAt(marker+8);
             int offset=marker+11+count*5;
-            if(offset+75>limit)continue;
-            // ub11, ub12 and ub13 are booleans; uby4/uby5 are unrestricted.
-            if(byteAt(offset-2)>1||byteAt(offset-1)>1||rawIntAt(offset)!=40
-                    ||byteAt(offset+44)>1||rawIntAt(offset+63)!=100000
-                    ||rawIntAt(offset+71)!=100100)continue;
             // A short marker sequence may also appear in unrelated variable
             // tables. Require the entire following item/capsule/shard chain.
             int shard = platinumShardOffsetAfterToken(offset);
@@ -1937,9 +1942,6 @@ public final class SaveDocument {
         }
         if(p+11>limit||rawIntAt(p)!=91000)return null;
         int token=p+11+byteAt(p+8)*5;
-        if(token+75>limit||byteAt(token-2)>1||byteAt(token-1)>1
-                ||rawIntAt(token)!=40||byteAt(token+44)>1
-                ||rawIntAt(token+63)!=100000||rawIntAt(token+71)!=100100)return null;
         int shard = platinumShardOffsetAfterToken(token);
         if (shard < 0 || insideStageIds(marker, shard, stageIds)) return null;
         return new int[]{p+4,token,start,p};
@@ -1980,7 +1982,8 @@ public final class SaveDocument {
         return shard;
     }
     private int platinumShardOffsetAfterToken(int token) {
-        int limit=bytes.length-Offsets.offsets_130,p=token+75;
+        int limit=bytes.length-Offsets.offsets_130;
+        int p = endlessBattleStartAfterToken(token, limit);
         if(p<0||p+114+4>limit)return -1;
         for(int i=0;i<6;i++,p+=19){
             if(byteAt(p)>1||byteAt(p+1)>1)
@@ -1994,6 +1997,17 @@ public final class SaveDocument {
         int shard=p+4+8; // marker, then ud10
         if(byteAt(shard+4)>1||rawIntAt(shard+5)!=100600)return -1;
         return shard;
+    }
+    private int endlessBattleStartAfterToken(int token, int limit) {
+        if (token < 2 || token + 4 > limit) return -1;
+        int length = rawIntAt(token);
+        if (length != 0 && length != 40) return -1;
+        int end = token + 35 + length;
+        // ub11, ub12 and ub13 are booleans; uby4/uby5 are unrestricted.
+        if (end > limit || byteAt(token - 2) > 1 || byteAt(token - 1) > 1
+                || byteAt(token + 4 + length) > 1 || rawIntAt(end - 12) != 100000
+                || rawIntAt(end - 4) != 100100) return -1;
+        return end;
     }
     private int[] treasureChestTable() {
         int marker=findInt(140300), limit=bytes.length-Offsets.offsets_130;
@@ -3176,8 +3190,8 @@ public final class SaveDocument {
         if(index<0||index>=6)throw new IndexOutOfBoundsException();
         // Walk from the validated account/date record. A 100300 integer in
         // map data must never become the target of an endless-item write.
-        int base=passwordRefreshTokenOffset()+75;
-        if(intAt(base-4)!=100100||intAt(base+6*19)!=100300)
+        int base=endlessBattleStartAfterToken(passwordRefreshTokenOffset(), bytes.length-Offsets.offsets_130);
+        if(base<0||intAt(base+6*19)!=100300)
             throw new IllegalStateException("Endless item table is unavailable");
         for(int i=0;i<6;i++)if(byteAt(base+i*19)>1||byteAt(base+i*19+1)>1)
             throw new IllegalStateException("Invalid endless item flags");

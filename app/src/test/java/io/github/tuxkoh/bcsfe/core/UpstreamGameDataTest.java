@@ -26,7 +26,7 @@ public class UpstreamGameDataTest {
             SaveDocument legacy=SaveDocument.open(source);
             SaveDocument created=SaveDocument.fromNewSaveTemplate(source);
             boolean version16 = region == SaveDocument.Region.JP || region == SaveDocument.Region.TW;
-            int count=version16?888:882;
+            int count=region==SaveDocument.Region.JP?892:version16?888:882;
             assertArrayEquals(before,source);
             assertEquals(region,created.region());
             assertEquals(GameVersions.latestSaveVersion(region),created.gameVersion());
@@ -34,7 +34,7 @@ public class UpstreamGameDataTest {
             assertFalse(created.needsUnsupportedImportWarning());
             assertTrue(created.hasItemProfile());
             assertEquals(count,created.catCount());
-            assertEquals(version16?352:349,created.knownUserRankRewardCount());
+            assertEquals(region==SaveDocument.Region.JP?355:version16?352:349,created.knownUserRankRewardCount());
             assertEquals(legacy.normalTickets(),created.normalTickets());
             assertEquals(legacy.rareTickets(),created.rareTickets());
             assertArrayEquals(legacy.catfruit(),created.catfruit());
@@ -98,7 +98,9 @@ public class UpstreamGameDataTest {
     }
 
     @Test public void currentSnapshotsRespectRegionalAvailabilityAndLegacyTables() {
-        assertEquals(888,UpstreamGameData.forRegion(SaveDocument.Region.JP).unitBuy.length);
+        assertEquals(892,UpstreamGameData.forRegion(SaveDocument.Region.JP).unitBuy.length);
+        assertEquals(888,UpstreamGameData.forVersion(SaveDocument.Region.JP,160003).unitBuy.length);
+        assertEquals(352,GameDataRules.rankGiftCount(SaveDocument.Region.JP,160003));
         assertEquals(882,UpstreamGameData.forVersion(SaveDocument.Region.JP,150704).unitBuy.length);
         assertEquals(2,GameDataRules.totalForms(SaveDocument.Region.JP,150704,881));
         assertTrue(GameDataRules.catObtainable(SaveDocument.Region.JP,150704,881));
@@ -127,12 +129,12 @@ public class UpstreamGameDataTest {
         assertFalse(GameVersions.supported(SaveDocument.Region.TW,160001));
         assertTrue(GameVersions.supported(SaveDocument.Region.JP,160002));
         assertTrue(GameVersions.supported(SaveDocument.Region.JP,160003));
-        assertEquals(160004,GameVersions.latest(SaveDocument.Region.JP));
-        assertEquals(160003,GameVersions.latestSaveVersion(SaveDocument.Region.JP));
+        assertEquals(160100,GameVersions.latest(SaveDocument.Region.JP));
+        assertEquals(160100,GameVersions.latestSaveVersion(SaveDocument.Region.JP));
         assertFalse(GameVersions.supported(SaveDocument.Region.JP,160004));
         assertFalse(GameVersions.supported(SaveDocument.Region.JP,150800));
-        assertArrayEquals(new int[]{160003,160002,160001,160000,150704,150703,150702,150701,150700},
-                java.util.Arrays.copyOf(GameVersions.conversionTargets(SaveDocument.Region.JP),9));
+        assertArrayEquals(new int[]{160100,160003,160002,160001,160000,150704,150703,150702,150701,150700},
+                java.util.Arrays.copyOf(GameVersions.conversionTargets(SaveDocument.Region.JP),10));
         for(SaveDocument.Region region:new SaveDocument.Region[]{SaveDocument.Region.EN,SaveDocument.Region.KR}){
             assertArrayEquals(new int[]{150700,150601,150600,150501,150500},
                     java.util.Arrays.copyOf(GameVersions.conversionTargets(region),5));
