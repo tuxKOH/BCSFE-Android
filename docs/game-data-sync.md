@@ -1,13 +1,13 @@
 # Regional BCData snapshots
 
-Snapshot checked on 2026-12-14 against BCSFE-Python `a54abde` and BCData
-`b3a701f`. The regional snapshots were extracted from the official APKs
+Snapshot checked on 2026-12-19 against BCSFE-Python `dedcc8c` and BCData
+`e7e23f5`. The regional snapshots were extracted from the official APKs
 following the BCData README. Upstream source checkouts and caches stay outside
 this repository.
 
 | Region | Version | unitbuy cat records | Known rank gifts |
 | --- | --- | --- | --- |
-| JP | 16.1.0 | 892 | 355 |
+| JP | 16.1.1 | 892 | 355 |
 | EN | 15.7.0 | 882 | 349 |
 | TW | 16.0.0 | 888 | 352 |
 | KR | 15.7.0 | 882 | 349 |
@@ -26,7 +26,7 @@ are regenerated independently into both Android locales. Historical 15.5/15.6
 rules remain intact and are selected for saves of those versions. The previous
 JP 15.7.4 snapshot is also retained: JP saves through 15.7.4 use its 882-cat and
 349-reward tables. JP saves from 16.0.0 through 16.0.3 use the 16.0.4 snapshot
-with 888 cats and 352 rewards. JP 16.1.0 uses the 892-cat, 355-reward snapshot.
+with 888 cats and 352 rewards. JP 16.1.0 and 16.1.1 use the 892-cat, 355-reward snapshot.
 TW retains its own 15.7.1 rules for older saves and uses its 16.0.0 rules for 16.0.0.
 
 The shared 15.5 serialization layout is also supported for intermediate patch
@@ -35,7 +35,7 @@ versions, bounded by each region's latest snapshot above. As in upstream
 regional BCData snapshot. The original 15.5.0/15.6.0 rule tables remain selected
 for those exact versions; intermediate patches use the bundled newer snapshot.
 Importing or editing does not rewrite the save version. The conversion menu
-includes JP 15.7.1 through 15.7.4 and 16.0.0 through 16.0.3, regional 15.6.1 and 15.5.1, with checksum and layout checks
+includes JP 15.7.1 through 15.7.4 and 16.0.0 through 16.0.3, JP 16.1.0 and 16.1.1, and regional 15.6.1 and 15.5.1, with checksum and layout checks
 retained. Future regional versions above the verified ceiling remain unsupported.
 
 ## Updating
@@ -100,6 +100,16 @@ See [the native loading investigation](new-save-crash-2026-11.md) for the
 version-specific fixtures and explicit repair behavior, and
 [the emulator CLI](battlecats-cli.md) for reproducible game loading checks.
 Future format updates must include native loading, beyond upstream comparisons.
+
+## JP 16.1.1 update (1.5.7)
+
+The 1601010 APK changes only `DataLocal/GatyaDataSetR1.csv` among the
+extracted files. Editor rule tables match 16.1.0. The native save uses header
+`160101` and retains the `160003` terminal record. Both 16.1 versions
+serialize a four-byte field before marker `90100`. The factory and version
+converter initialize it to the game's default of `-1` on upgrade from older layouts and preserve
+it on conversion within 16.1. Upgrading a 16.1.0 save written by BCSFE 1.5.6
+also fills in the field if the earlier layout is present.
 
 ## JP 16.1.0 update (1.5.6)
 

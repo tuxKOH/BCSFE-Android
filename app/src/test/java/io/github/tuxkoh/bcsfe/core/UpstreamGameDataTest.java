@@ -129,12 +129,12 @@ public class UpstreamGameDataTest {
         assertFalse(GameVersions.supported(SaveDocument.Region.TW,160001));
         assertTrue(GameVersions.supported(SaveDocument.Region.JP,160002));
         assertTrue(GameVersions.supported(SaveDocument.Region.JP,160003));
-        assertEquals(160100,GameVersions.latest(SaveDocument.Region.JP));
-        assertEquals(160100,GameVersions.latestSaveVersion(SaveDocument.Region.JP));
+        assertEquals(160101,GameVersions.latest(SaveDocument.Region.JP));
+        assertEquals(160101,GameVersions.latestSaveVersion(SaveDocument.Region.JP));
         assertFalse(GameVersions.supported(SaveDocument.Region.JP,160004));
         assertFalse(GameVersions.supported(SaveDocument.Region.JP,150800));
-        assertArrayEquals(new int[]{160100,160003,160002,160001,160000,150704,150703,150702,150701,150700},
-                java.util.Arrays.copyOf(GameVersions.conversionTargets(SaveDocument.Region.JP),10));
+        assertArrayEquals(new int[]{160101,160100,160003,160002,160001,160000,150704,150703,150702,150701,150700},
+                java.util.Arrays.copyOf(GameVersions.conversionTargets(SaveDocument.Region.JP),11));
         for(SaveDocument.Region region:new SaveDocument.Region[]{SaveDocument.Region.EN,SaveDocument.Region.KR}){
             assertArrayEquals(new int[]{150700,150601,150600,150501,150500},
                     java.util.Arrays.copyOf(GameVersions.conversionTargets(region),5));
@@ -163,7 +163,7 @@ public class UpstreamGameDataTest {
         for(SaveDocument.Region region:SaveDocument.Region.values()){
             byte[] latest=SaveDocument.fromNewSaveTemplate(template(region)).toBytes();
             int[] versions=region==SaveDocument.Region.JP
-                    ?new int[]{150501,150601,150700,150701,150702,150703,150704,160000,160001,160002}:new int[]{150501,150601};
+                    ?new int[]{150501,150601,150700,150701,150702,150703,150704,160000,160001,160002,160100}:new int[]{150501,150601};
             for(int version:versions){
                 SaveDocument save=SaveDocument.open(latest);
                 save.convertGameVersion(version);

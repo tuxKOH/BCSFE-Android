@@ -15,7 +15,7 @@ import hashlib
 import json
 from pathlib import Path
 
-VERSIONS = {"en": "15.7.0", "jp": "16.1.0", "tw": "16.0.0", "kr": "15.7.0"}
+VERSIONS = {"en": "15.7.0", "jp": "16.1.1", "tw": "16.0.0", "kr": "15.7.0"}
 HISTORICAL_VERSIONS = {"jp_157": "15.7.4", "tw_157": "15.7.1", "jp_160": "16.0.4"}
 ROOT = Path(__file__).resolve().parents[1]
 

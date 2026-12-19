@@ -107,7 +107,8 @@ public class ModernSaveTailTest {
         save.convertGameVersion(160100);
         save.setCatFood(123);
         byte[] edited = save.toBytes();
-        assertArrayEquals(record, Arrays.copyOfRange(edited, start, edited.length - 32));
+        int editedEnd = edited.length - 32;
+        assertArrayEquals(record, Arrays.copyOfRange(edited, editedEnd - record.length, editedEnd));
         save.setCatFood(baseline.catFood());
         save.convertGameVersion(160003);
         assertArrayEquals(populated, save.toBytes());
@@ -121,6 +122,32 @@ public class ModernSaveTailTest {
         SaveDocument save = SaveDocument.open(raw);
         assertThrows(UnsupportedOperationException.class, () -> save.convertGameVersion(160003));
         assertArrayEquals(raw, save.toBytes());
+    }
+
+    @Test public void jp161ConversionsPreserveNativeFieldAndRepairOldEditorOutput() throws Exception {
+        SaveDocument.Region region = SaveDocument.Region.JP;
+        SaveDocument save = SaveDocument.fromNewSaveTemplate(template(region));
+        byte[] native1611 = save.toBytes();
+        var fieldOffset = SaveDocument.class.getDeclaredMethod("version161FieldOffset");
+        fieldOffset.setAccessible(true);
+        int offset = (int) fieldOffset.invoke(save);
+        ByteBuffer.wrap(native1611).order(ByteOrder.LITTLE_ENDIAN).putInt(offset, 90100);
+        rehash(native1611, region);
+
+        save = SaveDocument.open(native1611);
+        save.convertGameVersion(160100);
+        save.convertGameVersion(160101);
+        assertArrayEquals(native1611, save.toBytes());
+
+        save.convertGameVersion(160003);
+        byte[] legacy = save.toBytes();
+        assertEquals(native1611.length - 4, legacy.length);
+        assertArrayEquals(Arrays.copyOfRange(native1611, offset + 4, native1611.length - 32),
+                Arrays.copyOfRange(legacy, offset, legacy.length - 32));
+        ByteBuffer.wrap(legacy).order(ByteOrder.LITTLE_ENDIAN).putInt(160100);
+        save = SaveDocument.open(rehash(legacy, region));
+        save.convertGameVersion(160101);
+        assertArrayEquals(SaveDocument.fromNewSaveTemplate(template(region)).toBytes(), save.toBytes());
     }
 
     @Test public void importingIsLosslessAndExplicitRepairPreservesEveryExistingByteAndEdit() throws Exception {

@@ -1,8 +1,8 @@
 {
-  "checked_on": "2026-12-14",
+  "checked_on": "2026-12-19",
   "method": "APK extraction following the BCData README",
   "recipe": "https://git.battlecatsmodding.org/fieryhenry/BCData",
-  "bcdata_commit": "b3a701f23b1dc9a2158e27075746030b60ef92cb",
+  "bcdata_commit": "e7e23f51f96c414e3aeb4bc7ada87629fc0e8274",
   "apkdown_commit": "32d32ebac89635f7d2c6c6b168c11dcfaefb1a21",
   "tbctk_commit": "c21e94c4e51243f50dade44d137cd644c7b57e6d",
   "apkeditor_sha256": "c242f5fc4591667a0084668320d0016a20e7c2abae102c1bd4d640e11d9f60ee",
@@ -15,12 +15,12 @@
       "archive_sha256": "d5d18a7ddda050e67bc70c9b0a49a3ef09760e4c653fc08dfb045b9f84fb40f5"
     },
     "jp": {
-      "version": "16.1.0",
+      "version": "16.1.1",
       "package_name": "jp.co.ponos.battlecats",
-      "version_code": 1601000,
+      "version_code": 1601010,
       "provider": "APKPure via apkdown",
-      "archive_sha256": "be76542818388e8f649292fbfd5d237f822e3e4334b2a557a01157ff511b2863",
-      "save_version": 160100
+      "archive_sha256": "613bd737428b21af6cab37bae1019abf86fae666a1ff3ca4ed32881b3cf57ae5",
+      "save_version": 160101
     },
     "tw": {
       "version": "16.0.0",
@@ -66,6 +66,6 @@
       }
     }
   },
-  "upstream_parser": "a54abdeae8399cdb50c3f153f4c7ad1a6f315530",
-  "extraction_note": "TW 16.0.0: APKEditor merge and tbctk-asset extract_some (DataLocal/resLocal); the original base APK signer matches TW 15.7.1. Historical TW 15.7.1 packs match TW 15.7.0. JP 16.0.3 packs match JP 16.0.1. JP 16.0.4 DataLocal and resLocal match 16.0.3 byte for byte; the native header and final marker are both 160003. JP 16.1.0: APKEditor merge and tbctk-asset extract_some (DataLocal/resLocal)."
+  "upstream_parser": "dedcc8c6bfb33b801dc750e6e8d738c0abc1885f",
+  "extraction_note": "TW 16.0.0: APKEditor merge and tbctk-asset extract_some (DataLocal/resLocal); the original base APK signer matches TW 15.7.1. Historical TW 15.7.1 packs match TW 15.7.0. JP 16.0.3 packs match JP 16.0.1. JP 16.0.4 DataLocal and resLocal match 16.0.3 byte for byte; the native header and final marker are both 160003. JP 16.1.1: APKEditor merge and tbctk-asset extract_some (DataLocal/resLocal). Only GatyaDataSetR1.csv differs from JP 16.1.0."
 }

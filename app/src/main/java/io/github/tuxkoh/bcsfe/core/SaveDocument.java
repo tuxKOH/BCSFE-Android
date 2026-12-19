@@ -246,9 +246,28 @@ public final class SaveDocument {
     public boolean needsUnsupportedImportWarning() { return !isOfficiallySupportedVersion(); }
     /** True only for the newer save versions accepted by the warned upload path. */
     public boolean canAttemptUnsafeUpload() { return !isOfficiallySupportedVersion() && gameVersion() >= 150501 && gameVersion() <= GameVersions.latest(region) / 100 * 100 + 99; }
+
+    public int regionConversionVersion(Region target) {
+        if (target == null) throw new IllegalArgumentException("Missing region");
+        int version = gameVersion();
+        if (target == region) return version;
+        int terminalMarker = safeIntAt(bytes.length - Offsets.offsets_130 - 4);
+        boolean has16Tail = version >= 160000 || terminalMarker == 160000 || terminalMarker == 160003;
+        if (has16Tail && (region == Region.JP) != (target == Region.JP)) {
+            // JP and international 16.x use different records after 150600.
+            // Let the target game migrate from the shared layout.
+            return 150600;
+        }
+        return Math.min(version, GameVersions.latestSaveVersion(target));
+    }
+
     public void convertRegion(Region target) {
         if (target == null) throw new IllegalArgumentException("Missing region");
         if (target == region) return;
+        if (gameVersion() > 150500) {
+            convertModernRegion(target);
+            return;
+        }
         if ((target == Region.JP || region == Region.JP) && gameVersion() != 150500) {
             throw new UnsupportedOperationException("JP conversion is supported for 15.5 saves");
         }
@@ -263,6 +282,190 @@ public final class SaveDocument {
             if (target == Region.EN) insertEnRegionBlock();
         }
         refreshHash();
+    }
+
+    private void convertModernRegion(Region target) {
+        int version = regionConversionVersion(target);
+        if (!isOfficiallySupportedVersion() || !GameVersions.supported(target, version)) {
+            throw new UnsupportedOperationException("Unverified regional save version");
+        }
+        SaveDocument draft = open(bytes, region);
+        if (gameVersion() >= 160100 && version < 160100) {
+            int field = draft.version161FieldOffset();
+            int width = draft.version161FieldWidth(field);
+            if (width != 0) draft.splice(field, width, 0);
+        }
+        boolean jp = region == Region.JP;
+        if (jp != (target == Region.JP)) draft.moveModernJpFields();
+        if ((region == Region.EN) != (target == Region.EN)) draft.moveModernEnBlock(target == Region.EN);
+        draft.region = target;
+        draft.putInt(gameVersionOffset, version);
+        draft.refreshHash();
+        // Reopen under the destination profile before committing the result.
+        SaveDocument check = open(draft.bytes, target);
+        if (check.catCount() != catCount() || check.legendTickets() != legendTickets()
+                || check.rareTickets() != rareTickets() || check.catFood() != catFood()
+                || !check.inquiryCode().equals(inquiryCode())) {
+            throw new IllegalStateException("Destination save fields did not match");
+        }
+        bytes = draft.bytes;
+        region = target;
+        invalidateLayoutCaches();
+    }
+
+    private void moveModernJpFields() {
+        boolean jp = region == Region.JP;
+        int limit = bytes.length - Offsets.offsets_130;
+        CatLayout cats = catLayout();
+        int battle = battleItemsOffset();
+        requireRegionRecord(validBattleContinuation(battle));
+        int dst2 = battle + 28 + intAt(battle + 24) * 4 + 88 + 7;
+        int dst3 = dst2 + (jp ? 0 : 1) + 24 + 200;
+        int dst4 = modernRegionDate4Start() - (jp ? 0 : 1);
+        int player = dst4 + (jp ? 0 : 1) + 24 + 23;
+        int orders = jp ? player : regionStringEnd(player, limit);
+        int account = regionStringListEnd(orders, limit);
+        int accountEnd = jp ? account : regionStringListEnd(account + 24, limit) + 5;
+        requireRegionRecord(accountEnd <= cats.maxUpgradeCountOffset - (jp ? 4 : 8));
+
+        int marker44 = inquiryCodeOffset() + (jp ? 22 : 23);
+        requireRegionRecord(safeIntAt(marker44) == 44);
+        int combos = marker44 + 12 + 3 * 51 * 4;
+        int comboEnd = regionListEnd(combos, 4, limit);
+        requireRegionRecord(safeIntAt(comboEnd + 1) == 45 && safeIntAt(comboEnd + 5) == 46);
+        int capsulesEnd = regionListEnd(regionListEnd(comboEnd + 13, 4, limit), 4, limit);
+        requireRegionRecord(safeIntAt(capsulesEnd) == 47 && safeIntAt(capsulesEnd + 4) == 48);
+        int energy = capsulesEnd + 8;
+
+        int dates = uniqueRegionMarker(110600, energy,
+                p -> safeIntAt(regionListEndOrInvalid(p + 4, 20, limit) + (jp ? 0 : 1)) == 110700);
+        int ub20 = regionListEnd(dates + 4, 20, limit);
+        int strings = uniqueRegionMarker(120600, ub20,
+                p -> safeIntAt(regionStringPairEnd(p + 4, limit)) == (jp ? 130000 : 120700));
+        int countryMarker = regionStringPairEnd(strings + 4, limit);
+        int record130600 = uniqueRegionMarker(130500, countryMarker + 4,
+                p -> safeIntAt(p + (jp ? 5 : 7)) == 130600) + 5;
+        int codeBefore = jp ? record130600 + 4 : record130600;
+        int codeAfter = jp ? record130600 : record130600 + 4;
+        requireRegionRecord(ub20 > energy && countryMarker > ub20 && record130600 > countryMarker);
+
+        // Source offsets remain valid by editing from the end toward the start.
+        byte[] shortField = Arrays.copyOfRange(bytes, codeBefore, codeBefore + 2);
+        if (jp) {
+            splice(codeBefore, 2, 0);
+            splice(codeAfter, 0, 2);
+            System.arraycopy(shortField, 0, bytes, codeAfter, 2);
+        } else {
+            splice(codeAfter + 2, 0, 2);
+            System.arraycopy(shortField, 0, bytes, codeAfter + 2, 2);
+            splice(codeBefore, 2, 0);
+        }
+        putInt(countryMarker, jp ? 120700 : 130000);
+        replaceRegionFlag(ub20, jp, byteAt(dates - 1));
+        int energyValue = jp ? byteAt(energy) : byteAt(accountEnd - 5);
+        requireRegionRecord(energyValue <= 1);
+        replaceRegionFlag(energy, !jp, energyValue);
+        replaceRegionFlag(marker44 - (jp ? 0 : 1), jp, 0);
+
+        int max = cats.maxUpgradeCountOffset;
+        int forms = cats.unlockedFormsCountOffset;
+        int time = jp ? forms - 8 : max - 8;
+        byte[] timestamp = Arrays.copyOfRange(bytes, time, time + 8);
+        splice(jp ? time : forms, jp ? 8 : 0, jp ? 0 : 8);
+        if (!jp) System.arraycopy(timestamp, 0, bytes, forms, 8);
+        splice(max - (jp ? 4 : 8), jp ? 4 : 8, jp ? 8 : 4);
+        if (jp) System.arraycopy(timestamp, 0, bytes, max - 4, 8);
+
+        splice(account, accountEnd - account, jp ? 33 : 0);
+        if (jp) bytes[account + 28] = (byte) energyValue;
+        splice(player, orders - player, jp ? 4 : 0);
+        replaceRegionFlag(dst4, jp, 0);
+        replaceRegionFlag(dst3, jp, 0);
+        replaceRegionFlag(dst2, jp, 0);
+        replaceRegionFlag(Offsets.offsets_22, jp, 0);
+    }
+
+    private void moveModernEnBlock(boolean toEn) {
+        int marker = uniqueRegionMarker(80700, 4, p -> toEn ? safeIntAt(p + 5) == 81000
+                : safeIntAt(p + 5) == 100600 && safeIntAt(p + 10) == 81000);
+        splice(marker + 4, toEn ? 0 : 5, toEn ? 5 : 0);
+        if (toEn) putInt(marker + 5, 100600);
+    }
+
+    private void replaceRegionFlag(int offset, boolean insert, int value) {
+        if (!insert) requireRegionRecord(byteAt(offset) <= 1);
+        splice(offset, insert ? 0 : 1, insert ? 1 : 0);
+        if (insert) bytes[offset] = (byte) value;
+    }
+
+    private int modernRegionDate4Start() {
+        int limit = bytes.length - Offsets.offsets_130;
+        int start = catLayout().gatyaSeenStart;
+        int stop = catLayout().maxUpgradeCountOffset;
+        int found = -1;
+        for (int p = start; p + 1649 <= stop && p + 1649 <= limit; p++) {
+            int count = rawIntAt(p);
+            if (count != 400 && count != 401) continue;
+            int date = p + 4 + count * 4 + 20 + (region == Region.JP ? 0 : 1);
+            if (date + 47 > stop || !validSerializedDate(date)) continue;
+            boolean valid = true;
+            for (int i = 0; i < count; i++) {
+                if (Integer.toUnsignedLong(rawIntAt(p + 4 + i * 4)) > 1) { valid = false; break; }
+            }
+            if (!valid) continue;
+            requireRegionRecord(found == -1);
+            found = date;
+        }
+        requireRegionRecord(found >= 0);
+        return found;
+    }
+
+    private int uniqueRegionMarker(int value, int start, java.util.function.IntPredicate valid) {
+        int found = -1;
+        int limit = bytes.length - Offsets.offsets_130;
+        for (int p = start; p + 4 <= limit; p++) {
+            if (rawIntAt(p) != value || !valid.test(p)) continue;
+            requireRegionRecord(found == -1);
+            found = p;
+        }
+        requireRegionRecord(found >= 0);
+        return found;
+    }
+
+    private static void requireRegionRecord(boolean valid) {
+        if (!valid) throw new IllegalStateException("Regional save record is missing or ambiguous");
+    }
+
+    private int regionListEndOrInvalid(int countOffset, int width, int limit) {
+        int count = safeIntAt(countOffset);
+        long end = countOffset + 4L + count * (long) width;
+        return count >= 0 && end <= limit ? (int) end : -16;
+    }
+
+    private int regionListEnd(int countOffset, int width, int limit) {
+        int end = regionListEndOrInvalid(countOffset, width, limit);
+        requireRegionRecord(end >= 0);
+        return end;
+    }
+
+    private int regionStringEnd(int start, int limit) {
+        return regionListEnd(start, 1, limit);
+    }
+
+    private int regionStringListEnd(int start, int limit) {
+        int count = safeIntAt(start);
+        requireRegionRecord(count >= 0 && count <= (limit - start - 4) / 4);
+        int end = start + 4;
+        for (int i = 0; i < count; i++) end = regionStringEnd(end, limit);
+        return end;
+    }
+
+    private int regionStringPairEnd(int start, int limit) {
+        if (start >= limit) return -16;
+        int count = byteAt(start);
+        int end = start + 1;
+        for (int i = 0; i < count * 2 && end >= 0; i++) end = regionListEndOrInvalid(end, 1, limit);
+        return end;
     }
 
     private void removeEnRegionBlock() {
@@ -543,6 +746,10 @@ public final class SaveDocument {
         if((source>=150500&&!GameVersions.supported(region,source))
                 ||(target>=150500&&!GameVersions.supported(region,target)))
             throw new UnsupportedOperationException("Version conversion requires a validated game series");
+        if (source < 160000 && target >= 150700
+                && !ModernSaveTail.hasCompatible16Tail(bytes, bytes.length - Offsets.offsets_130, region)) {
+            throw new UnsupportedOperationException("Load the converted save in the target game before upgrading");
+        }
         // Resolve this before any mutation. Existing opaque native records are
         // retained on downgrade, just as upstream retains remaining_data.
         byte[] tailUpgrade = null;
@@ -552,6 +759,9 @@ public final class SaveDocument {
                 && !hasIncompleteModernTail()) {
             tailUpgrade = ModernSaveTail.tw160000Upgrade(bytes, bytes.length - Offsets.offsets_130, source);
         }
+        int sourceWidth = source >= 160100 || target >= 160100
+                ? version161FieldWidth(version161FieldOffset()) : 0;
+        int targetWidth = target >= 160100 ? 4 : 0;
         // Known prefix gates match upstream; the native trailer also needs its
         // later records when an old, incomplete template is upgraded.
         int latest=GameVersions.latest(region);
@@ -570,6 +780,7 @@ public final class SaveDocument {
                 }
             }
             int start=findInt(140000)+4,end=findInt(140300)+4;splice(start,end-start,0);
+            resizeVersion161Field(sourceWidth, targetWidth);
             putInt(gameVersionOffset,target);refreshHash();repairIncompleteModernTail();appendModernTail(tailUpgrade);return;
         }
         if(source==140000&&target>=140300&&target<=latest){
@@ -581,6 +792,7 @@ public final class SaveDocument {
             tail[p++]=0;tail[p++]=0;p+=4;writeInt(tail,p,140200);p+=4;
             tail[p++]=0;p+=extra;tail[p++]=0;tail[p++]=0;p+=4;p+=2;tail[p++]=0;writeInt(tail,p,140300);
             splice(marker140000+4,0,tail.length);System.arraycopy(tail,0,bytes,marker140000+4,tail.length);
+            resizeVersion161Field(sourceWidth, targetWidth);
             putInt(gameVersionOffset,target);refreshHash();repairIncompleteModernTail();appendModernTail(tailUpgrade);return;
         }
         if(source<140300||source>latest||target<140300||target>latest)throw new UnsupportedOperationException("Version conversion exceeds the validated regional range");
@@ -592,10 +804,52 @@ public final class SaveDocument {
         int targetExtra=target>=150500?6:target>=150300?5:0;
         if(targetExtra<sourceExtra)splice(fields+targetExtra,sourceExtra-targetExtra,0);
         else if(targetExtra>sourceExtra){splice(fields+sourceExtra,0,targetExtra-sourceExtra);Arrays.fill(bytes,fields+sourceExtra,fields+targetExtra,(byte)0);}
+        resizeVersion161Field(sourceWidth, targetWidth);
         putInt(gameVersionOffset,target);
         refreshHash();
         repairIncompleteModernTail();
         appendModernTail(tailUpgrade);
+    }
+
+    private void resizeVersion161Field(int sourceWidth, int targetWidth) {
+        if (sourceWidth == targetWidth) return;
+        int offset = version161FieldOffset();
+        splice(offset, sourceWidth, targetWidth);
+        if (targetWidth == 4) putInt(offset, -1); // Native migration default.
+    }
+
+    private int version161FieldOffset() {
+        int wildcat = medalBaseOffset() + medalTableLength();
+        int marker = wildcat + gamblingTableLength(wildcat);
+        if (safeIntAt(marker) != 90000)
+            throw new UnsupportedOperationException("Wildcat record is unavailable for 16.1 conversion");
+        return marker + 20;
+    }
+
+    private int version161FieldWidth(int field) {
+        // Native 16.1 adds ui25 before 90100. BCSFE 1.5.6 could emit
+        // a 16.1.0 header with the earlier record, so validate both lengths.
+        boolean legacy = validGauntletContinuation(field);
+        boolean modern = validGauntletContinuation(field + 4);
+        if (legacy == modern)
+            throw new UnsupportedOperationException("Unverified 90100 record for 16.1 conversion");
+        return modern ? 4 : 0;
+    }
+
+    private boolean validGauntletContinuation(int marker) {
+        int limit = bytes.length - Offsets.offsets_130;
+        if (safeIntAt(marker) != 90100 || marker + 6 > limit) return false;
+        int records = marker + 6 + ushortAt(marker + 4) * 24;
+        if (records + 2 > limit) return false;
+        int table = records + 2 + ushortAt(records) * 12;
+        if (table + 4 > limit) return false;
+        long end = compactTableEnd(table);
+        return end <= limit - 4 && rawIntAt((int) end) == 90300;
+    }
+
+    private long compactTableEnd(int base) {
+        int maps = ushortAt(base), stages = byteAt(base + 2), stars = byteAt(base + 3);
+        return base + 4L + (long) maps * stars * (3 + 2 * stages) + maps;
     }
     private boolean needsVersion160003Defaults(int target) {
         if (target < 160003 || hasIncompleteModernTail()) return false;
@@ -906,6 +1160,10 @@ public final class SaveDocument {
         draft.deferHash = false;
         draft.refreshHash();
         bytes = draft.bytes;
+        invalidateLayoutCaches();
+    }
+
+    private void invalidateLayoutCaches() {
         catLayoutCache = null; akuLayoutCache = null;
         cannonBaseCache = goldPassBaseCache = talentTableBaseCache = storageTableBaseCache = medalBaseCache = -1;
         enigmaBaseCache = eventTableBaseCache = itfTimedScoreBaseCache = scratcherBaseCache = -1;
@@ -969,8 +1227,10 @@ public final class SaveDocument {
     public int specialSkillCount() { ensureCatProfile(); return 10; }
     public int specialSkillBaseLevel(int index) { return ushortAt(specialSkillUpgradeOffset(index)+2)+1; }
     public int specialSkillPlusLevel(int index) { return ushortAt(specialSkillUpgradeOffset(index)); }
-    public void setSpecialSkillBaseLevel(int index,int value) { int offset=specialSkillUpgradeOffset(index);if(value<1||value>GameDataRules.specialSkillMaxBase(index))throw new IllegalArgumentException("Invalid base upgrade level");putShort(offset+2,value-1);if(index==0)putShort(offset+6,value-1);refreshHash(); }
-    public void setSpecialSkillPlusLevel(int index,int value) { int offset=specialSkillUpgradeOffset(index);if(value<0||value>GameDataRules.specialSkillMaxPlus(index))throw new IllegalArgumentException("Invalid plus upgrade level");putShort(offset,value);if(index==0)putShort(offset+4,value);refreshHash(); }
+    public int specialSkillNormalBaseLimit(int index) { return GameDataRules.specialSkillMaxBase(index); }
+    public int specialSkillNormalPlusLimit(int index) { return GameDataRules.specialSkillMaxPlus(index); }
+    public void setSpecialSkillBaseLevel(int index,int value) { checkDisplayedLevel(value);int offset=specialSkillUpgradeOffset(index);putShort(offset+2,value-1);if(index==0)putShort(offset+6,value-1);refreshHash(); }
+    public void setSpecialSkillPlusLevel(int index,int value) { checkLevel(value);int offset=specialSkillUpgradeOffset(index);putShort(offset,value);if(index==0)putShort(offset+4,value);refreshHash(); }
     public List<TalentValue> catTalents(int catIndex) {
         checkCat(catIndex);int[] record=talentRecord(catIndex);List<TalentValue> out=new ArrayList<>();
         for(int i=0;i<record[1];i++){int id=intAt(record[0]+i*8),max=GameDataRules.talentMaxLevel(region,gameVersion(),catIndex,id);if(max>0)out.add(new TalentValue(id,intAt(record[0]+i*8+4),max));}
@@ -1871,51 +2131,28 @@ public final class SaveDocument {
         return best >= 0 ? best : fixed(Offsets.offsets_79);
     }
     private int passwordRefreshTokenOffset() {
-        int limit = bytes.length-Offsets.offsets_130;
-        int[] stageIds = stageIdsPayloadBounds(limit);
-        return passwordRefreshTokenOffset(limit, stageIds, accountRecordLayouts(limit, stageIds));
+        return accountRecordField(1, "password refresh token");
     }
 
-    private int passwordRefreshTokenOffset(int limit, int[] stageIds, List<int[]> layouts) {
-        int found = -1;
-        // Later, variable-length tables can put this record more than 100 KB
-        // from EOF. Validate the upstream 9.10 -> 10.0 -> 10.1 structure
-        // instead of assuming a fixed distance from the end of the save.
-        for(int marker=0;marker<=limit-86;marker++){
-            if(rawIntAt(marker)!=91000)continue;
-            int count=byteAt(marker+8);
-            int offset=marker+11+count*5;
-            // A short marker sequence may also appear in unrelated variable
-            // tables. Require the entire following item/capsule/shard chain.
-            int shard = platinumShardOffsetAfterToken(offset);
-            if(shard<0)continue;
-            if(insideStageIds(marker, shard, stageIds))continue;
-            if(insideLineupNames(offset,layouts))continue;
-            // Integers inside uiil1 may equal 91000 and resolve to this same
-            // token. Multiple paths to one field are not multiple fields.
-            if(found>=0&&found!=offset)throw new IllegalStateException("Ambiguous password refresh token field");
-            found=offset;
-        }
-        if(found>=0)return found;
-        throw new IllegalStateException("Password refresh token field is unavailable");
-    }
     private int legendTicketOffset() {
-        int limit = bytes.length-Offsets.offsets_130;
-        int[] stageIds = stageIdsPayloadBounds(limit);
-        List<int[]> layouts = accountRecordLayouts(limit, stageIds);
-        int token = passwordRefreshTokenOffset(limit, stageIds, layouts);
-        // Resolve the start by walking the preceding lineup-name record.
-        // Searching backwards from the token can mistake a uiil1 value of
-        // 91000 for the record marker and overwrite a dictionary entry.
-        int found=-1;
-        for(int[] layout:layouts){
-            int offset=layout[0];
-            if(layout[1]!=token||insideLineupNames(offset,layouts))continue;
-            if(found>=0&&found!=offset)throw new IllegalStateException("Ambiguous legend ticket field");
-            found=offset;
+        return accountRecordField(0, "legend ticket");
+    }
+
+    private int accountRecordField(int field, String name) {
+        int limit = bytes.length - Offsets.offsets_130;
+        List<int[]> layouts = accountRecordLayouts(limit, stageIdsPayloadBounds(limit));
+        int found = -1;
+        // Validate both the preceding lineup names and the following item
+        // records. Variable tables can contain a convincing 91000 suffix.
+        for (int[] layout : layouts) {
+            if (insideLineupNames(layout[0], layouts)) continue;
+            int offset = layout[field];
+            if (found >= 0 && found != offset)
+                throw new IllegalStateException("Ambiguous " + name + " field");
+            found = offset;
         }
-        if(found>=0)return found;
-        throw new IllegalStateException("Legend ticket field is unavailable");
+        if (found >= 0) return found;
+        throw new IllegalStateException("Save " + name + " field is unavailable");
     }
     /** [legend field, token field, names start, names end]. Names are opaque
      * length-prefixed native strings and may themselves contain save records. */
@@ -2257,7 +2494,13 @@ public final class SaveDocument {
     private int medalTableLength() { int base=medalBaseOffset(),count=ushortAt(base+12),dictionary=base+14+count*2;return 17+count*2+ushortAt(dictionary)*3; }
     private int medalDelta() { return medalTableLength()-17; }
     private int afterMedals(int original) { int wildcat=medalBaseOffset()+medalTableLength();return fixed(original)+(wildcat-fixed(Offsets.offsets_98)); }
-    private int wildcatDelta() { return gamblingTableLength(afterMedals(Offsets.offsets_98))-12; }
+    private int wildcatDelta() {
+        int wildcat = afterMedals(Offsets.offsets_98);
+        int length = gamblingTableLength(wildcat);
+        int field = wildcat + length + 20;
+        int versionDelta = gameVersion() >= 160100 && validGauntletContinuation(field + 4) ? 4 : 0;
+        return length - 12 + versionDelta;
+    }
     private int afterWildcat(int original) { return afterMedals(original)+wildcatDelta(); }
     private int enigmaDelta() { int base=enigmaBaseOffset(),count=byteAt(base+11),extra=base+12+count*17;return count*17+(byteAt(extra)!=0?17:0); }
     private int afterEnigma(int original) { return fixed(original)+dojoScoreDelta()+schemeDelta()+cannonDelta()+goldPassDelta()+medalDelta()+wildcatDelta()+enigmaDelta()+regionDelta(original); }
@@ -2797,7 +3040,7 @@ public final class SaveDocument {
             int currentCount = (int) currentCountLong;
             if (rawIntAt(currentCount) != count || !validCatCurrentFormList(currentCount + 4, count)) continue;
             int special = currentCount + 4 + count * 4;
-            if (special + 44 + 8 > limit || !validSpecialSkillList(special)) continue;
+            if (special + 44 + 8 > limit) continue;
             int menuCount = rawIntAt(special + 44);
             if (menuCount < 0 || menuCount > 64) continue;
             int popupCountOffset = special + 48 + menuCount * 4;
@@ -2839,14 +3082,6 @@ public final class SaveDocument {
     private boolean validCatCurrentFormList(int start, int count) {
         if ((long) start + count * 4L > bytes.length - Offsets.offsets_130) return false;
         for (int i = 0; i < count; i++) if (rawIntAt(start + i * 4) < 0 || rawIntAt(start + i * 4) > 3) return false;
-        return true;
-    }
-
-    private boolean validSpecialSkillList(int start) {
-        for (int i = 0; i < 11; i++) {
-            int offset = start + i * 4;
-            if (ushortAt(offset) > 1000 || ushortAt(offset + 2) > 1000) return false;
-        }
         return true;
     }
 
@@ -3696,7 +3931,7 @@ public final class SaveDocument {
         for(int base=from;base<=to;base++){
             int maps=ushortAt(base);if(maps<minMaps||maps>maxMaps)continue;
             int stages=byteAt(base+2),stars=byteAt(base+3);if(stages<1||stages>100||stars<1||stars>16)continue;
-            long end=(long)base+4+(long)maps*stars*3L+(long)maps*stages*stars*2L+maps;
+            long end=compactTableEnd(base);
             if(end>limit)continue;
             if(marker>=0){long gap=marker-end;if(gap<0||gap>128)continue;}
             int distance=Math.abs(base-expected);if(distance<bestDistance){best=base;bestDistance=distance;}

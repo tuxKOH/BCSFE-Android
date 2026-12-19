@@ -72,6 +72,8 @@ def main():
             template = (ROOT / "app/src/main/assets/new_saves" / (region + ".save")).read_bytes()
             expected = load(template)
             expected.set_gv(core.GameVersion(snapshot["save_version"]))
+            if snapshot["save_version"] >= 160100:
+                expected.ui25 = -1  # Native 16.1 migration initializes this field to -1.
             expected.cats.cats.extend(core.Cat.init(i) for i in range(len(expected.cats.cats), snapshot["cat_count"]))
             # Upstream stops at marker 150300 and preserves its remaining bytes.
             # The native game needs the newer records, even for a brand-new save.
@@ -93,12 +95,13 @@ def main():
                 target = int(path.stem.rsplit("-", 1)[1])
                 save.set_gv(core.GameVersion(target))
                 equal(region + " convert " + str(target), save.to_data().get_bytes(), path.read_bytes())
-            for version in (150501, 150601, 150700, 150701, 150702, 150703, 150704, 160000, 160001, 160002, 160003):
+            for version in (150501, 150601, 150700, 150701, 150702, 150703, 150704, 160000, 160001, 160002, 160003, 160100):
                 major, minor, patch = map(int, snapshot["version"].split("."))
                 ceiling = major * 10000 + minor * 100 + patch
                 if version >= ceiling or version == snapshot["save_version"] or (region == "tw" and 150700 < version < 160000):
                     continue
-                historical = manifest["historical"].get(f"{region}_{157 if version < 160000 else 160}")
+                snapshot_series = 157 if version < 160000 else 160
+                historical = manifest["historical"].get(f"{region}_{snapshot_series}") if version < 160100 else None
                 active_directory = args.cache / region / historical["version"] if historical else directory
                 fixture = out / f"{region}-intermediate-{version}.save"
                 edited = out / f"{region}-intermediate-{version}-edited.save"

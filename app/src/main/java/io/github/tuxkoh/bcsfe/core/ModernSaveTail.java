@@ -83,6 +83,21 @@ final class ModernSaveTail {
         return new byte[]{0, 0, 0, 0, 3, 0x71, 2, 0};
     }
 
+    static boolean hasCompatible16Tail(byte[] bytes, int end, SaveDocument.Region region) {
+        int terminal = integerAt(bytes, end - 4);
+        if (terminal != 160000 && terminal != 160003) return true;
+        int recordSize = region == SaveDocument.Region.JP ? 21 : 16;
+        int matches = 0;
+        for (int start = 4; start <= end - 29; start++) {
+            if (integerAt(bytes, start) != 150600) continue;
+            if (integerAt(bytes, start + 20) == 150700 || integerAt(bytes, start + 25) == 150700) {
+                if (integerAt(bytes, start + 4 + recordSize) != 150700) return false;
+                matches++;
+            }
+        }
+        return matches == 1;
+    }
+
     /** Validate the terminal record, including nonempty lists; reject ambiguous anchors. */
     static boolean hasVersion160003Record(byte[] bytes, int end) {
         if (end < 12 || integerAt(bytes, end - 4) != 160003) return false;

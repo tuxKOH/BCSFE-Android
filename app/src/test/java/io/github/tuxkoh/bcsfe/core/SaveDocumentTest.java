@@ -741,17 +741,30 @@ public class SaveDocumentTest {
     }
 
     @Test public void basicUpgradeLimitsMatchUpstreamAbilityData() throws Exception {
-        java.nio.file.Path path=java.nio.file.Path.of("/tmp/bcsfe-transfer-tw.save");
-        Assume.assumeTrue(java.nio.file.Files.isRegularFile(path));
-        SaveDocument document=SaveDocument.open(java.nio.file.Files.readAllBytes(path));
+        SaveDocument document=SaveDocument.fromNewSaveTemplate(java.nio.file.Files.readAllBytes(
+                java.nio.file.Path.of("src/main/assets/new_saves/tw.save")));
         for(int i=0;i<document.specialSkillCount();i++){
             int maxBase=i==1?10:20,maxPlus=i==1?0:10;
-            document.setSpecialSkillBaseLevel(i,maxBase);document.setSpecialSkillPlusLevel(i,maxPlus);
+            assertEquals(maxBase,document.specialSkillNormalBaseLimit(i));
+            assertEquals(maxPlus,document.specialSkillNormalPlusLimit(i));
+            document.setSpecialSkillBaseLevel(i,maxBase+1);
+            document.setSpecialSkillPlusLevel(i,maxPlus+1);
             final int skill=i;
-            assertThrows(IllegalArgumentException.class,()->document.setSpecialSkillBaseLevel(skill,maxBase+1));
-            assertThrows(IllegalArgumentException.class,()->document.setSpecialSkillPlusLevel(skill,maxPlus+1));
+            assertThrows(IllegalArgumentException.class,()->document.setSpecialSkillBaseLevel(skill,0));
+            assertThrows(IllegalArgumentException.class,()->document.setSpecialSkillPlusLevel(skill,-1));
+            assertThrows(IllegalArgumentException.class,()->document.setSpecialSkillBaseLevel(skill,65537));
+            assertThrows(IllegalArgumentException.class,()->document.setSpecialSkillPlusLevel(skill,65536));
         }
-        assertTrue(document.checksumValid());
+        document.setSpecialSkillBaseLevel(0,65536);
+        document.setSpecialSkillPlusLevel(0,65535);
+        SaveDocument reopened=SaveDocument.open(document.toBytes());
+        assertEquals(65536,reopened.specialSkillBaseLevel(0));
+        assertEquals(65535,reopened.specialSkillPlusLevel(0));
+        for(int i=1;i<reopened.specialSkillCount();i++){
+            assertEquals(document.specialSkillNormalBaseLimit(i)+1,reopened.specialSkillBaseLevel(i));
+            assertEquals(document.specialSkillNormalPlusLimit(i)+1,reopened.specialSkillPlusLevel(i));
+        }
+        assertTrue(reopened.checksumValid());
     }
 
     @Test public void catLevelLimitsMatchUpstreamUnitBuyData() throws Exception {

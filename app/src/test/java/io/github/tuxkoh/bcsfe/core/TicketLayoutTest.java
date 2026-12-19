@@ -323,7 +323,7 @@ public class TicketLayoutTest {
         }
     }
 
-    @Test public void ambiguousAccountRecordsCannotModifySaveBytes() throws Exception {
+    @Test public void completeAccountSuffixWithoutLineupNamesDoesNotHideRealToken() throws Exception {
         checkAccountRecordDecoys(true);
     }
 
@@ -347,30 +347,23 @@ public class TicketLayoutTest {
             int copyEnd=complete?(Integer)shardField.invoke(baseline)+9:token+75;
             int insert=header+4+oldCount*4,copyLength=copyEnd-marker;
             int extra=(copyLength+3)/4*4;
-            byte[] ambiguous=new byte[source.length+extra];
-            System.arraycopy(source,0,ambiguous,0,insert);
-            System.arraycopy(source,insert,ambiguous,insert+extra,source.length-insert);
-            putInt(ambiguous,header,oldCount+extra/4);
-            // Dialog values are arbitrary ints and can mimic even a complete
-            // version-delimited account record. Never pick one arbitrarily.
-            System.arraycopy(source,marker,ambiguous,insert,copyLength);
-            refreshHash(ambiguous,region);
-            SaveDocument actual=SaveDocument.openForUpload(ambiguous,region);
+            byte[] expanded=new byte[source.length+extra];
+            System.arraycopy(source,0,expanded,0,insert);
+            System.arraycopy(source,insert,expanded,insert+extra,source.length-insert);
+            putInt(expanded,header,oldCount+extra/4);
+            // This suffix passes all the checks after 91000. Only the real
+            // account is preceded by the serialized lineup names.
+            System.arraycopy(source,marker,expanded,insert,copyLength);
+            refreshHash(expanded,region);
+            SaveDocument actual=SaveDocument.openForUpload(expanded,region);
             String replacement="0123456789012345678901234567890123456789";
-            if(complete){
-                IllegalStateException error=assertThrows(IllegalStateException.class,
-                        ()->actual.setPasswordRefreshToken(replacement));
-                assertTrue(error.getMessage().contains("Ambiguous"));
-                assertArrayEquals(ambiguous,actual.toBytes());
-            }else{
-                assertEquals(baseline.passwordRefreshToken(),actual.passwordRefreshToken());
-                assertEquals(baseline.legendTickets(),actual.legendTickets());
-                actual.setPasswordRefreshToken(replacement);
-                byte[] expected=ambiguous.clone();
-                System.arraycopy(replacement.getBytes(StandardCharsets.US_ASCII),0,expected,token+extra+4,40);
-                refreshHash(expected,region);
-                assertArrayEquals(expected,actual.toBytes());
-            }
+            assertEquals(baseline.passwordRefreshToken(),actual.passwordRefreshToken());
+            assertEquals(baseline.legendTickets(),actual.legendTickets());
+            actual.setPasswordRefreshToken(replacement);
+            byte[] expected=expanded.clone();
+            System.arraycopy(replacement.getBytes(StandardCharsets.US_ASCII),0,expected,token+extra+4,40);
+            refreshHash(expected,region);
+            assertArrayEquals(expected,actual.toBytes());
         }
     }
 

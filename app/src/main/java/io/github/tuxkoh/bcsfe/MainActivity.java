@@ -88,6 +88,7 @@ public final class MainActivity extends AppCompatActivity {
     private boolean rootWriteInProgress;
     private boolean rootReadInProgress;
     private boolean newSaveInProgress;
+    private boolean regionConversionInProgress;
     private volatile boolean rootAvailable;
     private boolean rootCheckRunning;
     private View rootLoadButton;
@@ -938,22 +939,71 @@ public final class MainActivity extends AppCompatActivity {
         codes.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->TransferHelp.show(this,true));
     }
     private void editSaveManagement() { String[] actions=getResources().getStringArray(R.array.save_management_actions);new AlertDialog.Builder(this).setTitle(R.string.save_management_title).setItems(actions,(d,i)->{if(i==0)launchCreateDocument("EDITED_"+(openedName==null?"SAVE_DATA":openedName));else if(i==1)confirmUpload();else confirmExit();}).setNegativeButton(R.string.close,null).show(); }
-    private void editRegion() { SaveDocument.Region[] regions=SaveDocument.Region.values();String[] names=getResources().getStringArray(R.array.transfer_regions);String[] labels=new String[regions.length];for(int i=0;i<labels.length;i++)labels[i]=(i<names.length?names[i]:regions[i].code().toUpperCase(Locale.ROOT))+(regions[i]==document.region()?getString(R.string.current_suffix):"");new AlertDialog.Builder(this).setTitle(R.string.convert_region_title).setItems(labels,(d,i)->new AlertDialog.Builder(this).setTitle(R.string.convert_region_title).setMessage(R.string.convert_region_warning).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(x,w)->convertRegion(regions[i])).show()).show(); }
+    private void editRegion() {
+        SaveDocument.Region[] regions = SaveDocument.Region.values();
+        String[] labels = getResources().getStringArray(R.array.transfer_regions);
+        labels[document.region().ordinal()] += getString(R.string.current_suffix);
+        new AlertDialog.Builder(this).setTitle(R.string.convert_region_title)
+                .setItems(labels, (dialog, index) -> {
+                    SaveDocument.Region target = regions[index];
+                    if (target == document.region()) return;
+                    String message = getString(R.string.convert_region_warning);
+                    int version = document.regionConversionVersion(target);
+                    if (version != document.gameVersion()) {
+                        message += "\n\n" + getString(R.string.convert_region_compatible_version, formatVersion(version));
+                    }
+                    new AlertDialog.Builder(this).setTitle(R.string.convert_region_title).setMessage(message)
+                            .setNegativeButton(R.string.close,null)
+                            .setPositiveButton(android.R.string.ok,(window, which) -> convertRegion(target)).show();
+                }).setNegativeButton(R.string.close,null).show();
+    }
     private void convertRegion(SaveDocument.Region target) {
-        if (target == document.region()) return;
+        if (regionConversionInProgress || !persistSession(true)) return;
+        regionConversionInProgress = true;
         Toast.makeText(this,R.string.converting_region,Toast.LENGTH_SHORT).show();
-        byte[] source=document.toBytes();SaveDocument.Region sourceRegion=document.region();
-        Executors.newSingleThreadExecutor().execute(()->{
+        SaveDocument sourceDocument = document;
+        SaveDocument.Region sourceRegion = sourceDocument.region();
+        byte[] source = sourceDocument.toBytes();
+        String sourceSession = sessionId, sourceName = openedName;
+        networkExecutor.execute(() -> {
             try {
-                SaveDocument replacement=SaveDocument.open(source,sourceRegion);
+                SaveDocument replacement = SaveDocument.open(source,sourceRegion);
                 replacement.convertRegion(target);
-                TransferClient.AccountResult account=TransferClient.createNewAccount(replacement);
-                runOnUiThread(()->{document=replacement;accountPassword=account.password;workingCopy=replacement.toBytes();persistSession(true);Toast.makeText(this,R.string.convert_region_success,Toast.LENGTH_LONG).show();});
+                TransferClient.AccountResult account = TransferClient.createNewAccount(replacement);
+                SessionStore.Session saved = sessionStore.savePreparedCopy(sourceSession,source,replacement.toBytes(),
+                        sourceName,account.password);
+                runOnUiThread(() -> {
+                    regionConversionInProgress = false;
+                    if (!activityActive()) return;
+                    try {
+                        if (document == sourceDocument && java.util.Objects.equals(sessionId,sourceSession)
+                                && Arrays.equals(document.toBytes(),source)) {
+                            sessionStore.setCurrent(saved.id);
+                            sessionId = saved.id;
+                            document = replacement;
+                            workingCopy = saved.save;
+                            accountPassword = saved.password;
+                            showEditor();
+                        }
+                        refreshSessionList();
+                        Toast.makeText(this,R.string.convert_region_success,Toast.LENGTH_LONG).show();
+                    } catch (Exception error) {
+                        logNetworkFailure("region-convert-open",error);
+                        Toast.makeText(this,R.string.session_save_failed,Toast.LENGTH_LONG).show();
+                    }
+                });
             } catch (UnsupportedOperationException error) {
-                runOnUiThread(()->new AlertDialog.Builder(this).setTitle(R.string.convert_region_title).setMessage(R.string.jp_conversion_unavailable).setPositiveButton(R.string.close,null).show());
+                runOnUiThread(() -> {
+                    regionConversionInProgress = false;
+                    if (activityActive()) new AlertDialog.Builder(this).setTitle(R.string.convert_region_title)
+                            .setMessage(R.string.region_conversion_unavailable).setPositiveButton(R.string.close,null).show();
+                });
             } catch (Exception error) {
-                reportError("region-convert", error, source);
-                runOnUiThread(()->Toast.makeText(this,R.string.convert_region_failed,Toast.LENGTH_LONG).show());
+                logNetworkFailure("region-convert",error);
+                runOnUiThread(() -> {
+                    regionConversionInProgress = false;
+                    if (activityActive()) Toast.makeText(this,R.string.convert_region_failed,Toast.LENGTH_LONG).show();
+                });
             }
         });
     }
@@ -1294,10 +1344,6 @@ public final class MainActivity extends AppCompatActivity {
         int[] values = {document.platinumShards(), document.np(), document.leadership()};
         NumberChange[] changes = {document::setPlatinumShards, document::setNp, document::setLeadership};
         String[] rows={labels[0]+": "+values[0],labels[1]+": "+values[1],labels[2]+": "+values[2]};new AlertDialog.Builder(this).setTitle(R.string.advanced_items_title).setItems(rows,(d,i)->editNumberText(labels[i],values[i],changes[i])).setNegativeButton(R.string.close,null).show();
-    }
-    private void chooseNumberEditor(int title, String[] labels, int[] values, NumberChange[] changes) {
-        String[] rows = new String[labels.length]; for (int i=0;i<labels.length;i++) rows[i] = labels[i] + ": " + values[i];
-        new AlertDialog.Builder(this).setTitle(title).setItems(rows, (dialog, index) -> editNumberText(labels[index], values[index], changes[index])).setNegativeButton(R.string.close, null).show();
     }
     private void unsupportedVersion() { new AlertDialog.Builder(this).setMessage(R.string.unsupported_save_version).setPositiveButton(R.string.close, null).show(); }
     private void chooseConsumableGroup() {
@@ -1685,7 +1731,15 @@ public final class MainActivity extends AppCompatActivity {
     private void editSpecialSkills() {
         String[] names=getResources().getStringArray(R.array.special_skill_names);String[] rows=new String[document.specialSkillCount()];for(int i=0;i<rows.length;i++)rows[i]=getString(R.string.special_skill_row,names[i],i+1,document.specialSkillBaseLevel(i),document.specialSkillPlusLevel(i));
         new AlertDialog.Builder(this).setTitle(R.string.special_skills_title).setItems(rows,(d,index)->runFieldAction(()->{
-            String[] labels=getResources().getStringArray(R.array.skill_level_labels);int[] values={document.specialSkillBaseLevel(index),document.specialSkillPlusLevel(index)};NumberChange[] changes={v->document.setSpecialSkillBaseLevel(index,v),v->document.setSpecialSkillPlusLevel(index,v)};chooseNumberEditor(R.string.special_skills_title,labels,values,changes);
+            String[] labels = getResources().getStringArray(R.array.skill_level_labels);
+            int[] values = {document.specialSkillBaseLevel(index), document.specialSkillPlusLevel(index)};
+            int[] limits = {document.specialSkillNormalBaseLimit(index), document.specialSkillNormalPlusLimit(index)};
+            NumberChange[] changes = {v -> document.setSpecialSkillBaseLevel(index,v), v -> document.setSpecialSkillPlusLevel(index,v)};
+            String[] levels = {labels[0] + ": " + values[0], labels[1] + ": " + values[1]};
+            new AlertDialog.Builder(this).setTitle(R.string.special_skills_title)
+                    .setItems(levels,(window, level) -> editCatLevelText(labels[level], values[level],
+                            changes[level], level == 0 ? 1 : 0, limits[level]))
+                    .setNegativeButton(R.string.close,null).show();
         })).setNegativeButton(R.string.close,null).show();
     }
     private void editStorageAndSkills() { String[] actions=getResources().getStringArray(R.array.storage_skill_actions);new AlertDialog.Builder(this).setTitle(R.string.storage_skills_title).setItems(actions,(d,i)->{if(i==0)addStorageItems(true);else if(i==1)addStorageItems(false);else if(i==2)removeStorageItem();else if(i==3){document.clearStorage();persistApplied();}else editSpecialSkills();}).setNegativeButton(R.string.close,null).show(); }

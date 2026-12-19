@@ -47,7 +47,7 @@ public final class TransferClientTest {
     }
 
     @Test public void receiveClientVersionsFollowOfficialRegionalReleases() {
-        assertEquals(160100,TransferClient.latestTransferVersion("jp"));
+        assertEquals(160101,TransferClient.latestTransferVersion("jp"));
         assertEquals(160000,TransferClient.latestTransferVersion("tw"));
         assertEquals(150700,TransferClient.latestTransferVersion("en"));
         assertEquals(150700,TransferClient.latestTransferVersion("kr"));
@@ -122,6 +122,32 @@ public final class TransferClientTest {
             try{TransferClient.uploadManagedItems(document,null);fail("expected failure");}catch(Exception expected){assertTrue(TransferClient.safeError(expected).contains("auth-token"));}
             assertArrayEquals(before,document.toBytes());assertEquals("/v1/user/password",take(server).getPath());assertEquals("/v1/tokens",take(server).getPath());
         }
+    }
+
+    @Test public void convertedModernSaveCreatesAnAccountInDestinationRegion() throws Exception {
+        SaveDocument source = SaveDocument.fromNewSaveTemplate(Files.readAllBytes(
+                Path.of("src/main/assets/new_saves/jp.save")));
+        source.setCatFood(137);
+        byte[] original = source.toBytes();
+        SaveDocument converted = SaveDocument.open(original);
+        converted.convertRegion(SaveDocument.Region.TW);
+        try (MockWebServer server = server()) {
+            enqueueReplacementAccount(server);
+            TransferClient.createNewAccount(converted);
+            take(server);
+            take(server);
+            JSONObject client = new JSONObject(take(server).getBody().readUtf8())
+                    .getJSONObject("clientInfo").getJSONObject("client");
+            assertEquals("tw", client.getString("countryCode"));
+            assertEquals(converted.gameVersion(), client.getInt("version"));
+            take(server);
+            take(server);
+        }
+        SaveDocument reopened = SaveDocument.open(converted.toBytes());
+        assertEquals(SaveDocument.Region.TW, reopened.region());
+        assertEquals(137, reopened.catFood());
+        assertTrue(reopened.checksumValid());
+        assertArrayEquals(original, source.toBytes());
     }
 
     @Test public void managedItemUploadCommitsRefreshedCredentialsOnlyInResult() throws Exception {
