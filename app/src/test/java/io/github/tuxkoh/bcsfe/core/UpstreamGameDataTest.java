@@ -6,15 +6,19 @@ import java.nio.file.Path;
 import static org.junit.Assert.*;
 
 public class UpstreamGameDataTest {
-    @Test public void twUses160000AndDoesNotOfferNonNative157Headers() throws Exception {
-        assertEquals(160000,GameVersions.latest(SaveDocument.Region.TW));
-        assertEquals(160000,GameVersions.latestSaveVersion(SaveDocument.Region.TW));
-        SaveDocument save=SaveDocument.fromNewSaveTemplate(template(SaveDocument.Region.TW));
-        assertEquals(160000,save.gameVersion());
-        int[] targets=GameVersions.conversionTargets(SaveDocument.Region.TW);
-        assertEquals(160000,targets[0]);
-        assertEquals(150700,targets[1]);
-        for(int i=1;i<targets.length;i++)assertTrue(targets[i]<=150700);
+    @Test public void international1601Uses1600SaveFormatAndKeepsHistoricalRules() throws Exception {
+        for (SaveDocument.Region region : new SaveDocument.Region[]{
+                SaveDocument.Region.EN, SaveDocument.Region.KR, SaveDocument.Region.TW}) {
+            assertEquals(160001, GameVersions.latest(region));
+            assertEquals(160000, GameVersions.latestSaveVersion(region));
+            SaveDocument save = SaveDocument.fromNewSaveTemplate(template(region));
+            assertEquals(160000, save.gameVersion());
+            assertEquals(352, GameDataRules.rankGiftCount(region, 160000));
+            assertEquals(349, GameDataRules.rankGiftCount(region, 150700));
+            assertFalse(GameVersions.supported(region, 160001));
+            assertArrayEquals(new int[]{160000,150700,150601,150600,150501,150500},
+                    java.util.Arrays.copyOf(GameVersions.conversionTargets(region), 6));
+        }
     }
     private static byte[] template(SaveDocument.Region region) throws Exception {
         return Files.readAllBytes(Path.of("src/main/assets/new_saves/"+region.code()+".save"));
@@ -25,8 +29,7 @@ public class UpstreamGameDataTest {
             byte[] source=template(region), before=source.clone();
             SaveDocument legacy=SaveDocument.open(source);
             SaveDocument created=SaveDocument.fromNewSaveTemplate(source);
-            boolean version16 = region == SaveDocument.Region.JP || region == SaveDocument.Region.TW;
-            int count=region==SaveDocument.Region.JP?892:version16?888:882;
+            int count=region==SaveDocument.Region.JP?892:888;
             assertArrayEquals(before,source);
             assertEquals(region,created.region());
             assertEquals(GameVersions.latestSaveVersion(region),created.gameVersion());
@@ -34,7 +37,7 @@ public class UpstreamGameDataTest {
             assertFalse(created.needsUnsupportedImportWarning());
             assertTrue(created.hasItemProfile());
             assertEquals(count,created.catCount());
-            assertEquals(region==SaveDocument.Region.JP?355:version16?352:349,created.knownUserRankRewardCount());
+            assertEquals(region==SaveDocument.Region.JP?355:352,created.knownUserRankRewardCount());
             assertEquals(legacy.normalTickets(),created.normalTickets());
             assertEquals(legacy.rareTickets(),created.rareTickets());
             assertArrayEquals(legacy.catfruit(),created.catfruit());
@@ -124,9 +127,6 @@ public class UpstreamGameDataTest {
         assertFalse(GameVersions.supported(SaveDocument.Region.TW,150704));
         assertTrue(GameVersions.supported(SaveDocument.Region.TW,150701));
         assertFalse(GameVersions.supported(SaveDocument.Region.TW,150702));
-        assertArrayEquals(new int[]{160000,150700,150601,150600,150501,150500},
-                java.util.Arrays.copyOf(GameVersions.conversionTargets(SaveDocument.Region.TW),6));
-        assertFalse(GameVersions.supported(SaveDocument.Region.TW,160001));
         assertTrue(GameVersions.supported(SaveDocument.Region.JP,160002));
         assertTrue(GameVersions.supported(SaveDocument.Region.JP,160003));
         assertEquals(160101,GameVersions.latest(SaveDocument.Region.JP));
@@ -135,10 +135,6 @@ public class UpstreamGameDataTest {
         assertFalse(GameVersions.supported(SaveDocument.Region.JP,150800));
         assertArrayEquals(new int[]{160101,160100,160003,160002,160001,160000,150704,150703,150702,150701,150700},
                 java.util.Arrays.copyOf(GameVersions.conversionTargets(SaveDocument.Region.JP),11));
-        for(SaveDocument.Region region:new SaveDocument.Region[]{SaveDocument.Region.EN,SaveDocument.Region.KR}){
-            assertArrayEquals(new int[]{150700,150601,150600,150501,150500},
-                    java.util.Arrays.copyOf(GameVersions.conversionTargets(region),5));
-        }
     }
 
     @Test public void latestSharedLayoutConversionsAreReversibleAndRegionBounded() throws Exception {

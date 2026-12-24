@@ -50,7 +50,7 @@
     <string name="update_notes_unavailable">此 Release 未提供更新日志。</string>
     <string name="view_release">查看 Release</string>
     <string name="open_release_failed">无法打开 Release 页面。</string>
-    <string name="supported_versions_notice">完整编辑支持 15.5.0 至日版 16.1.1、台版 16.0.0、英版／韩版 15.7.0，包含中间补丁版本。中间版本使用兼容的同地区 BCData，不更改存档原版本号。创建存档使用当前地区最新受支持版本。其他存档可以导入查看和导出，但未被正式支持。版本转换支持 14.0，以及 14.3 至当前地区最新受支持版本，包含日版 15.7.1 至 15.7.4 和 16.0.0 至 16.0.3，以及各地区 15.6.1／15.5.1。</string>
+    <string name="supported_versions_notice">完整编辑支持 15.5.0 至日版 16.1.1、英版／韩版／台版 16.0.1（存档格式 16.0.0），包含中间补丁版本。中间版本使用兼容的同地区 BCData，不更改存档原版本号。创建存档使用当前地区最新受支持版本。其他存档可以导入查看和导出，但未被正式支持。版本转换支持 14.0，以及 14.3 至当前地区最新受支持版本，包含日版 15.7.1 至 15.7.4 和 16.0.0 至 16.0.3，以及各地区 15.6.1／15.5.1。</string>
     <string name="unsupported_import_warning_title">版本未被正式支持</string>
     <string name="unsupported_import_warning">版本未被正式支持！异常猫名单或许缺乏，部分值或许为乱码！ 如果看到乱码值 请勿修改 可能会触发游戏数据异常提示导致封号！</string>
     <string name="language">语言</string><string name="change_language">切换语言</string><string name="choose_language">选择语言</string>
@@ -431,7 +431,7 @@
         <item>" /  / "</item>
         <item>" /  / "</item>
         <item>"Uesugi Kenshin / Wargod Kenshin / Immortal Kenshin / Hellrider Kenshin"</item>
-        <item>"Kalisa / Kalisa, type χ / Divine Kalisa χ"</item>
+        <item>"Kalisa / Kalisa, type χ / Divine Kalisa χ / Ultimate Kalisa χ"</item>
         <item>"Yurinchi / Phoenix Yurinchi / Gekirinchi"</item>
         <item>"Crazed Princess Punt / Crazed Princess Punt CC / Manic Princess Punt"</item>
         <item>" /  / "</item>
@@ -1042,19 +1042,19 @@
         <item>"Squid / Squid CC / Squid CC"</item>
         <item>"Taitenki / Taitenki CC / Taitenki CC"</item>
         <item>"Hanasaka Cat / Ravenous Cherry / Ravenous Cherry"</item>
-        <item>"771-1"</item>
+        <item>"771_1"</item>
         <item>"Master of Life Dr. Nova / Master of Life Catnova / Master of Life Catnova"</item>
         <item>"Pumpkin Sodom / Sodom-o\'-Lantern / Sodom-o\'-Lantern"</item>
         <item>"Mummy Sumo / Mama Mummy Sumo / Mama Mummy Sumo"</item>
         <item>"Mech Patrol Axel / Steel Sergeant Axel / Steel Sergeant Axel"</item>
-        <item>"776-1"</item>
+        <item>"776_1"</item>
         <item>"Lieutenant Cat / Commander Cat / Commander Cat"</item>
         <item>"Winter General Kaihime / Winter Commander Kaihime / Winter Commander Kaihime"</item>
         <item>"Madoka Cat &amp; Homura / Magical Cat☆ Magica / Magical Cat☆ Magica"</item>
         <item>"Celestial Child Luna / Salvation\'s Daughter Lunacia / Salvation\'s Daughter Lunacia"</item>
         <item>"Bowler Cat / Dodgeballer Cat / Dodgeballer Cat"</item>
         <item>"Mamoluga / Mamolan Pasalan / Mamolan Pasalan"</item>
-        <item>"783-1"</item>
+        <item>"783_1"</item>
         <item>"Koneko / Superstar Koneko / Superstar Koneko"</item>
         <item>" /  / "</item>
         <item>"Killer Gross Cat / True Killer Gross Cat / True Killer Gross Cat"</item>
@@ -1072,9 +1072,9 @@
         <item>"Kaioh Cat / Kaioh Cat CC / Kaioh Cat CC"</item>
         <item>"Doppo Cat / Doppo Cat CC / Doppo Cat CC"</item>
         <item>"Mighty Morta-Loncha / Grandiose Gunhauzer / Grandiose Gunhauzer"</item>
-        <item>"801-1"</item>
+        <item>"801_1"</item>
         <item>"Master of Logic Newtone / Master of Logic Mewtone / Master of Logic Mewtone"</item>
-        <item>"802-1"</item>
+        <item>"803_1"</item>
         <item>"Sonic / Sonic &amp; Cat / Sonic &amp; Cat"</item>
         <item>"Tails / Tails &amp; Cat / Tails &amp; Cat"</item>
         <item>"Knuckles / Knuckles &amp; Cat / Knuckles &amp; Cat"</item>
@@ -1084,20 +1084,20 @@
         <item>"Shadow Cat / Shadow Cat CC / Shadow Cat CC"</item>
         <item>"Agent Staal / Edgemaster Staal / Edgemaster Staal"</item>
         <item>"Victorious Skanda / Zeta Skanda / Zeta Skanda"</item>
-        <item>"812-1"</item>
+        <item>"813_1"</item>
         <item>"Tasmanian Giant Crab / Tasmanian Giant Crab CC / Tasmanian Giant Crab CC"</item>
         <item>"Mass Production EVA / Mass Production EVA-Cat / Mass Production EVA-Cat"</item>
         <item>"Moonshade Kaworu / Moon Disciple Kaworu / Moon Disciple Kaworu"</item>
-        <item>"817-1"</item>
+        <item>"817_1"</item>
         <item>"Komori / Moririn / Moririn"</item>
-        <item>"819-1"</item>
+        <item>"819_1"</item>
         <item>"Carpenter Cat / Rapper Cat / Rapper Cat"</item>
         <item>"Seaside Pegasa / Seaside Pegasa, type v / Seaside Pegasa, type v"</item>
         <item>"822_1"</item>
         <item>"Consultant Cat / Business Partner Cat / Business Partner Cat"</item>
         <item>" /  / "</item>
         <item>"Sorceress Sidmi / Flame Mage Sidmi / Flame Mage Sidmi"</item>
-        <item>"826-1"</item>
+        <item>"826_1"</item>
         <item>"Cammy / Cammy CC / Cammy CC"</item>
         <item>"Juri / Juri CC / Juri CC"</item>
         <item>"Zangief Cat / Zangief Cat CC / Zangief Cat CC"</item>
@@ -1110,8 +1110,8 @@
         <item>"Ribbon Cat / Pink Nyanko Ranger / Pink Nyanko Ranger"</item>
         <item>"Giga-Nyan Rex / Giga-Nyan Prime DX / Giga-Nyan Prime DX"</item>
         <item>"Squire Luno / Lunos the Luminous / Lunos the Luminous"</item>
-        <item>"839-1"</item>
-        <item>"840-1"</item>
+        <item>"839_1"</item>
+        <item>"840_1"</item>
         <item>"Tanjiro Kamado / Tanjiro Kamado CC / Tanjiro Kamado CC"</item>
         <item>"Nezuko Kamado / Nezuko Kamado CC / Nezuko Kamado CC"</item>
         <item>"Zenitsu Agatsuma / Zenitsu Agatsuma CC / Zenitsu Agatsuma CC"</item>
@@ -1129,8 +1129,8 @@
         <item>"Master of Selection Darvin / Master of Selection Clawvin / Master of Selection Clawvin"</item>
         <item>"856_1"</item>
         <item>" /  / "</item>
-        <item>" /  / "</item>
-        <item>" /  / "</item>
+        <item>"Barista Cat / Silver Nyanko Ranger / Silver Nyanko Ranger"</item>
+        <item>"Squad Leader Cat / Gold Nyanko Ranger / Gold Nyanko Ranger"</item>
         <item>"Lone Moon Lunos / Lunos the Eclipsed / Lunos the Eclipsed"</item>
         <item>"861_1"</item>
         <item>"Vornado / Tempest King Vornado / Tempest King Vornado"</item>
@@ -1147,19 +1147,19 @@
         <item>"Jungle Gourmet Tomoe / Canopy Queen Tomoe / Canopy Queen Tomoe"</item>
         <item>"Metal Maiden Koneko / Sonic Siren Koneko / Sonic Siren Koneko"</item>
         <item>"Ryuichi / Ryuichi &amp; Ryuji / Ryuichi &amp; Ryuji"</item>
-        <item>"735_1"</item>
-        <item>"756-1"</item>
+        <item>"876_1"</item>
+        <item>"877_1"</item>
         <item>"Hare of Inaba / Mega Shark vs. The White Hare / Mega Shark vs. The White Hare"</item>
         <item>" /  / "</item>
         <item>" /  / "</item>
         <item>" /  / "</item>
         <item>" /  / "</item>
-        <item>""</item>
-        <item>""</item>
-        <item>""</item>
-        <item>""</item>
-        <item>""</item>
-        <item>""</item>
+        <item>" /  / "</item>
+        <item>" /  / "</item>
+        <item>" /  / "</item>
+        <item>" /  / "</item>
+        <item>"Eternis the Voyager / Eternis the Truthseeker / Eternis the Truthseeker"</item>
+        <item>"888_1"</item>
         <item>""</item>
         <item>""</item>
         <item>""</item>
@@ -3113,7 +3113,7 @@
         <item>" /  / "</item>
         <item>" /  / "</item>
         <item>"사라만다 / 분노의 사라만다 / 격노의 사라만다 / 격노군신 사라만다"</item>
-        <item>"명계의 칼리파 / 명계의X칼리파 / 명계의XX칼리파"</item>
+        <item>"명계의 칼리파 / 명계의X칼리파 / 명계의XX칼리파 / 얼티밋XX칼리파"</item>
         <item>"피닉스 / 영생불사 피닉스 / 다크피닉스"</item>
         <item>"광란의 발차기 공주 / 광란의 발차기 공주CC / 대광란의 발차기 공주"</item>
         <item>" /  / "</item>
@@ -3724,19 +3724,19 @@
         <item>"오징어 / 오징어CC / 오징어CC"</item>
         <item>"타이텐키 / 타이텐키CC / 타이텐키CC"</item>
         <item>"냥꽃 할배 / 폭식괴수 빅트리 / 폭식괴수 빅트리"</item>
-        <item>"771-1"</item>
+        <item>"771_1"</item>
         <item>"생명의 현자 Dr.노바 / 생명의 현자 고양이 노바 / 생명의 현자 고양이 노바"</item>
         <item>"펌킨 소돔 / 소돔 오 랜턴 / 소돔 오 랜턴"</item>
         <item>"스모 더 미라 / 마미 더 할로윈 / 마미 더 할로윈"</item>
         <item>"특수기동대 엑셀 / 더티 엑셀 / 더티 엑셀"</item>
-        <item>"776-1"</item>
+        <item>"776_1"</item>
         <item>"졸병 고양이 / 장수 고양이 / 장수 고양이"</item>
         <item>"동장군 미네르바 / 한파장군 미네르바 / 한파장군 미네르바"</item>
         <item>"고양이 마도카&amp;호무라 / 마법결사 냥코☆마기카 / 마법결사 냥코☆마기카"</item>
         <item>"꼬마선녀 루나 / 구제의 선녀 루나샤 / 구제의 선녀 루나샤"</item>
         <item>"고양이 볼링선수 / 고양이 피구선수 / 고양이 피구선수"</item>
         <item>"마모루가 / 마모란파사란 / 마모란파사란"</item>
-        <item>"783-1"</item>
+        <item>"783_1"</item>
         <item>"꼬꼬미 / 울트라 스타 꼬꼬미 / 울트라 스타 꼬꼬미"</item>
         <item>" /  / "</item>
         <item>"살의의 징글 고양이 / 독기의 징글 고양이 / 독기의 징글 고양이"</item>
@@ -3754,9 +3754,9 @@
         <item>"고양이 카이오 / 고양이 카이오CC / 고양이 카이오CC"</item>
         <item>"고양이 돗포 / 고양이 돗포CC / 고양이 돗포CC"</item>
         <item>"곡사포대 런처즈 / 영격포대 건하우저 / 영격포대 건하우저"</item>
-        <item>"801-1"</item>
+        <item>"801_1"</item>
         <item>"이치의 현자 뉴톤 / 이치의 현자 냐톤 / 이치의 현자 냐톤"</item>
-        <item>"802-1"</item>
+        <item>"803_1"</item>
         <item>"소닉 / 소닉&amp;고양이 / 소닉&amp;고양이"</item>
         <item>"테일즈 / 테일즈&amp;고양이 / 테일즈&amp;고양이"</item>
         <item>"너클즈 / 너클즈&amp;고양이 / 너클즈&amp;고양이"</item>
@@ -3766,20 +3766,20 @@
         <item>"고양이 섀도우 / 고양이 섀도우CC / 고양이 섀도우CC"</item>
         <item>"에이전트 스탈 / 블레이드 마스터 스탈 / 블레이드 마스터 스탈"</item>
         <item>"위타천 스칸다 / 스칸다 제타 / 스칸다 제타"</item>
-        <item>"812-1"</item>
+        <item>"813_1"</item>
         <item>"태즈메이니아 대게 / 태즈메이니아 대게CC / 태즈메이니아 대게CC"</item>
         <item>"에바 양산기 / 에바 고양이 양산기 / 에바 고양이 양산기"</item>
         <item>"월영의 소년 카오루 / 낙월의 사자 카오루 / 낙월의 사자 카오루"</item>
-        <item>"817-1"</item>
+        <item>"817_1"</item>
         <item>"나무의 정령 모리 / 수목의 정령 모리린 / 수목의 정령 모리린"</item>
-        <item>"819-1"</item>
+        <item>"819_1"</item>
         <item>"고양이 목수 / 고양이 래퍼 / 고양이 래퍼"</item>
         <item>"시사이드 페가사 / 시사이드 페가사ν / 시사이드 페가사ν"</item>
         <item>"822_1"</item>
         <item>"고양이 컨설턴트 / 고양이 비즈니스 파트너 / 고양이 비즈니스 파트너"</item>
         <item>" /  / "</item>
         <item>"마도사 시드미 / 불꽃의 대마도사 시드미 / 불꽃의 대마도사 시드미"</item>
-        <item>"826-1"</item>
+        <item>"826_1"</item>
         <item>"캐미 / 캐미CC / 캐미CC"</item>
         <item>"주리 / 주리CC / 주리CC"</item>
         <item>"고양이 장기에프 / 고양이 장기에프CC / 고양이 장기에프CC"</item>
@@ -3792,8 +3792,8 @@
         <item>"리본 냥코 / 핑크 냥코 / 핑크 냥코"</item>
         <item>"냥코 킹 / 그레이트 냥코 킹 DX / 그레이트 냥코 킹 DX"</item>
         <item>"꼬마기사 루노 / 만월의 기사 루노스 / 만월의 기사 루노스"</item>
-        <item>"839-1"</item>
-        <item>"840-1"</item>
+        <item>"839_1"</item>
+        <item>"840_1"</item>
         <item>"카마도 탄지로 / 카마도 탄지로CC / 카마도 탄지로CC"</item>
         <item>"카마도 네즈코 / 카마도 네즈코CC / 카마도 네즈코CC"</item>
         <item>"아가츠마 젠이츠 / 아가츠마 젠이츠CC / 아가츠마 젠이츠CC"</item>
@@ -3811,8 +3811,8 @@
         <item>"도태의 현자 다뷘 / 도태의 현자 냐윈 / 도태의 현자 냐윈"</item>
         <item>"856_1"</item>
         <item>" /  / "</item>
-        <item>" /  / "</item>
-        <item>" /  / "</item>
+        <item>"바리스타 냥코 / 실버 냥코 / 실버 냥코"</item>
+        <item>"사령관 냥코 / 골드 냥코 / 골드 냥코"</item>
         <item>"고월의 기사 루노스 / 회월의 기사 다크 루노스 / 회월의 기사 다크 루노스"</item>
         <item>"861_1"</item>
         <item>"폭룡기 볼네이도 / 폭룡기왕 볼네이도 / 폭룡기왕 볼네이도"</item>
@@ -3829,19 +3829,19 @@
         <item>"정글 헌터 토모에 / 정글 마스터 토모에 / 정글 마스터 토모에"</item>
         <item>"록 꼬꼬미 / 록 스타 꼬꼬미 / 록 스타 꼬꼬미"</item>
         <item>"류이치 / 류이치 &amp; 류지 / 류이치 &amp; 류지"</item>
-        <item>"735_1"</item>
-        <item>"756-1"</item>
+        <item>"876_1"</item>
+        <item>"877_1"</item>
         <item>"이나바의 흰 토끼 / 메가 샤크 VS 흰 토끼 / 메가 샤크 VS 흰 토끼"</item>
         <item>" /  / "</item>
         <item>" /  / "</item>
         <item>" /  / "</item>
         <item>" /  / "</item>
-        <item>""</item>
-        <item>""</item>
-        <item>""</item>
-        <item>""</item>
-        <item>""</item>
-        <item>""</item>
+        <item>" /  / "</item>
+        <item>" /  / "</item>
+        <item>" /  / "</item>
+        <item>" /  / "</item>
+        <item>"유구한 모험가 이터니스 / 진리의 탐구자 이터니스 / 진리의 탐구자 이터니스"</item>
+        <item>"888_1"</item>
         <item>""</item>
         <item>""</item>
         <item>""</item>

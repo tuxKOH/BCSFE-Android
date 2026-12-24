@@ -741,8 +741,8 @@ public final class SaveDocument {
         if(source==target)return;
         if(target>GameVersions.latestSaveVersion(region))
             throw new UnsupportedOperationException("Target exceeds the native save version");
-        if(region == Region.TW && target == 150701)
-            throw new UnsupportedOperationException("TW 15.7.1 uses the 15.7.0 save format");
+        if(region != Region.JP && target == 150701)
+            throw new UnsupportedOperationException("International 15.7.1 uses the 15.7.0 save format");
         if((source>=150500&&!GameVersions.supported(region,source))
                 ||(target>=150500&&!GameVersions.supported(region,target)))
             throw new UnsupportedOperationException("Version conversion requires a validated game series");
@@ -755,9 +755,9 @@ public final class SaveDocument {
         byte[] tailUpgrade = null;
         if (needsVersion160003Defaults(target)) {
             tailUpgrade = ModernSaveTail.version160003Defaults();
-        } else if (region == Region.TW && target == 160000 && source >= 150500
+        } else if (region != Region.JP && target == 160000 && source >= 150500
                 && !hasIncompleteModernTail()) {
-            tailUpgrade = ModernSaveTail.tw160000Upgrade(bytes, bytes.length - Offsets.offsets_130, source);
+            tailUpgrade = ModernSaveTail.international160000Upgrade(bytes, bytes.length - Offsets.offsets_130, source, region);
         }
         int sourceWidth = source >= 160100 || target >= 160100
                 ? version161FieldWidth(version161FieldOffset()) : 0;

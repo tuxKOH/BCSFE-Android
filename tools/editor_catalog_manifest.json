@@ -1,25 +1,25 @@
 {
   "en": {
-    "version": "15.7.0",
+    "version": "16.0.0",
     "sha256": {
-      "medalname.tsv": "ecaf6f74db773f5ef183f48f1d7d743e70487994713c4da977e36d3dc1ecf8a0",
-      "Map_Name.csv": "4b3b2d57832baa98ef87f06737ddabda11db255178adfac4161c2e864df35370",
+      "medalname.tsv": "e92b48fd58c02212db3bc40663a72fa6047c8008b44805621fcfc9d0faa9e293",
+      "Map_Name.csv": "51f0483f81fc68d244baee70fae23cb5e30234837ffac001fa81ea2470b0672f",
       "StageName0_en.csv": "94529e7d2cf55f30963ee3c77ac71f1c6dfc7783bf21aa0843cc39f7cbbd6131",
       "StageName1_en.csv": "13ddfa7cac040da4b199bd55a82a646c011d938d147c46075a2dfd4b469a59a8",
       "StageName2_en.csv": "0c3c74a208beab5d01b605abd82b380ea97715f815e150252487c26062e88af4",
       "StageName_RN_en.csv": "d9c458aa5b2b86ed17ef1bb3eebc4d1ebc4d0cf0d9a7293ab3d6c203ce4e6a49",
-      "StageName_RS_en.csv": "4503bfc937169b440876d3969dc272f95a0edf338ab4fc341bdd5eaeec8457d9",
+      "StageName_RS_en.csv": "dbcc584b980f14b0fddc08dc85da8d8b04c65e69056006d7a5f9d6debb1d8500",
       "StageName_RC_en.csv": "6fadbfe64ade29335206894407330b43f53511625d0663005aa6eb40a354c32c",
       "StageName_RNA_en.csv": "7daf0e9caa8ee930f4ef82c1feb64e6a9a2ccff139d95c271a8d5e9d0a516d52",
       "StageName_RB_en.csv": "c4254c6e862493131ff65907f57ed988089b7839ecebcde6a036127c8f6cad3f",
-      "StageName_RV_en.csv": "2e678802a469438cb6f2c7ced9957a9b1d9c1ec71eded576e065e2e9bf61db86",
-      "StageName_RA_en.csv": "0afde8e72d9e5cee1062d8ce0ae3eb836dd02b05d59d54f72e747cf498a5e8e2",
+      "StageName_RV_en.csv": "566b349304292ceaf4a0c8bf337dd848abab1a518d75bbf569ae5816990a6732",
+      "StageName_RA_en.csv": "e3381752358b21f3e8e83b86b2e5ea626b794a23b05123511b81231b24f86892",
       "StageName_RH_en.csv": "b20fe50d1ae973d1188907c2355c85356648a2aa3a978fbbd211a621584076ef",
       "StageName_RCA_en.csv": "ba8ab99e91a2953f0f206d6e1d632ea853984a7ac1dccc7d333bc0e7c3df1cb3",
-      "StageName_RND_en.csv": "23375f16f4438ccee9032450a87eb7cb73e0f3f6528b4d4e84fe43e186645f80",
+      "StageName_RND_en.csv": "236df3e3adeb6f62f4272c5868e3e6ce38e66f585f67d3aaa7b7428129ac2d37",
       "StageName_RD_en.csv": "60dbe1a4f636ea945fb288b51379d0566a10f12d6b0e4094b7ac526f7127be78",
       "StageName_RQ_en.csv": "19aa735ac0671a1fbe4b2f7e86a8a7fb1194fe67eed6594579cf3b014dff6b1b",
-      "StageName_RSR_en.csv": "bd55c7866c9269eaa46ab9092a795d5c7bc92376da400dc20dc5598a4523a810"
+      "StageName_RSR_en.csv": "003d3ae60f91dae52cd9a94167a9b001598f638720ba52c60e45eac0ad0c8c2a"
     }
   },
   "tw": {
@@ -69,26 +69,26 @@
     }
   },
   "kr": {
-    "version": "15.7.0",
+    "version": "16.0.0",
     "sha256": {
       "medalname.tsv": "89431d6224589cbd85824f968123bbba820d102ba7f81e01c0ab1add42199067",
-      "Map_Name.csv": "414cbda704ee29dc0838d35ac81501e715ddcb9b0574cc4fea189da14f4d2b76",
+      "Map_Name.csv": "abbd126a31ee6ae8603d7202d38fbc5088ef0d6351b3752b102366d0ab9917ef",
       "StageName0_ko.csv": "bd986424b6e1b510f1a47db0bdbd12327e57fce6b755ce7625b146e637d4b9fd",
       "StageName1_ko.csv": "ef0a1ea0e2d8867305b5837c614d713e447643aa672cf84150477256d79b9cc5",
       "StageName2_ko.csv": "b77872624bf27a84c2fd18c050f5bdcfd42b1617f655fecc052022b12d04bb87",
       "StageName_RN_ko.csv": "fc42f06bf0b8720d0158e21a8977bec82497eac84660bbbec999430f517d9579",
-      "StageName_RS_ko.csv": "906ac062f217b2a86cc4bbe14b8812143421d8d2ac252c3afe563dbc80260674",
+      "StageName_RS_ko.csv": "e18e06e2cf269a42ce3322cbf4bc9a44a59766f5caee7915896bce85c0ad19f4",
       "StageName_RC_ko.csv": "3578820ac3b4499537b68ff8c95496005630b3685e283abc7af980888363b4c6",
       "StageName_RNA_ko.csv": "2493ffc02f2c2ced7702a3be87748e22a4c8973b65ea36eb57c56823a0727a09",
       "StageName_RB_ko.csv": "e9c47ad7be05b33266a715f5fabfc91964b524dfba72f94d84d7428b7dfea3c8",
-      "StageName_RV_ko.csv": "4dd72c3bad2754af26f76677ed74c1cb3659ec71290405b57c5032fb717a5b05",
-      "StageName_RA_ko.csv": "3737e665ddbf1c88c014dd28178d439a1302c4fb59e9d784e157e1f6628047d7",
+      "StageName_RV_ko.csv": "be368d94fec24a71aaaaed2ba0e20cbeadbbc7cabab2672a44bd45164a08867f",
+      "StageName_RA_ko.csv": "925ea083207d20d4582e030e9dfdb3f27a1a3a1d4f5ff7550243ff5e52793983",
       "StageName_RH_ko.csv": "e7f664d1811d3e8b61335eb089f19b55e543946e7c736640abe86a1df667db2e",
       "StageName_RCA_ko.csv": "dc8b2ade79e31c3182bd5a9a4cb690d5fa2d73c726fddf60c237cbc245ca981b",
-      "StageName_RND_ko.csv": "49ff9a91df1f31c254d5c2aa1bb4d34e429a290315e66e6cedc44aee25adff17",
+      "StageName_RND_ko.csv": "3a11f6db016a2e3705ca87b64c3dfd0a71de759cca49d2d9138cd80ad5388938",
       "StageName_RD_ko.csv": "25ea0ad78ad5ad81b1c17177dec848cfb092013276e5fe77b92f3b13b3854ac8",
       "StageName_RQ_ko.csv": "42f21c90c5ceadbcd7c8ba464d2798d9c58598a1230d8ae68cec9d3afe6bea02",
-      "StageName_RSR_ko.csv": "bd55c7866c9269eaa46ab9092a795d5c7bc92376da400dc20dc5598a4523a810"
+      "StageName_RSR_ko.csv": "003d3ae60f91dae52cd9a94167a9b001598f638720ba52c60e45eac0ad0c8c2a"
     }
   }
 }

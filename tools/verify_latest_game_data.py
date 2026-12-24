@@ -50,7 +50,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="bcsfe-upstream-check-") as temp:
         core.set_config_path(core.Path(str(Path(temp) / "config.json")))
         for region, snapshot in versions.items():
-            directory = args.cache / region / snapshot["version"]
+            directory = args.cache / region / snapshot.get("data_version", snapshot["version"])
             active_directory = directory
 
             class CachedData:
@@ -77,7 +77,7 @@ def main():
             expected.cats.cats.extend(core.Cat.init(i) for i in range(len(expected.cats.cats), snapshot["cat_count"]))
             # Upstream stops at marker 150300 and preserves its remaining bytes.
             # The native game needs the newer records, even for a brand-new save.
-            if region == "tw" and snapshot["save_version"] == 160000:
+            if region != "jp" and snapshot["save_version"] == 160000:
                 native_fixture = "tw-16.0.0"
             elif snapshot["save_version"] >= 160003:
                 native_fixture = "jp-16.0.3"
@@ -98,7 +98,7 @@ def main():
             for version in (150501, 150601, 150700, 150701, 150702, 150703, 150704, 160000, 160001, 160002, 160003, 160100):
                 major, minor, patch = map(int, snapshot["version"].split("."))
                 ceiling = major * 10000 + minor * 100 + patch
-                if version >= ceiling or version == snapshot["save_version"] or (region == "tw" and 150700 < version < 160000):
+                if version >= ceiling or version == snapshot["save_version"] or (region != "jp" and 150700 < version < 160000):
                     continue
                 snapshot_series = 157 if version < 160000 else 160
                 historical = manifest["historical"].get(f"{region}_{snapshot_series}") if version < 160100 else None

@@ -1,21 +1,19 @@
 # Regional BCData snapshots
 
-Snapshot checked on 2026-12-19 against BCSFE-Python `dedcc8c` and BCData
-`e7e23f5`. The regional snapshots were extracted from the official APKs
-following the BCData README. Upstream source checkouts and caches stay outside
-this repository.
+Snapshot checked on 2026-12-24 against BCSFE-Python `dedcc8c` and BCData
+`e7e23f5`. Upstream source checkouts and caches stay outside this repository.
 
-| Region | Version | unitbuy cat records | Known rank gifts |
-| --- | --- | --- | --- |
-| JP | 16.1.1 | 892 | 355 |
-| EN | 15.7.0 | 882 | 349 |
-| TW | 16.0.0 | 888 | 352 |
-| KR | 15.7.0 | 882 | 349 |
+| Region | Game client | Save version | Data snapshot | unitbuy cat records | Known rank gifts |
+| --- | --- | --- | --- | --- | --- |
+| JP | 16.1.1 | 16.1.1 | 16.1.1 | 892 | 355 |
+| EN | 16.0.1 | 16.0.0 | 16.0.0 | 888 | 352 |
+| TW | 16.0.1 | 16.0.0 | 16.0.0 | 888 | 352 |
+| KR | 16.0.1 | 16.0.0 | 16.0.0 | 888 | 352 |
 
 Source: <https://git.battlecatsmodding.org/fieryhenry/BCData>.
-Release versions are taken from its `metadata.json` when available; this update
-uses the latest APK versions reported by `apkdown` and records extraction
-provenance in `tools/game_data_sources.json`. `tools/game_data_manifest.json` records the versions
+Client versions were checked against Google Play and the APKPure version
+index used by `apkdown`. `tools/game_data_sources.json` records the APK and
+BCData sources. `tools/game_data_manifest.json` records the versions
 and SHA-256 of every rule input. These hashes identify public game tables, never
 player accounts or save files.
 
@@ -27,7 +25,12 @@ rules remain intact and are selected for saves of those versions. The previous
 JP 15.7.4 snapshot is also retained: JP saves through 15.7.4 use its 882-cat and
 349-reward tables. JP saves from 16.0.0 through 16.0.3 use the 16.0.4 snapshot
 with 888 cats and 352 rewards. JP 16.1.0 and 16.1.1 use the 892-cat, 355-reward snapshot.
-TW retains its own 15.7.1 rules for older saves and uses its 16.0.0 rules for 16.0.0.
+EN, KR and TW retain separate 15.7.1 snapshots for older saves and use their
+regional 16.0.0 snapshots for 16.0 saves. The three 16.0.1 clients all write
+header and terminal marker `160000` with the same trailer layout. Transfers
+use client version `160001`. The 16.0.1 asset bundles include updated data
+packs. Until a public 16.0.1 BCData snapshot is available, the editor uses
+the 16.0.0 tables for these clients.
 
 The shared 15.5 serialization layout is also supported for intermediate patch
 versions, bounded by each region's latest snapshot above. As in upstream

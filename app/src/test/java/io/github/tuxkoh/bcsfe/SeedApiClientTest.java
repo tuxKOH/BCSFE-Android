@@ -2,6 +2,7 @@ package io.github.tuxkoh.bcsfe;
 
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
+import okhttp3.mockwebserver.SocketPolicy;
 import org.json.JSONObject;
 import org.junit.Test;
 
@@ -46,8 +47,7 @@ public class SeedApiClientTest {
 
     @Test public void unreachableCalculationDoesNotHangOrRetry() throws Exception {
         try (MockWebServer server = new MockWebServer()) {
-            server.enqueue(new MockResponse().setBody("{\"status\":\"FOUND\",\"seed\":1}")
-                    .setBodyDelay(10, TimeUnit.SECONDS));
+            server.enqueue(new MockResponse().setSocketPolicy(SocketPolicy.NO_RESPONSE));
             long start = System.nanoTime();
             try {
                 SeedApiClient.findSeed(server.url("").toString(), "tw", "test", List.of(448));

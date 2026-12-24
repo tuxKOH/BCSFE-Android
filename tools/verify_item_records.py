@@ -89,8 +89,9 @@ def main():
                 equal("special-tickets", save.to_data().get_bytes())
                 save = load(source);save.leadership = 117
                 equal("leadership", save.to_data().get_bytes())
+                data_version = snapshot.get("data_version", snapshot["version"])
                 equipment = json.loads((Path.home() / ".local/share/bcsfe/game_data" / region /
-                                        snapshot["version"] / "DataLocal/equipmentlist.json").read_text())["ID"]
+                                        data_version / "DataLocal/equipmentlist.json").read_text())["ID"]
                 for grade in (3, 4, -1):
                     save = load(source)
                     for orb, entry in enumerate(equipment):

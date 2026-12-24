@@ -50,7 +50,7 @@
         <item>"★ Who You Gonna Call? ★\tClear \"Ghostly Houseguests\""</item>
         <item>"★ Respect Your Elders ★\tClear \"Old Guys About Town\""</item>
         <item>"★ Work Up a Sweat ★\tClear \"Autumn = Sports Day\""</item>
-        <item>"★ On Strike ★\tClear \"Loving Labour\""</item>
+        <item>"★ On Strike ★\tClear \"Loving Labor\""</item>
         <item>"★ A Catsmas Miracle ★\tClear \"Jingle Cat Bell\""</item>
         <item>"★ Floor 30 ★\tClear the 30th floor of Heavenly Tower"</item>
         <item>"★ Floor 40 ★\tClear the 40th floor of Heavenly Tower"</item>
@@ -392,7 +392,7 @@
         <item>"Cat Ticket Chance!"</item>
         <item>"Siege of Hippoe!"</item>
         <item>"Autumn = Sports Day"</item>
-        <item>"Loving Labour"</item>
+        <item>"Loving Labor"</item>
         <item>"Jingle Cat Bell"</item>
         <item>"Happy New Year ?"</item>
         <item>"Ritual Happiness"</item>
@@ -796,10 +796,10 @@
         <item>"Fireworks Spectacular!"</item>
         <item>""</item>
         <item>"Ep. 1: Heroes of Justice!"</item>
-        <item>"Ep. 4: Secret Training"</item>
-        <item>"Ep. 5: The Archrivals\' Return"</item>
+        <item>"第4話 秘密特訓(旧)"</item>
+        <item>"第5話 宿敵再び(旧)"</item>
         <item>"Ep. 6: An Encroaching Darkness"</item>
-        <item>"Finale: Evil\'s Last Stand"</item>
+        <item>"最終話 悪の終着点(旧)"</item>
         <item>"Birthday Present!"</item>
         <item>"Memories of 2025"</item>
         <item>"Top 5 Most Seen Enemies, 2025!"</item>
@@ -811,14 +811,15 @@
         <item>"After School: Love Letters"</item>
         <item>"Discover Easter\'s Wonders!"</item>
         <item>"111M Celebration Gifts Galore!"</item>
+        <item>"Battle for True Peace"</item>
         <item>""</item>
-        <item>""</item>
-        <item>""</item>
-        <item>""</item>
-        <item>""</item>
+        <item>"Ep. 4: Secret Training"</item>
+        <item>"Ep. 5: The Archrivals\' Return"</item>
+        <item>"Finale: Evil\'s Last Stand"</item>
         <item>"Azure Annihilation"</item>
         <item>"Jackpot Junction"</item>
         <item>"The School Bell Tolls"</item>
+        <item>""</item>
     </string-array>
     <string-array name="stage_names_en_rs">
         <item>"Rich Cat (Easy)\tRich Cat (Normal)\tRich Cat (Hard)"</item>
@@ -1238,7 +1239,7 @@
         <item>"Two Become One\tNightmare Tag-Team\tEarth-Shattering Howl\tDifferent Beasts\tClimactic Showdown"</item>
         <item>"Villainous Threat\tA Time for Courage\tTroops of Terror\tRunning on Fumes\tA Fragile Peace\tSmiles to Protect\tBrink of Despair\tPivotal Battle\tJustice Unyielding\tMalice\'s Last Stand"</item>
         <item>"Dawn of Despair\tBroken Spirits\tShadow of Hope\tClash with Darkness\tNyanko Rangers Forever!"</item>
-        <item>"13 Years of Fun!"</item>
+        <item>"13.5 Years of Fun!"</item>
         <item>"Memories of Spring\tMemories of Summer\tMemories of Fall\tMemories of Winter"</item>
         <item>"Luckily 5th\tAlways 4th\tUnexpectedly 3rd\tSurprisingly 2nd\tUnderdog 1st\tUnseen in 2025"</item>
         <item>"An Empty Locker\tChoco Aplenty (For Others)\tI Actually Hate Chocolate"</item>
@@ -1249,14 +1250,15 @@
         <item>"Penned with Passion\tLove Letter #100"</item>
         <item>"Found on Easter\tErupted from the Deep\tMoai\'s Mystic Eyes\tThe Final Enigma"</item>
         <item>"111M Celebration Gifts Galore!"</item>
+        <item>"Last Gasp of Evil\tRainbow Justice Incarnate"</item>
         <item>""</item>
-        <item>""</item>
-        <item>""</item>
-        <item>""</item>
-        <item>""</item>
+        <item>"Tree Strike Trial\tWind Slash Trial\tIron Orb Trial\tBrute Force Trial\tTough Love Trial"</item>
+        <item>"Two Become One\tNightmare Tag-Team\tEarth-Shattering Howl\tDifferent Beasts\tClimactic Showdown"</item>
+        <item>"Dawn of Despair\tBroken Spirits\tShadow of Hope\tClash with Darkness\tNyanko Rangers Forever!"</item>
         <item>"Pufferfish Pulsar (Merciless)\tSpiky Supercluster (Merciless)"</item>
         <item>"Press Your Luck\tRags to Riches\tBet the Base"</item>
         <item>"8/29: Math Drills / Field Study\t8/30: Book Reports / Sketch Journal\t8/31: Last Stand"</item>
+        <item>""</item>
     </string-array>
     <string-array name="map_names_en_rc">
         <item>"ふるさと自衛隊"</item>
@@ -2038,7 +2040,7 @@
         <item>"Aku Citadel"</item>
         <item>"Relic Citadel"</item>
         <item>"Golden Tower"</item>
-        <item>""</item>
+        <item>"Temptation\'s Tower"</item>
     </string-array>
     <string-array name="stage_names_en_rv">
         <item>"Floor 1\tFloor 2\tFloor 3\tFloor 4\tFloor 5\tFloor 6\tFloor 7\tFloor 8\tFloor 9\tFloor 10\tFloor 11\tFloor 12\tFloor 13\tFloor 14\tFloor 15\tFloor 16\tFloor 17\tFloor 18\tFloor 19\tFloor 20\tFloor 21\tFloor 22\tFloor 23\tFloor 24\tFloor 25\tFloor 26\tFloor 27\tFloor 28\tFloor 29\tFloor 30\tFloor 31\tFloor 32\tFloor 33\tFloor 34\tFloor 35\tFloor 36\tFloor 37\tFloor 38\tFloor 39\tFloor 40\tFloor 41\tFloor 42\tFloor 43\tFloor 44\tFloor 45\tFloor 46\tFloor 47\tFloor 48\tFloor 49\tFloor 50"</item>
@@ -2052,7 +2054,7 @@
         <item>"Floor 1\tFloor 2\tFloor 3\tFloor 4\tFloor 5\tFloor 6\tFloor 7\tFloor 8\tFloor 9\tTop Floor"</item>
         <item>"Floor 1\tFloor 2\tFloor 3\tFloor 4\tFloor 5\tFloor 6\tFloor 7\tFloor 8\tFloor 9\tTop Floor"</item>
         <item>"Floor 1\tFloor 2\tFloor 3\tFloor 4\tFloor 5\tFloor 6\tFloor 7\tFloor 8\tFloor 9\tFloor 10\tFloor 11\tFloor 12\tFloor 13\tFloor 14\tFloor 15\tFloor 16\tFloor 17\tFloor 18\tFloor 19\tFloor 20\tFloor 21\tFloor 22\tFloor 23\tFloor 24\tFloor 25\tFloor 26\tFloor 27\tFloor 28\tFloor 29\tFloor 30\tFloor 31\tFloor 32\tFloor 33\tFloor 34\tFloor 35\tFloor 36\tFloor 37\tFloor 38\tFloor 39\tFloor 40\tFloor 41\tFloor 42\tFloor 43\tFloor 44\tFloor 45\tFloor 46\tFloor 47\tFloor 48\tFloor 49\tFloor 50"</item>
-        <item>""</item>
+        <item>"Floor 1\tFloor 2\tFloor 3\tFloor 4\tFloor 5\tFloor 6\tFloor 7\tFloor 8\tFloor 9\tFloor 10\tFloor 11\tFloor 12\tFloor 13\tFloor 14\tFloor 15\tFloor 16\tFloor 17\tFloor 18\tFloor 19\tFloor 20\tFloor 21\tFloor 22\tFloor 23\tFloor 24\tFloor 25\tFloor 26\tFloor 27\tFloor 28\tFloor 29\tTop Floor"</item>
     </string-array>
     <string-array name="map_names_en_ra">
         <item>"Baron Seal Strikes!"</item>
@@ -2131,7 +2133,7 @@
         <item>"Summer Break Cats: Paradise"</item>
         <item>"120M Download Celebration!"</item>
         <item>"Ep. 2: The Face of Evil"</item>
-        <item>"Ep. 3: Lady of Darkness"</item>
+        <item>"第3話 黒き貴婦人(旧)"</item>
         <item>"A Colossal New Year!"</item>
         <item>"Horde of Cats"</item>
         <item>""</item>
@@ -2219,7 +2221,7 @@
         <item>"Year of the Horse Lv.1\tYear of the Horse Lv.2\tYear of the Horse Lv.3\tYear of the Horse Lv.4\tYear of the Horse Lv.5\tYear of the Horse Lv.6\tYear of the Horse Lv.7\tYear of the Horse Lv.8\tYear of the Horse Lv.9\tYear of the Horse Lv.MAX"</item>
         <item>"Bloodthirsty Lv.1\tBloodthirsty Lv.2\tBloodthirsty Lv.3\tBloodthirsty Lv.4\tBloodthirsty Lv.5\tBloodthirsty Lv.6\tBloodthirsty Lv.7\tBloodthirsty Lv.8\tBloodthirsty Lv.9\tBloodthirsty Lv.10\tBloodthirsty Lv.11\tBloodthirsty Lv.12\tBloodthirsty Lv.13\tBloodthirsty Lv.14\tBloodthirsty Lv.MAX"</item>
         <item>""</item>
-        <item>""</item>
+        <item>"Cruelty\'s Lash Lv. 1\tCruelty\'s Lash Lv. 2\tCruelty\'s Lash Lv. 3\tCruelty\'s Lash Lv. 4\tCruelty\'s Lash Lv. 5\tCruelty\'s Lash Lv. 6\tCruelty\'s Lash Lv. 7\tCruelty\'s Lash Lv. 8\tCruelty\'s Lash Lv. 9\tCruelty\'s Lash Lv. MAX"</item>
         <item>"The Idling Rich\tMoney On The Table\tBidder\'s High\tGoing, Going, Gone!\tNo Price High Enough\tSplashing Cash\tToo Many Zeros\tPriceless Artifacts\tBudget Breakdown\tAstronomical Invoice"</item>
     </string-array>
     <string-array name="map_names_en_rh">
@@ -2470,6 +2472,7 @@
         <item>"Yandere Chemistry"</item>
         <item>"Six Flans"</item>
         <item>"Noodle Nirvana"</item>
+        <item>"Boogie Boroughs"</item>
     </string-array>
     <string-array name="stage_names_en_rnd">
         <item>"A Whole New World"</item>
@@ -2509,6 +2512,7 @@
         <item>"Codependent Compound\tPipette of Passion\tObsess-illoscope\tEnvy\'s Flame Test\tSmothering Scheme\tDistilled Devotion"</item>
         <item>"Room for Dessert\tMerry-Go-Roundcake\tSinister Sorbet\tSugar Coma\tBackstage Baker\tCannelé Corkscrew"</item>
         <item>"Soup Stock Springs\tMass-Chashu-Sets\tGolden Gate Menma\tKernel Chaos\tFishcake Fortress\tBowl of Bliss"</item>
+        <item>"Rumba Saloon\tGroveling in 3/4\tTwo-Step Choke\tHip-Hop Congress\tShakedown Shuffle\tSleepless Samba"</item>
     </string-array>
     <string-array name="map_names_en_rd">
         <item>"Legend Quest"</item>
@@ -2556,8 +2560,10 @@
         <item>""</item>
         <item>""</item>
         <item>""</item>
+        <item>""</item>
     </string-array>
     <string-array name="stage_names_en_rsr">
+        <item>"Round 1\tRound 2\tRound 3\tRound 4\tRound 5"</item>
         <item>"Round 1\tRound 2\tRound 3\tRound 4\tRound 5"</item>
         <item>"Round 1\tRound 2\tRound 3\tRound 4\tRound 5"</item>
         <item>"Round 1\tRound 2\tRound 3\tRound 4\tRound 5"</item>
@@ -8593,10 +8599,10 @@
         <item>"대형 불꽃축제"</item>
         <item>""</item>
         <item>"제1화 정의의 히어로 등장!"</item>
-        <item>"제4화 비밀 특훈"</item>
-        <item>"제5화 숙적 재회"</item>
+        <item>"第4話 秘密特訓(旧)"</item>
+        <item>"第5話 宿敵再び(旧)"</item>
         <item>"제6화 덮쳐 오는 흑막"</item>
-        <item>"최종화 악의 종착점"</item>
+        <item>"最終話 悪の終着点(旧)"</item>
         <item>"생일 선물!"</item>
         <item>"2025년 추억 앨범"</item>
         <item>"2025 최다 출현 적 베스트 5"</item>
@@ -8608,14 +8614,15 @@
         <item>"After School ~러브레터~"</item>
         <item>"이스터 수수께끼 발굴!"</item>
         <item>"1억 1111만 다운로드 기념! 해피 선물!"</item>
+        <item>"진정한 평화를 건 싸움"</item>
         <item>""</item>
-        <item>""</item>
-        <item>""</item>
-        <item>""</item>
-        <item>""</item>
+        <item>"제4화 비밀 특훈"</item>
+        <item>"제5화 숙적 재회"</item>
+        <item>"최종화 악의 종착점"</item>
         <item>"블루 더블 임팩트"</item>
         <item>"한탕 오락실"</item>
         <item>"여름의 끝, 방학 숙제"</item>
+        <item>""</item>
     </string-array>
     <string-array name="stage_names_kr_rs">
         <item>"고양이 저택 초급\t고양이 저택 중급\t고양이 저택 상급"</item>
@@ -9035,7 +9042,7 @@
         <item>"두 괴인의 협공\t악몽의 이인조\t울려 퍼지는 땅울림\t압도적인 체급 차\t차원이 다른 결전"</item>
         <item>"마인몬의 위협\t용기가 필요한 순간\t다가오는 전율의 군단\t만신창이가 된 몸\t짓밟히는 평화\t지켜야 할 모두의 미소\t절망의 늪\t미래를 건 전투\t불굴의 저스티스\t궁지에 몰린 흑막"</item>
         <item>"절망의 시작\t흔들리는 마음\t희망을 두른 거대한 그림자\t교차하는 고양이와 어둠\t냥코 레인저여, 영원하라"</item>
-        <item>"축! 13주년!!"</item>
+        <item>"축! 13.5주년!!"</item>
         <item>"봄의 추억\t여름의 추억\t가을의 추억\t겨울의 추억"</item>
         <item>"턱걸이 5위\t언제나 4위\t급상승 3위\t반전의 2위\t재탈환 1위\t순위 광탈"</item>
         <item>"신발뿐인 신발장\t옆자리는 초콜릿 무더기\t나, 난 초코 안 좋아해…"</item>
@@ -9046,14 +9053,15 @@
         <item>"펜 끝에 마음을 담아\t벌써 100번째 편지"</item>
         <item>"섬의 유래를 밝혀낸 날\t해저 화산 분출로 생긴 섬\t영력이 깃든 모아이의 눈\t마지막 미스터리"</item>
         <item>"축! 1억 1111만명 달성!"</item>
+        <item>"괴인의 발악\t빛나는 일곱 빛깔 저스티스"</item>
         <item>""</item>
-        <item>""</item>
-        <item>""</item>
-        <item>""</item>
-        <item>""</item>
+        <item>"vs 통나무\tvs 강풍\tvs 구슬\tvs 주먹\twith 애정"</item>
+        <item>"두 괴인의 협공\t악몽의 이인조\t울려 퍼지는 땅울림\t압도적인 체급 차\t차원이 다른 결전"</item>
+        <item>"절망의 시작\t흔들리는 마음\t희망을 두른 거대한 그림자\t교차하는 고양이와 어둠\t냥코 레인저여, 영원하라"</item>
         <item>"리버 피그 플라네테스 초극난도\t복어자리 유성군 초극난도"</item>
         <item>"복불복\t일확천금\t올인"</item>
         <item>"개학 3일 전: 체험학습 보고서\t개학 2일 전: 독후감, 그림일기\t개학 1일 전: 현실 도피"</item>
+        <item>""</item>
     </string-array>
     <string-array name="map_names_kr_rc">
         <item>"ふるさと自衛隊"</item>
@@ -9835,7 +9843,7 @@
         <item>"악마 냥코별탑"</item>
         <item>"고대 냥코별탑"</item>
         <item>"황금 냥코탑"</item>
-        <item>""</item>
+        <item>"매혹의 타천루"</item>
     </string-array>
     <string-array name="stage_names_kr_rv">
         <item>"1층\t2층\t3층\t4층\t5층\t6층\t7층\t8층\t9층\t10층\t11층\t12층\t13층\t14층\t15층\t16층\t17층\t18층\t19층\t20층\t21층\t22층\t23층\t24층\t25층\t26층\t27층\t28층\t29층\t30층\t31층\t32층\t33층\t34층\t35층\t36층\t37층\t38층\t39층\t40층\t41층\t42층\t43층\t44층\t45층\t46층\t47층\t48층\t49층\t50층"</item>
@@ -9849,7 +9857,7 @@
         <item>"1층\t2층\t3층\t4층\t5층\t6층\t7층\t8층\t9층\t최상층"</item>
         <item>"1층\t2층\t3층\t4층\t5층\t6층\t7층\t8층\t9층\t최상층"</item>
         <item>"1층\t2층\t3층\t4층\t5층\t6층\t7층\t8층\t9층\t10층\t11층\t12층\t13층\t14층\t15층\t16층\t17층\t18층\t19층\t20층\t21층\t22층\t23층\t24층\t25층\t26층\t27층\t28층\t29층\t30층\t31층\t32층\t33층\t34층\t35층\t36층\t37층\t38층\t39층\t40층\t41층\t42층\t43층\t44층\t45층\t46층\t47층\t48층\t49층\t50층"</item>
-        <item>""</item>
+        <item>"1층\t2층\t3층\t4층\t5층\t6층\t7층\t8층\t9층\t10층\t11층\t12층\t13층\t14층\t15층\t16층\t17층\t18층\t19층\t20층\t21층\t22층\t23층\t24층\t25층\t26층\t27층\t28층\t29층\t최상층"</item>
     </string-array>
     <string-array name="map_names_kr_ra">
         <item>"거대 바・다레오파드 강습!"</item>
@@ -9928,7 +9936,7 @@
         <item>"고양이의 여름 방학 파라다이스"</item>
         <item>"1억 2000만 다운로드 기념 축하 파티!"</item>
         <item>"제2화 악의 대두"</item>
-        <item>"제3화 검은 귀부인"</item>
+        <item>"第3話 黒き貴婦人(旧)"</item>
         <item>"새해 복 강습!"</item>
         <item>"고양이들의 대역습"</item>
         <item>""</item>
@@ -10016,7 +10024,7 @@
         <item>"말의 해 Lv.1\t말의 해 Lv.2\t말의 해 Lv.3\t말의 해 Lv.4\t말의 해 Lv.5\t말의 해 Lv.6\t말의 해 Lv.7\t말의 해 Lv.8\t말의 해 Lv.9\t말의 해 Lv.MAX"</item>
         <item>"살의 Lv.1\t살의 Lv.2\t살의 Lv.3\t살의 Lv.4\t살의 Lv.5\t살의 Lv.6\t살의 Lv.7\t살의 Lv.8\t살의 Lv.9\t살의 Lv.10\t살의 Lv.11\t살의 Lv.12\t살의 Lv.13\t살의 Lv.14\t살의 Lv.MAX"</item>
         <item>""</item>
-        <item>""</item>
+        <item>"잔악무도한 채찍 Lv.1\t잔악무도한 채찍 Lv.2\t잔악무도한 채찍 Lv.3\t잔악무도한 채찍 Lv.4\t잔악무도한 채찍 Lv.5\t잔악무도한 채찍 Lv.6\t잔악무도한 채찍 Lv.7\t잔악무도한 채찍 Lv.8\t잔악무도한 채찍 Lv.9\t잔악무도한 채찍 Lv.MAX"</item>
         <item>"재벌의 심심풀이\t욕망을 자극하는 상품\t물러설 수 없는 경쟁\t울리는 해머 프라이스\t끝없는 욕망\t향락의 전당\t잘못 부른 입찰금\t보석과 희귀품\t운명의 예산 초과\t눈이 의심되는 청구액"</item>
     </string-array>
     <string-array name="map_names_kr_rh">
@@ -10267,6 +10275,7 @@
         <item>"편애 화학 실험장"</item>
         <item>"슈가랜드"</item>
         <item>"Viva La myun"</item>
+        <item>"댄싱 해방구"</item>
     </string-array>
     <string-array name="stage_names_kr_rnd">
         <item>"시작의 세계"</item>
@@ -10306,6 +10315,7 @@
         <item>"공의존 화합물\t스포이드로 재는 연심\t집착의 파동 변화\t질투의 불꽃 반응\t사랑의 반응 경로\t여과된 진심"</item>
         <item>"디저트 배 입구\t바움 회전목마\t과즙! 셔벗의 동굴\t달콤한 식곤증\t파티시에 드림\t까눌레 익스프레스"</item>
         <item>"거룩한 새벽의 프렐류드\t황홀한 보글보글 하모니\t위대한 3분의 오케스트라\t황금빛 면발의 소나타\t진홍빛 국물의 클라이맥스\t찬란한 한 그릇의 피날레"</item>
+        <item>"룸bar\t사죄의 왈츠\t숨 막히는 춤사위\t힙합 대정부질문\t불심 검문 스텝\t밤샘 삼바"</item>
     </string-array>
     <string-array name="map_names_kr_rd">
         <item>"전설의 퀘스트"</item>
@@ -10353,8 +10363,10 @@
         <item>""</item>
         <item>""</item>
         <item>""</item>
+        <item>""</item>
     </string-array>
     <string-array name="stage_names_kr_rsr">
+        <item>"Round 1\tRound 2\tRound 3\tRound 4\tRound 5"</item>
         <item>"Round 1\tRound 2\tRound 3\tRound 4\tRound 5"</item>
         <item>"Round 1\tRound 2\tRound 3\tRound 4\tRound 5"</item>
         <item>"Round 1\tRound 2\tRound 3\tRound 4\tRound 5"</item>

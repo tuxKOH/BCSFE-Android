@@ -37,11 +37,11 @@ final class ModernSaveTail {
         integer(out, 0); shortValue(out, 0); shortValue(out, 0);
         integer(out, 150600);
         if (version >= 150700) {
-            zeros(out, version >= 160000 && region != SaveDocument.Region.TW ? 21 : 16);
+            zeros(out, version >= 160000 && region == SaveDocument.Region.JP ? 21 : 16);
             integer(out, 150700);
         }
         if (version >= 160000) {
-            zeros(out, region == SaveDocument.Region.TW ? 27 : 23);
+            zeros(out, region == SaveDocument.Region.JP ? 23 : 27);
             integer(out, 160000);
         }
         if (version >= 160003) {
@@ -52,7 +52,7 @@ final class ModernSaveTail {
         return out.toByteArray();
     }
 
-    private static byte[] tw160000Defaults(boolean needs157Record) {
+    private static byte[] international160000Defaults(boolean needs157Record) {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         if (needs157Record) {
             zeros(out, 16);
@@ -63,20 +63,20 @@ final class ModernSaveTail {
         return out.toByteArray();
     }
 
-    /** A complete TW 15.7 save keeps its compact chapters and gains the 16.0 record. */
-    static byte[] tw160000Upgrade(byte[] data, int end, int source) {
+    /** A complete international 15.7 save keeps its compact chapters and gains the 16.0 record. */
+    static byte[] international160000Upgrade(byte[] data, int end, int source, SaveDocument.Region region) {
         if (end >= 4 && integerAt(data, end - 4) == 160000) return null;
         if (source >= 150700 && end >= 24 && integerAt(data, end - 24) == 150600
-                && integerAt(data, end - 4) == 150700) return tw160000Defaults(false);
+                && integerAt(data, end - 4) == 150700) return international160000Defaults(false);
         if (source >= 150600 && source < 150700 && end >= 4 && integerAt(data, end - 4) == 150600) {
-            return tw160000Defaults(true);
+            return international160000Defaults(true);
         }
         if (source < 150600 && end >= 22 && integerAt(data, end - 22) == 150300
                 && integerAt(data, end - 4) == 150400) {
-            byte[] defaults = emptyContinuation(SaveDocument.Region.TW, 160000);
+            byte[] defaults = emptyContinuation(region, 160000);
             return java.util.Arrays.copyOfRange(defaults, 18, defaults.length);
         }
-        throw new UnsupportedOperationException("Unverified TW trailer for 16.0 conversion");
+        throw new UnsupportedOperationException("Unverified international trailer for 16.0 conversion");
     }
 
     static byte[] version160003Defaults() {

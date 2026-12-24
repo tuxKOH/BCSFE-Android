@@ -53,26 +53,30 @@ public class ModernSaveTailTest {
                 "src/test/resources/native_tails/tw-16.0.0-default-continuation.hex")),
                 StandardCharsets.US_ASCII).replaceAll("\\s", ""));
         assertEquals(694, tw160000.length);
-        assertArrayEquals(tw160000, ModernSaveTail.emptyContinuation(SaveDocument.Region.TW, 160000));
+        for (SaveDocument.Region region : new SaveDocument.Region[]{
+                SaveDocument.Region.EN, SaveDocument.Region.KR, SaveDocument.Region.TW})
+            assertArrayEquals(tw160000, ModernSaveTail.emptyContinuation(region, 160000));
     }
 
-    @Test public void upgradingTw157PreservesProgressAndAppendsNativeRecord() throws Exception {
-        SaveDocument.Region region = SaveDocument.Region.TW;
-        SaveDocument save = SaveDocument.open(template(region));
-        save.convertGameVersion(150700);
-        byte[] source = save.toBytes();
-        int end = source.length - 32;
-        source[end - 17] = 1; // Nonzero state in the 15.7 record.
-        rehash(source, region);
-        save = SaveDocument.open(source);
-        save.convertGameVersion(160000);
-        byte[] upgraded = save.toBytes();
-        assertArrayEquals(Arrays.copyOfRange(source, 4, end), Arrays.copyOfRange(upgraded, 4, end));
-        assertEquals(31, upgraded.length - source.length);
-        assertEquals(160000, ByteBuffer.wrap(upgraded).order(ByteOrder.LITTLE_ENDIAN).getInt(upgraded.length - 36));
-        save.convertGameVersion(150700);
-        save.convertGameVersion(160000);
-        assertArrayEquals(upgraded, save.toBytes());
+    @Test public void upgradingInternational157PreservesProgressAndAppendsNativeRecord() throws Exception {
+        for (SaveDocument.Region region : new SaveDocument.Region[]{
+                SaveDocument.Region.EN, SaveDocument.Region.KR, SaveDocument.Region.TW}) {
+            SaveDocument save = SaveDocument.open(template(region));
+            save.convertGameVersion(150700);
+            byte[] source = save.toBytes();
+            int end = source.length - 32;
+            source[end - 17] = 1; // Nonzero state in the 15.7 record.
+            rehash(source, region);
+            save = SaveDocument.open(source);
+            save.convertGameVersion(160000);
+            byte[] upgraded = save.toBytes();
+            assertArrayEquals(Arrays.copyOfRange(source, 4, end), Arrays.copyOfRange(upgraded, 4, end));
+            assertEquals(31, upgraded.length - source.length);
+            assertEquals(160000, ByteBuffer.wrap(upgraded).order(ByteOrder.LITTLE_ENDIAN).getInt(upgraded.length - 36));
+            save.convertGameVersion(150700);
+            save.convertGameVersion(160000);
+            assertArrayEquals(upgraded, save.toBytes());
+        }
     }
 
     @Test public void upgradingNative160001AppendsOnlyNewRecordAndDowngradeRetainsIt() throws Exception {

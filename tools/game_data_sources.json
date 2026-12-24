@@ -1,5 +1,5 @@
 {
-  "checked_on": "2026-12-19",
+  "checked_on": "2026-12-24",
   "method": "APK extraction following the BCData README",
   "recipe": "https://git.battlecatsmodding.org/fieryhenry/BCData",
   "bcdata_commit": "e7e23f51f96c414e3aeb4bc7ada87629fc0e8274",
@@ -8,11 +8,14 @@
   "apkeditor_sha256": "c242f5fc4591667a0084668320d0016a20e7c2abae102c1bd4d640e11d9f60ee",
   "regions": {
     "en": {
-      "version": "15.7.0",
+      "version": "16.0.1",
       "package_name": "jp.co.ponos.battlecatsen",
-      "version_code": 1507000,
+      "version_code": 1600010,
       "provider": "APKPure via apkdown",
-      "archive_sha256": "d5d18a7ddda050e67bc70c9b0a49a3ef09760e4c653fc08dfb045b9f84fb40f5"
+      "archive_sha256": "0a053a3469fe264db07518e17926d2cb616edb3e3adff673c982ec727d2980ec",
+      "save_version": 160000,
+      "data_version": "16.0.0",
+      "bcdata_asset": "v16.0.0-en-kr-tw/en-16.0.0.tar.xz"
     },
     "jp": {
       "version": "16.1.1",
@@ -23,18 +26,24 @@
       "save_version": 160101
     },
     "tw": {
-      "version": "16.0.0",
+      "version": "16.0.1",
       "package_name": "jp.co.ponos.battlecatstw",
-      "version_code": 1600000,
+      "version_code": 1600010,
       "provider": "APKPure via apkdown",
-      "archive_sha256": "edce1504c592930d4f1f37daf43a156419e7fb03af7f08d889d47253a42d29b0"
+      "archive_sha256": "a3f97812b40d687dfde4657aee268da4507e6fff9d622e1a13902d627149daa7",
+      "save_version": 160000,
+      "data_version": "16.0.0",
+      "bcdata_asset": "v16.0.0-en-kr-tw/tw-16.0.0.tar.xz"
     },
     "kr": {
-      "version": "15.7.0",
+      "version": "16.0.1",
       "package_name": "jp.co.ponos.battlecatskr",
-      "version_code": 1507000,
+      "version_code": 1600010,
       "provider": "APKPure via apkdown",
-      "archive_sha256": "971f0896b13e26a9a27926dea8acc2e4a21779ba574f461407f893900784a0ec"
+      "archive_sha256": "3629111fadeae06d23a1c3d199c9a90df4e9297364a6b644179f01c005a2cd1a",
+      "save_version": 160000,
+      "data_version": "16.0.0",
+      "bcdata_asset": "v16.0.0-en-kr-tw/kr-16.0.0.tar.xz"
     }
   },
   "historical": {
@@ -64,8 +73,26 @@
         "archive_sha256": "3b4c1d08602ff4d58164496dcfa31dee219d9dc51a9fa2fe4f54b88b2251dc32",
         "save_version": 150700
       }
+    },
+    "en": {
+      "15.7.1": {
+        "version": "15.7.1",
+        "package_name": "jp.co.ponos.battlecatsen",
+        "provider": "BCData",
+        "bcdata_asset": "v15.7.1-en-kr-tw/en-15.7.1.tar.xz",
+        "save_version": 150700
+      }
+    },
+    "kr": {
+      "15.7.1": {
+        "version": "15.7.1",
+        "package_name": "jp.co.ponos.battlecatskr",
+        "provider": "BCData",
+        "bcdata_asset": "v15.7.1-en-kr-tw/kr-15.7.1.tar.xz",
+        "save_version": 150700
+      }
     }
   },
   "upstream_parser": "dedcc8c6bfb33b801dc750e6e8d738c0abc1885f",
-  "extraction_note": "TW 16.0.0: APKEditor merge and tbctk-asset extract_some (DataLocal/resLocal); the original base APK signer matches TW 15.7.1. Historical TW 15.7.1 packs match TW 15.7.0. JP 16.0.3 packs match JP 16.0.1. JP 16.0.4 DataLocal and resLocal match 16.0.3 byte for byte; the native header and final marker are both 160003. JP 16.1.1: APKEditor merge and tbctk-asset extract_some (DataLocal/resLocal). Only GatyaDataSetR1.csv differs from JP 16.1.0."
+  "extraction_note": "TW 16.0.0: APKEditor merge and tbctk-asset extract_some (DataLocal/resLocal); the original base APK signer matches TW 15.7.1. Historical TW 15.7.1 packs match TW 15.7.0. JP 16.0.3 packs match JP 16.0.1. JP 16.0.4 DataLocal and resLocal match 16.0.3 byte for byte; the native header and final marker are both 160003. JP 16.1.1: APKEditor merge and tbctk-asset extract_some (DataLocal/resLocal). Only GatyaDataSetR1.csv differs from JP 16.1.0. EN/KR/TW 16.0.1 use the public regional 16.0.0 BCData snapshots. The 16.0.1 DataLocal packs differ; the resLocal packs match 16.0.0."
 }

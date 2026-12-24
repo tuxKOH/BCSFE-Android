@@ -17,7 +17,7 @@ public final class GameVersions {
     public static boolean supported(SaveDocument.Region region, int version) {
         int series=version/100;
         return version >= 150500 && version <= latestSaveVersion(region)
-                && (region != SaveDocument.Region.TW || version <= 150701 || version >= 160000)
+                && (region == SaveDocument.Region.JP || version <= 150701 || version >= 160000)
                 && ((series>=1505 && series<=1507) || (series==1600 && version<=160003)
                         || version==160100 || version==160101);
     }
@@ -28,8 +28,8 @@ public final class GameVersions {
         int latest=latestSaveVersion(region);
         return java.util.stream.IntStream.concat(java.util.stream.IntStream.of(latest),
                 java.util.Arrays.stream(candidates).filter(version -> version < latest)
-                        // TW 15.7.1 used the 15.7.0 header.
-                        .filter(version -> region != SaveDocument.Region.TW || version <= 150700
+                        // International 15.7.1 used the 15.7.0 header.
+                        .filter(version -> region == SaveDocument.Region.JP || version <= 150700
                                 || version >= 160000)).toArray();
     }
 }

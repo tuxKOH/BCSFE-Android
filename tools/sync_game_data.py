@@ -15,8 +15,11 @@ import hashlib
 import json
 from pathlib import Path
 
-VERSIONS = {"en": "15.7.0", "jp": "16.1.1", "tw": "16.0.0", "kr": "15.7.0"}
-HISTORICAL_VERSIONS = {"jp_157": "15.7.4", "tw_157": "15.7.1", "jp_160": "16.0.4"}
+VERSIONS = {"en": "16.0.1", "jp": "16.1.1", "tw": "16.0.1", "kr": "16.0.1"}
+HISTORICAL_VERSIONS = {
+    "en_157": "15.7.1", "jp_157": "15.7.4", "tw_157": "15.7.1", "kr_157": "15.7.1",
+    "jp_160": "16.0.4",
+}
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -41,7 +44,14 @@ def generate(cache: Path):
     max_cats = 0
     for key, version in list(VERSIONS.items()) + list(HISTORICAL_VERSIONS.items()):
         region = key.split("_")[0]
-        directory = cache / region / version / "DataLocal"
+        if key == region:
+            metadata = provenance["regions"][region]
+            destination = manifest["regions"]
+        else:
+            metadata = provenance["historical"][region][version]
+            destination = manifest["historical"]
+        data_version = metadata.get("data_version", version)
+        directory = cache / region / data_version / "DataLocal"
         hashes = {}
 
         def read(name, **kwargs):
@@ -84,16 +94,12 @@ def generate(cache: Path):
         orbs = pack([[row["gradeID"], row["content"], row.get("attribute", -1)] for row in orb_rows])
         major, minor, patch = map(int, version.split("."))
         value = major * 10000 + minor * 100 + patch
-        if key == region:
-            metadata = provenance["regions"][region]
-            destination = manifest["regions"]
-        else:
-            metadata = provenance["historical"][region][version]
-            destination = manifest["historical"]
         save_version = metadata.get("save_version", value)
         snapshots.append(f"    private static final Snapshot {key.upper()} = new Snapshot({value}, {save_version}, "
                          + ", ".join((buy, picture, drops, limits, gifts, talents, missions, maps, schemes, orbs)) + ");")
         destination[key] = {"version": version, "save_version": save_version, "cat_count": len(unit), "orb_count": len(orb_rows), "sha256": hashes}
+        if data_version != version:
+            destination[key]["data_version"] = data_version
 
     source = '''package io.github.tuxkoh.bcsfe.core;
 
@@ -114,7 +120,14 @@ final class UpstreamGameData {
             if (version <= JP_157.saveVersion) return JP_157;
             if (version <= JP_160.saveVersion) return JP_160;
         }
-        if (region == SaveDocument.Region.TW && version <= TW_157.version) return TW_157;
+        if (version < 160000) {
+            return switch (region) {
+                case EN -> EN_157;
+                case TW -> TW_157;
+                case KR -> KR_157;
+                case JP -> JP_157;
+            };
+        }
         return forRegion(region);
     }
 

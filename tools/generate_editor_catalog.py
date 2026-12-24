@@ -25,8 +25,9 @@ def generate(cache):
             '        <item>"' + value(row) + '"</item>' for row in rows) + '\n    </string-array>')
 
     for region, lang in [('en', 'en'), ('tw', 'tw'), ('jp', 'ja'), ('kr', 'ko')]:
-        directory = cache / region / versions[region]['version'] / 'resLocal'
-        hashes[region] = {'version': versions[region]['version'], 'sha256': {}}
+        data_version = versions[region].get('data_version', versions[region]['version'])
+        directory = cache / region / data_version / 'resLocal'
+        hashes[region] = {'version': data_version, 'sha256': {}}
 
         def read(name, delimiter):
             path = directory / name
