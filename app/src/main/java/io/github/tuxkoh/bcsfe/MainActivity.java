@@ -69,8 +69,8 @@ public final class MainActivity extends AppCompatActivity {
     private SaveDocument document;
     private String openedName;
     private Screen screen = Screen.HOME;
-    private boolean insideCategory;
-    private View editorView;
+    private EditorPages pages;
+    private Runnable classicCategoryBack;
     private SessionStore sessionStore;
     private String accountPassword;
     private String sessionId;
@@ -109,6 +109,7 @@ public final class MainActivity extends AppCompatActivity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_main);
+        pages = new EditorPages(this, this::showFieldError);
         content = findViewById(R.id.content);
         View coffeeNotice=findViewById(R.id.coffeeNotice);
         coffeeNotice.setVisibility(coffeeNoticeDismissed?View.GONE:View.VISIBLE);
@@ -155,7 +156,7 @@ public final class MainActivity extends AppCompatActivity {
         android.text.SpannableStringBuilder message = new android.text.SpannableStringBuilder(
                 getString(R.string.update_available_message,BuildConfig.VERSION_NAME,release.version,""));
         message.append(markdown.toMarkdown(notes));
-        AlertDialog update = new AlertDialog.Builder(this).setTitle(R.string.update_available).setMessage(message).setNegativeButton(R.string.close,null).setPositiveButton(R.string.view_release,(dialog,which)->{try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(release.pageUrl)));}catch(Exception error){Toast.makeText(this,R.string.open_release_failed,Toast.LENGTH_LONG).show();}}).show();
+        AlertDialog update = new AppDialog(this).setTitle(R.string.update_available).setMessage(message).setNegativeButton(R.string.close,null).setPositiveButton(R.string.view_release,(dialog,which)->{try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(release.pageUrl)));}catch(Exception error){Toast.makeText(this,R.string.open_release_failed,Toast.LENGTH_LONG).show();}}).show();
         TextView updateMessage=update.findViewById(android.R.id.message);
         if(updateMessage!=null)updateMessage.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
     }
@@ -214,7 +215,7 @@ public final class MainActivity extends AppCompatActivity {
     private void chooseNewSaveRegion() {
         if(newSaveInProgress)return;
         String[] regions=getResources().getStringArray(R.array.transfer_regions);
-        new AlertDialog.Builder(this).setTitle(R.string.choose_new_save_region).setItems(regions,(dialog,index)->createNewSave(SaveDocument.Region.values()[index],regions[index])).setNegativeButton(R.string.close,null).show();
+        new AppDialog(this).setTitle(R.string.choose_new_save_region).setItems(regions,(dialog,index)->createNewSave(SaveDocument.Region.values()[index],regions[index])).setNegativeButton(R.string.close,null).show();
     }
 
     private void createNewSave(SaveDocument.Region region,String regionName) {
@@ -281,7 +282,7 @@ public final class MainActivity extends AppCompatActivity {
         // Explain exactly what will be shared before touching the export cache.  Keep
         // this text shared with README.txt so the consent dialog and the bundle do
         // not drift apart.
-        new AlertDialog.Builder(this)
+        new AppDialog(this)
                 .setTitle(R.string.debug_export_title)
                 .setMessage(R.string.debug_bundle_readme)
                 .setNegativeButton(R.string.close, null)
@@ -328,7 +329,7 @@ public final class MainActivity extends AppCompatActivity {
             openImportedDocument(SaveDocument.open(data), data, name, password, mutator);
         } catch (IllegalArgumentException invalid) {
             captureError("save-parse", invalid, data);
-            new AlertDialog.Builder(this).setTitle(R.string.force_load_title).setMessage(R.string.force_load_message)
+            new AppDialog(this).setTitle(R.string.force_load_title).setMessage(R.string.force_load_message)
                     .setNegativeButton(R.string.close, null).setPositiveButton(R.string.force_load_confirm, (dialog, which) -> {
                         try {
                             openImportedDocument(SaveDocument.openForInspection(data, hint), data, name, password, mutator);
@@ -387,7 +388,7 @@ public final class MainActivity extends AppCompatActivity {
         String[] labels = new String[regions.size()+1];
         for (int i = 0; i < regions.size(); i++) labels[i] = regionDisplay(regions.get(i));
         labels[regions.size()] = getString(R.string.root_custom_package);
-        new AlertDialog.Builder(this).setTitle(R.string.root_choose_game).setItems(labels, (dialog, which) -> {
+        new AppDialog(this).setTitle(R.string.root_choose_game).setItems(labels, (dialog, which) -> {
             if (which < regions.size()) loadLocalSave(regions.get(which)); else requestCustomPackage(false);
         })
                 .setNegativeButton(R.string.close, null).show();
@@ -397,14 +398,14 @@ public final class MainActivity extends AppCompatActivity {
         String[] labels = new String[regions.size()+1];
         for (int i = 0; i < regions.size(); i++) labels[i] = regionDisplay(regions.get(i));
         labels[regions.size()]=getString(R.string.root_custom_package);
-        new AlertDialog.Builder(this).setTitle(R.string.root_no_save).setItems(labels, (dialog, which) -> {
+        new AppDialog(this).setTitle(R.string.root_no_save).setItems(labels, (dialog, which) -> {
             if(which<regions.size())createNewSave(regions.get(which), labels[which]); else requestCustomPackage(false);
         })
                 .setNegativeButton(R.string.close, null).show();
     }
 
     private void chooseCustomPackageOnly() {
-        new AlertDialog.Builder(this).setTitle(R.string.root_choose_game)
+        new AppDialog(this).setTitle(R.string.root_choose_game)
                 .setItems(new String[]{getString(R.string.root_custom_package)}, (dialog, which) -> requestCustomPackage(false))
                 .setNegativeButton(R.string.close,null).show();
     }
@@ -420,7 +421,7 @@ public final class MainActivity extends AppCompatActivity {
     private void loadLocalSave(String packageName, String displayName, SaveDocument.Region region) {
         if(rootReadInProgress)return;
         android.widget.CheckBox replacementChoice=replacementAccountChoice(false);
-        new AlertDialog.Builder(this).setTitle(R.string.root_load_save)
+        new AppDialog(this).setTitle(R.string.root_load_save)
                 .setMessage(getString(R.string.root_read_confirm,displayName)).setView(replacementChoice)
                 .setNegativeButton(R.string.close,null).setPositiveButton(R.string.root_read_action,
                         (d,w)->readLocalSave(packageName,displayName,region,replacementChoice.isChecked())).show();
@@ -443,7 +444,7 @@ public final class MainActivity extends AppCompatActivity {
             } catch (UnsupportedOperationException | IllegalArgumentException error) {
                 runOnUiThread(() -> {
                     rootReadInProgress=false;
-                    if(activityActive())new AlertDialog.Builder(this).setTitle(R.string.root_load_save)
+                    if(activityActive())new AppDialog(this).setTitle(R.string.root_load_save)
                             .setMessage(R.string.root_replacement_unsupported).setPositiveButton(R.string.close,null).show();
                 });
             } catch (Exception error) {
@@ -458,7 +459,7 @@ public final class MainActivity extends AppCompatActivity {
 
     private void requestCustomPackage(boolean writing) {
         EditText field=new EditText(this);field.setSingleLine(true);field.setHint(R.string.root_custom_package_hint);
-        new AlertDialog.Builder(this).setTitle(R.string.root_custom_package).setView(dialogInput(field))
+        new AppDialog(this).setTitle(R.string.root_custom_package).setView(dialogInput(field))
                 .setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{
                     String packageName=field.getText().toString().trim();
                     if(!packageName.matches("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+")){Toast.makeText(this,R.string.root_invalid_package,Toast.LENGTH_SHORT).show();return;}
@@ -468,7 +469,7 @@ public final class MainActivity extends AppCompatActivity {
 
     private void chooseRootWriteTarget() {
         String[] options={regionDisplay(document.region()),getString(R.string.root_custom_package)};
-        new AlertDialog.Builder(this).setTitle(R.string.root_write_target).setItems(options,(d,which)->{
+        new AppDialog(this).setTitle(R.string.root_write_target).setItems(options,(d,which)->{
             if(which==0){rootWritePackage=null;confirmRootWrite();}else requestCustomPackage(true);
         }).setNegativeButton(R.string.close,null).show();
     }
@@ -483,7 +484,7 @@ public final class MainActivity extends AppCompatActivity {
         screen = Screen.EDITOR;
         title.setText(openedName);
         View view = inflate(R.layout.screen_editor);
-        editorView = view;
+
         TextView fileInfo = view.findViewById(R.id.fileInfo);
         // Use the whole green header as the secret trigger, rather than the tiny
         // label itself. This makes the three-tap gesture usable on touch screens
@@ -534,7 +535,7 @@ public final class MainActivity extends AppCompatActivity {
                 rankIncreasePromptPending = false;
                 return;
             }
-            AlertDialog prompt = new AlertDialog.Builder(this).setTitle(R.string.rank_increase_title)
+            AlertDialog prompt = new AppDialog(this).setTitle(R.string.rank_increase_title)
                     .setMessage(R.string.rank_increase_message)
                     .setNegativeButton(R.string.close, null)
                     .setPositiveButton(R.string.clear_rank_notifications, (dialog, which) -> {
@@ -556,7 +557,7 @@ public final class MainActivity extends AppCompatActivity {
     private boolean requestModernTailRepair(Runnable next) {
         if (document == null || !document.hasIncompleteModernTail()) return false;
         SaveDocument expected = document;
-        new AlertDialog.Builder(this).setTitle(R.string.incomplete_tail_title)
+        new AppDialog(this).setTitle(R.string.incomplete_tail_title)
                 .setMessage(R.string.incomplete_tail_message)
                 .setNegativeButton(R.string.close, null)
                 .setPositiveButton(R.string.incomplete_tail_repair, (dialog, which) -> {
@@ -577,19 +578,118 @@ public final class MainActivity extends AppCompatActivity {
         String key=String.valueOf(sessionId)+":"+document.region().code()+":"+document.gameVersion();
         if (key.equals(unsupportedWarningKey)) return;
         unsupportedWarningKey=key;
-        new AlertDialog.Builder(this)
+        new AppDialog(this)
                 .setTitle(R.string.unsupported_import_warning_title)
                 .setMessage(R.string.unsupported_import_warning)
                 .setPositiveButton(R.string.close,null)
                 .show();
     }
 
+    private EditorSearch editorSearch() {
+        EditorSearch index = new EditorSearch(getResources());
+        String[] features = visibleArray(R.array.feature_names);
+        for (int i=0; i<FEATURE_RANGES.length; i++)
+            index.registerLabels(String.valueOf(i+1),Arrays.copyOfRange(features,FEATURE_RANGES[i][0],FEATURE_RANGES[i][1]));
+        index.registerLabels("2-5-2",new String[]{getString(R.string.endless_one_action),getString(R.string.endless_all_action)});
+        index.register("4-5",R.array.event_map_types,null);
+        index.register("7-1",R.array.seed_labels,null);
+        index.register("1-2",R.array.transfer_regions,null);
+        int[] versions = io.github.tuxkoh.bcsfe.core.GameVersions.conversionTargets(document.region());
+        String[] byId = new String[versions.length];
+        for (int i=0; i<versions.length; i++) byId[versions.length-1-i]=formatVersion(versions[i]);
+        index.registerLabels("1-3",byId);
+        index.register("1-1",R.array.save_management_actions,null);
+        index.register("2-3",R.array.ticket_labels,null);
+        index.register("2-4",R.array.advanced_item_labels,null);
+        index.register("2-5",R.array.battle_item_actions,null);
+        index.register("2-5-1",R.array.battle_item_names,this::editBattleItems);
+        index.register("2-5-2",0,this::editEndlessBattleItems);
+        index.register("2-6",R.array.consumable_groups,null);
+        index.register("2-6-1",R.array.catseye_names,() -> editArray(R.string.catseyes_title,
+                R.string.catseye_label,document::catseyes,document::setCatseye));
+        index.register("2-6-2",R.array.catfruit_actions,this::editCatfruit);
+        index.register("2-6-2-1",R.array.catfruit_names,() -> editArray(R.string.catfruit_title,
+                R.string.catfruit_label,document::catfruit,document::setCatfruit));
+        index.register("2-6-3",R.array.catamin_names,() -> editArray(R.string.catamins_title,
+                R.string.catamin_label,document::catamins,document::setCatamin));
+        index.register("2-7",R.array.orb_material_actions,null);
+        index.register("2-7-1",R.array.talent_orb_actions,this::editTalentOrbs);
+        index.register("2-7-1-4",R.array.talent_orb_grades,this::chooseBatchOrbGrade);
+        index.register("2-7-2",R.array.base_material_names,this::editBaseMaterials);
+        index.register("2-8",R.array.event_item_actions,null);
+        index.register("2-8-3",R.array.treasure_groups,this::editTreasureGroup);
+        index.register("2-8-4",R.array.scheme_item_actions,this::editSchemeItems);
+        index.register("3-1",R.array.cat_editor_actions,null);
+        index.register("3-1-1",0,this::editCatById);
+        index.register("3-2",R.array.form_actions,null);
+        index.register("3-3",R.array.cat_extra_actions,null);
+        index.register("3-4",R.array.storage_skill_actions,null);
+        index.register("3-4-5",R.array.special_skill_names,this::editSpecialSkills);
+        index.register("4-1",R.array.story_actions,null);
+        index.register("4-2",R.array.treasure_aku_actions,null);
+        index.register("4-2-4",0,this::editOutbreaks);
+        index.register("4-3",R.array.challenge_actions,null);
+        index.register("4-4",R.array.enigma_gauntlet_actions,null);
+        index.register("4-6",R.array.uncanny_map_names,null);
+        index.register("4-7",R.array.legend_map_names,null);
+        index.register("5-1",R.array.gamatoto_actions,null);
+        index.register("5-2",R.array.ototo_actions,null);
+        index.register("5-2-1",R.array.base_material_names,this::editBaseMaterials);
+        index.register("5-2-3",0,this::editCannon);
+        index.register("5-3",R.array.shrine_actions,null);
+        index.register("6-1",R.array.account_info_actions,null);
+        index.register("6-2",R.array.account_operation_actions,null);
+        index.register("8-1",R.array.crash_fix_actions,null);
+        index.register("8-2",R.array.menu_fix_actions,null);
+        index.register("9-1",R.array.lineup_gambling_actions,null);
+        index.register("9-2",R.array.other_guide_actions,null);
+        index.register("9-3",R.array.reward_mission_actions,null);
+        index.register("9-3-1",R.array.reward_actions,this::editRewards);
+        index.register("9-3-2",0,this::editLabyrinthMedals);
+        index.register("9-3-3",R.array.mission_actions,this::editMissions);
+        index.register("9-3-4",R.array.game_medal_actions,this::showGameMedals);
+        index.register("9-4",R.array.pass_restart_actions,null);
+        return index;
+    }
+
+    private void openBatch() {
+        SaveDocument source = document;
+        activeFeatureId = -1;
+        pages.select(getString(R.string.batch_section), () ->
+                new BatchEditor(this,pages,source,networkExecutor,editorSearch(),this::normalizeSearch,result -> {
+                    if (document != source) {
+                        Toast.makeText(this,R.string.batch_unsupported,Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    if (result.region()!=source.region()) {
+                        String destination = getResources().getStringArray(R.array.transfer_regions)[result.region().ordinal()];
+                        String warning = getString(R.string.batch_region_warning,destination,
+                                formatVersion(result.gameVersion()),getString(R.string.convert_region_warning));
+                        new AppDialog(this).setTitle(R.string.convert_region_title).setMessage(warning)
+                                .setNegativeButton(android.R.string.cancel,null)
+                                .setPositiveButton(android.R.string.ok,(d,w) -> {
+                                    if (document==source) convertRegion(result.region(),result);
+                                }).show();
+                        return;
+                    }
+                    byte[] previous = workingCopy;
+                    document = result;
+                    rankTrackedDocument = result;
+                    if (!persistSession(true,"batch")) {
+                        document = source;
+                        rankTrackedDocument = source;
+                        workingCopy = previous;
+                        return;
+                    }
+                    try { showEditor(); } catch (Exception error) { showFieldError(); }
+                    Toast.makeText(this,R.string.edit_applied,Toast.LENGTH_SHORT).show();
+                }));
+    }
+
     private void showEditorCategories(View view) throws Exception {
-        insideCategory=false;activeFeatureId=-1;
+        activeFeatureId=-1;
         String[] categories = visibleArray(R.array.category_names);
-        String[] categoryEnglish = localeArray(R.array.category_names, Locale.ENGLISH);
-        String[] categorySimplified = localeArray(R.array.category_names, Locale.SIMPLIFIED_CHINESE);
-        String[] categoryTraditional = localeArray(R.array.category_names, Locale.TRADITIONAL_CHINESE);
+        EditorSearch submenus = editorSearch();
         String[] features = visibleArray(R.array.feature_names);
         String[] featureEnglish = localeArray(R.array.feature_names, Locale.ENGLISH);
         String[] featureSimplified = localeArray(R.array.feature_names, Locale.SIMPLIFIED_CHINESE);
@@ -600,23 +700,46 @@ public final class MainActivity extends AppCompatActivity {
         search.setHint(R.string.search_features);
         TextView info=view.findViewById(R.id.fileInfo); if(!info.getText().toString().contains(getString(R.string.choose_category))) info.append("\n"+getString(R.string.choose_category));
         Runnable filter = () -> {
-            String query = search.getText().toString().trim();
+            String query = java.text.Normalizer.normalize(search.getText().toString(),
+                    java.text.Normalizer.Form.NFKC).trim();
             if (query.isEmpty()) {
                 List<String> shown = new ArrayList<>(Arrays.asList(categories));
                 list.setAdapter(new EditorRowAdapter(shown, ""));
-                list.setOnItemClickListener((parent,row,position,id)->showFeatureCategory(view,position));
+                list.setOnItemClickListener((parent,row,position,id)->showFeatureCategory(categories[position], position));
                 return;
+            }
+            if (query.matches("3-1-1-(0|[1-9][0-9]{0,4})(-[1-5])?")) {
+                int cat = Integer.parseInt(query.split("-")[3]);
+                if (document.hasCatProfile() && cat < document.catCount()) {
+                    String path = "3-1-1-" + cat;
+                    String name = CatPicker.title(this,document,cat);
+                    submenus.registerCat(path,name,() -> editIndividualCat(cat,name));
+                }
+            }
+            if (query.matches("[1-9][0-9]*(-[0-9]+){2,6}")) {
+                String label = submenus.label(query);
+                for (int i=0; label!=null && i<features.length; i++) {
+                    if (!query.startsWith(featurePath(i)+"-")) continue;
+                    int feature = i;
+                    EditorRowAdapter result = new EditorRowAdapter(java.util.Collections.singletonList(label),features[i]);
+                    result.path = query;
+                    list.setAdapter(result);
+                    list.setOnItemClickListener((parent,row,position,id) ->
+                            submenus.open(pages,query,() -> dispatchFeature(feature)));
+                    return;
+                }
             }
             List<String> shown = new ArrayList<>();
             List<String> owners = new ArrayList<>();
             List<Integer> indexes = new ArrayList<>();
             for (int index=0; index<features.length; index++) {
-                if (!matchesFuzzy(query, features[index], featureEnglish[index], featureSimplified[index], featureTraditional[index])) continue;
+                if (!featurePath(index).equals(query) && !matchesFuzzy(query, features[index],
+                        featureEnglish[index], featureSimplified[index], featureTraditional[index])) continue;
                 int owner = categoryForFeature(index);
                 shown.add(features[index]); owners.add(owner < categories.length ? categories[owner] : ""); indexes.add(index);
             }
-            list.setAdapter(new EditorRowAdapter(shown, owners));
-            list.setOnItemClickListener((parent,row,position,id)->dispatchFeature(indexes.get(position), shown.get(position)));
+            list.setAdapter(new EditorRowAdapter(shown, owners, indexes));
+            list.setOnItemClickListener((parent,row,position,id)->dispatchFeature(indexes.get(position)));
         };
         search.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -636,12 +759,15 @@ public final class MainActivity extends AppCompatActivity {
         private final List<String> values;
         private final List<String> metas;
         EditorRowAdapter(List<String> values, String meta) {
-            this(values, java.util.Collections.nCopies(values.size(), meta));
+            this(values, java.util.Collections.nCopies(values.size(), meta), null);
         }
-        EditorRowAdapter(List<String> values, List<String> metas) {
+        private final List<Integer> indexes;
+        String path;
+        EditorRowAdapter(List<String> values, List<String> metas, List<Integer> indexes) {
             super(MainActivity.this, 0, values);
             this.values = values;
             this.metas = metas;
+            this.indexes = indexes;
         }
         @Override public View getView(int position, View recycled, ViewGroup parent) {
             View row = recycled == null ? LayoutInflater.from(MainActivity.this).inflate(R.layout.row_editor_item, parent, false) : recycled;
@@ -649,7 +775,8 @@ public final class MainActivity extends AppCompatActivity {
                 row.setTag(Boolean.TRUE); row.setAlpha(0f); row.setTranslationY(dp(10));
                 row.animate().alpha(1f).translationY(0f).setStartDelay(Math.min(position * 24L, 180L)).setDuration(220).start();
             }
-            ((TextView) row.findViewById(R.id.rowIndex)).setText(String.valueOf(position + 1));
+            TextView number = row.findViewById(R.id.rowIndex);
+            number.setText(path != null ? path : indexes == null ? String.valueOf(position + 1) : featurePath(indexes.get(position)));
             ((TextView) row.findViewById(R.id.rowTitle)).setText(values.get(position));
             String meta = position < metas.size() ? metas.get(position) : "";
             TextView rowMeta = row.findViewById(R.id.rowMeta);
@@ -659,17 +786,35 @@ public final class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void showFeatureCategory(View view,int category) {
-        insideCategory=true;
-        String[] source=visibleArray(R.array.feature_names); int from=FEATURE_RANGES[category][0],to=FEATURE_RANGES[category][1];
-        List<String> all=new ArrayList<>(Arrays.asList(source).subList(from,to));
-        ListView list=view.findViewById(R.id.featureList); EditText search=view.findViewById(R.id.search); search.setVisibility(View.GONE);search.setText("");
-        list.setAdapter(new EditorRowAdapter(all, ""));
-        list.setOnItemClickListener((parent, row, position, id) -> {
-            TextView featureTitle = row.findViewById(R.id.rowTitle);
-            String feature = featureTitle == null ? String.valueOf(row) : featureTitle.getText().toString();
-            dispatchFeature(Arrays.asList(source).indexOf(feature), feature);
-        });
+    private void showFeatureCategory(String title, int category) {
+        int from = FEATURE_RANGES[category][0], to = FEATURE_RANGES[category][1];
+        String[] features = Arrays.copyOfRange(visibleArray(R.array.feature_names), from, to);
+        if (EditorPages.classic(this)) {
+            EditText search=content.findViewById(R.id.search);
+            ListView list=content.findViewById(R.id.featureList);
+            android.widget.ListAdapter previous=list.getAdapter();
+            android.widget.AdapterView.OnItemClickListener listener=list.getOnItemClickListener();
+            int first=list.getFirstVisiblePosition();
+            int top=list.getChildCount()==0 ? 0 : list.getChildAt(0).getTop();
+            search.setVisibility(View.GONE);
+            list.setAdapter(new EditorRowAdapter(Arrays.asList(features),""));
+            list.setOnItemClickListener((parent,row,i,id) -> dispatchFeature(from+i));
+            classicCategoryBack=() -> {
+                search.setVisibility(View.VISIBLE);
+                list.setAdapter(previous);
+                list.setOnItemClickListener(listener);
+                list.setSelectionFromTop(first,top);
+                classicCategoryBack=null;
+            };
+            return;
+        }
+        pages.select(String.valueOf(category + 1), () ->
+                pages.menu(title, features, i -> dispatchFeature(from + i)));
+    }
+
+    private String featurePath(int index) {
+        int category = categoryForFeature(index);
+        return (category + 1) + "-" + (index - FEATURE_RANGES[category][0] + 1);
     }
 
     /** Reads the rendered resource text itself; never uses the XML resource name/key. */
@@ -710,19 +855,28 @@ public final class MainActivity extends AppCompatActivity {
         return next==needle.length();
     }
 
+    private android.icu.text.Transliterator searchTransliterator;
+
     private String normalizeSearch(String value) {
         if (value == null) return "";
         String normalized=value.toLowerCase(Locale.ROOT).replaceAll("\\s+", "");
-        try { return android.icu.text.Transliterator.getInstance("Traditional-Simplified").transliterate(normalized); }
+        try {
+            if (searchTransliterator == null)
+                searchTransliterator = android.icu.text.Transliterator.getInstance("Traditional-Simplified");
+            return searchTransliterator.transliterate(normalized);
+        }
         catch (RuntimeException ignored) { return normalized; }
     }
-    private void dispatchFeature(int id,String titleText) {
+    private void dispatchFeature(int id) {
+        pages.select(featurePath(id), () -> openFeature(id));
+    }
+    private void openFeature(int id) {
         activeFeatureId=id;
         try { switch(id) {
             case 0 -> editSaveManagement(); case 1 -> editRegion(); case 2 -> editVersion(); case 3 -> confirmUpload();
             case 4 -> editNumber(R.string.catfood_label,document.catFood(),document::setCatFood); case 5 -> editNumber(R.string.xp_label,document.xp(),document::setXp);
             case 6 -> editTickets(); case 7 -> editAdvancedItems(); case 8 -> editBattleItemsMenu(); case 9 -> chooseConsumableGroup(); case 10 -> editOrbsAndMaterials(); case 11 -> editEventItems();
-            case 12 -> editCats(); case 13 -> editCatForms(titleText); case 14 -> editCatExtras(); case 15 -> editStorageAndSkills();
+            case 12 -> editCats(); case 13 -> editCatForms(); case 14 -> editCatExtras(); case 15 -> editStorageAndSkills();
             case 16 -> editStory(); case 17 -> editTreasuresAndAku(); case 18 -> editChallengeAndDojo(); case 19 -> editEnigmaAndGauntlets();
             case 20 -> editEventMaps();
             case 21 -> editMapChoice(new SaveDocument.StageMap[]{SaveDocument.StageMap.UNCANNY,SaveDocument.StageMap.CATAMIN,SaveDocument.StageMap.BEHEMOTH},R.array.uncanny_map_names);
@@ -732,15 +886,14 @@ public final class MainActivity extends AppCompatActivity {
             default -> Toast.makeText(this,R.string.invalid_feature,Toast.LENGTH_SHORT).show();
         }} catch (RuntimeException error) { showFieldError(error); }
     }
-    private void editRewardsMissionsMedals() { String[] choices=getResources().getStringArray(R.array.reward_mission_actions);new AlertDialog.Builder(this).setTitle(R.string.rewards_missions_title).setItems(choices,(d,i)->{if(i==0)editRewards();else if(i==1)editLabyrinthMedals();else if(i==2)editMissions();else showGameMedals();}).show(); }
-    private void editLabyrinthMedals() { editArray(R.string.labyrinth_medals_title,R.string.labyrinth_medal_label,document.labyrinthMedals(),document::setLabyrinthMedal); }
+    private void editRewardsMissionsMedals() { String[] choices=getResources().getStringArray(R.array.reward_mission_actions);pages.menu(R.string.rewards_missions_title, choices, i -> {if(i==0)editRewards();else if(i==1)editLabyrinthMedals();else if(i==2)editMissions();else showGameMedals();}); }
+    private void editLabyrinthMedals() { editArray(R.string.labyrinth_medals_title,R.string.labyrinth_medal_label,document::labyrinthMedals,document::setLabyrinthMedal); }
     private void showGameMedals() {
-        new AlertDialog.Builder(this).setTitle(R.string.game_medals_title).setItems(R.array.game_medal_actions,
-                (d,choice)->runFieldAction(()->GameMedalEditor.show(this,document,choice==0,this::persistApplied,this::showFieldError)))
-                .setNegativeButton(R.string.close,null).show();
+        pages.menu(R.string.game_medals_title, getResources().getTextArray(R.array.game_medal_actions), choice -> runFieldAction(()->GameMedalEditor.show(this,pages,document,choice==0,this::persistApplied,this::showFieldError)));
     }
 
     private void configureEditorActions(View view) {
+        view.findViewById(R.id.batchOpen).setOnClickListener(v -> openBatch());
         view.findViewById(R.id.exportButton).setOnClickListener(v ->
                 launchCreateDocument("EDITED_" + (openedName == null ? "SAVE_DATA" : openedName)));
         view.findViewById(R.id.useSaveButton).setOnClickListener(v -> showUseSaveMenu());
@@ -750,7 +903,7 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private void showUseSaveMenu() {
-        new AlertDialog.Builder(this).setTitle(R.string.use_save)
+        new AppDialog(this).setTitle(R.string.use_save)
                 .setItems(R.array.use_save_actions, (dialog, which) -> {
                     if (which == 0) confirmUpload();
                     else if (rootAvailable) chooseRootWriteTarget();
@@ -766,7 +919,9 @@ public final class MainActivity extends AppCompatActivity {
         EditText pin = new EditText(this); pin.setHint(R.string.enter_pin); pin.setSingleLine(true);
         pin.setKeyListener(android.text.method.DigitsKeyListener.getInstance("0123456789"));
         TextView regionLabel = new TextView(this); regionLabel.setText(R.string.transfer_region); regionLabel.setPadding(0,dp(8),0,0);
-        Spinner region = new Spinner(this); String[] regionOptions=getResources().getStringArray(R.array.transfer_regions); region.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, regionOptions));
+        Spinner region = new Spinner(this); String[] regionOptions=getResources().getStringArray(R.array.transfer_regions);
+        for (int i=0; i<regionOptions.length; i++) regionOptions[i]=AppDialog.option(this,i+1,regionOptions[i]).toString();
+        region.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, regionOptions));
         String language=getResources().getConfiguration().getLocales().get(0).getLanguage();
         region.setSelection(language.equals("zh")?2:language.equals("ja")?1:language.equals("ko")?3:0);
         form.addView(transfer); form.addView(pin); form.addView(regionLabel); form.addView(region);
@@ -774,7 +929,7 @@ public final class MainActivity extends AppCompatActivity {
         help.setText(R.string.transfer_help_get);
         help.setOnClickListener(v->TransferHelp.show(this,false));
         form.addView(help);
-        new AlertDialog.Builder(this).setTitle(R.string.receive_transfer).setView(form).setNegativeButton(R.string.close, null)
+        new AppDialog(this).setTitle(R.string.receive_transfer).setView(form).setNegativeButton(R.string.close, null)
                 .setPositiveButton(R.string.receive_transfer, (dialog, which) -> {
                     Toast.makeText(this, R.string.receiving, Toast.LENGTH_SHORT).show();
                     networkExecutor.execute(() -> {
@@ -807,6 +962,7 @@ public final class MainActivity extends AppCompatActivity {
     }
     private boolean activityActive(){return !isFinishing()&&!isDestroyed();}
     @Override protected void onDestroy(){
+        if (pages != null) pages.clear();
         if (localApiServer != null) localApiServer.stop();
         if (seedProgressDialog != null) seedProgressDialog.dismiss();
         activeSeedLicenseKey = null;
@@ -818,7 +974,7 @@ public final class MainActivity extends AppCompatActivity {
         if (document == null || (!document.hasItemProfile() && !document.canAttemptUnsafeUpload())) { unsupportedVersion(); return; }
         if (requestModernTailRepair(this::confirmUpload)) return;
         if (document.canAttemptUnsafeUpload()) {
-            new AlertDialog.Builder(this).setTitle(R.string.force_upload_title)
+            new AppDialog(this).setTitle(R.string.force_upload_title)
                     .setMessage(R.string.force_upload_message).setNegativeButton(R.string.close, null)
                     .setPositiveButton(R.string.force_upload_confirm, (dialog, which) -> beginUploadConfirmation()).show();
             return;
@@ -827,7 +983,7 @@ public final class MainActivity extends AppCompatActivity {
     }
     private void beginUploadConfirmation() {
         android.widget.CheckBox replacementChoice=replacementAccountChoice(true);
-        new AlertDialog.Builder(this).setTitle(R.string.upload_transfer).setMessage(R.string.upload_warning)
+        new AppDialog(this).setTitle(R.string.upload_transfer).setMessage(R.string.upload_warning)
                 .setView(replacementChoice)
                 .setNegativeButton(R.string.close,null).setPositiveButton(R.string.upload_confirm,(d,w)->uploadAndShowTransferCodes(replacementChoice.isChecked())).show();
     }
@@ -844,12 +1000,12 @@ public final class MainActivity extends AppCompatActivity {
         if (requestModernTailRepair(this::confirmRootWrite)) return;
         if(rootWriteInProgress)return;
         if(!document.isOfficiallySupportedVersion()||!document.hasItemProfile()){
-            new AlertDialog.Builder(this).setTitle(R.string.root_write_save).setMessage(R.string.root_replacement_unsupported)
+            new AppDialog(this).setTitle(R.string.root_write_save).setMessage(R.string.root_replacement_unsupported)
                     .setPositiveButton(R.string.close,null).show();return;
         }
         String target=rootWritePackage==null?regionDisplay(document.region()):rootWritePackage;
         android.widget.CheckBox replacementChoice=replacementAccountChoice(false);
-        new AlertDialog.Builder(this).setTitle(R.string.root_write_save)
+        new AppDialog(this).setTitle(R.string.root_write_save)
                 .setMessage(getString(R.string.root_write_confirm, target)).setView(replacementChoice)
                 .setNegativeButton(R.string.close, null).setPositiveButton(R.string.root_write_action, (d,w)->writeCurrentSaveToGame(replacementChoice.isChecked())).show();
     }
@@ -911,7 +1067,7 @@ public final class MainActivity extends AppCompatActivity {
             } catch (UnsupportedOperationException | IllegalArgumentException error) {
                 runOnUiThread(()->{
                     rootWriteInProgress=false;
-                    if(activityActive())new AlertDialog.Builder(this).setTitle(R.string.root_write_save)
+                    if(activityActive())new AppDialog(this).setTitle(R.string.root_write_save)
                             .setMessage(R.string.root_replacement_unsupported).setPositiveButton(R.string.close,null).show();
                 });
             } catch (RootSaveLoader.AccountCreationFailure error) {
@@ -932,19 +1088,18 @@ public final class MainActivity extends AppCompatActivity {
     }
     private void showTransferCodes(TransferClient.UploadResult result) {
         String text=getString(R.string.transfer_result,result.transferCode,result.pin);
-        AlertDialog codes = new AlertDialog.Builder(this).setTitle(R.string.upload_success).setMessage(text).setNegativeButton(R.string.close,null)
+        AlertDialog codes = new AppDialog(this).setTitle(R.string.upload_success).setMessage(text).setNegativeButton(R.string.close,null)
                 .setNeutralButton(R.string.transfer_help_use,null)
                 .setPositiveButton(R.string.copy_codes,(d,w)->{((android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText(getString(R.string.upload_success),text));}).create();
         codes.show();
         codes.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->TransferHelp.show(this,true));
     }
-    private void editSaveManagement() { String[] actions=getResources().getStringArray(R.array.save_management_actions);new AlertDialog.Builder(this).setTitle(R.string.save_management_title).setItems(actions,(d,i)->{if(i==0)launchCreateDocument("EDITED_"+(openedName==null?"SAVE_DATA":openedName));else if(i==1)confirmUpload();else confirmExit();}).setNegativeButton(R.string.close,null).show(); }
+    private void editSaveManagement() { String[] actions=getResources().getStringArray(R.array.save_management_actions);pages.menu(R.string.save_management_title, actions, i -> {if(i==0)launchCreateDocument("EDITED_"+(openedName==null?"SAVE_DATA":openedName));else if(i==1)confirmUpload();else confirmExit();}); }
     private void editRegion() {
         SaveDocument.Region[] regions = SaveDocument.Region.values();
         String[] labels = getResources().getStringArray(R.array.transfer_regions);
         labels[document.region().ordinal()] += getString(R.string.current_suffix);
-        new AlertDialog.Builder(this).setTitle(R.string.convert_region_title)
-                .setItems(labels, (dialog, index) -> {
+        pages.menu(R.string.convert_region_title, labels, index -> {
                     SaveDocument.Region target = regions[index];
                     if (target == document.region()) return;
                     String message = getString(R.string.convert_region_warning);
@@ -952,12 +1107,16 @@ public final class MainActivity extends AppCompatActivity {
                     if (version != document.gameVersion()) {
                         message += "\n\n" + getString(R.string.convert_region_compatible_version, formatVersion(version));
                     }
-                    new AlertDialog.Builder(this).setTitle(R.string.convert_region_title).setMessage(message)
+                    new AppDialog(this).setTitle(R.string.convert_region_title).setMessage(message)
                             .setNegativeButton(R.string.close,null)
                             .setPositiveButton(android.R.string.ok,(window, which) -> convertRegion(target)).show();
-                }).setNegativeButton(R.string.close,null).show();
+                });
     }
     private void convertRegion(SaveDocument.Region target) {
+        convertRegion(target,null);
+    }
+
+    private void convertRegion(SaveDocument.Region target, SaveDocument preparedBatch) {
         if (regionConversionInProgress || !persistSession(true)) return;
         regionConversionInProgress = true;
         Toast.makeText(this,R.string.converting_region,Toast.LENGTH_SHORT).show();
@@ -967,8 +1126,12 @@ public final class MainActivity extends AppCompatActivity {
         String sourceSession = sessionId, sourceName = openedName;
         networkExecutor.execute(() -> {
             try {
-                SaveDocument replacement = SaveDocument.open(source,sourceRegion);
-                replacement.convertRegion(target);
+                SaveDocument replacement = preparedBatch;
+                if (replacement==null) {
+                    replacement = SaveDocument.open(source,sourceRegion);
+                    replacement.convertRegion(target);
+                }
+                final SaveDocument converted = replacement;
                 TransferClient.AccountResult account = TransferClient.createNewAccount(replacement);
                 SessionStore.Session saved = sessionStore.savePreparedCopy(sourceSession,source,replacement.toBytes(),
                         sourceName,account.password);
@@ -980,7 +1143,7 @@ public final class MainActivity extends AppCompatActivity {
                                 && Arrays.equals(document.toBytes(),source)) {
                             sessionStore.setCurrent(saved.id);
                             sessionId = saved.id;
-                            document = replacement;
+                            document = converted;
                             workingCopy = saved.save;
                             accountPassword = saved.password;
                             showEditor();
@@ -995,7 +1158,7 @@ public final class MainActivity extends AppCompatActivity {
             } catch (UnsupportedOperationException error) {
                 runOnUiThread(() -> {
                     regionConversionInProgress = false;
-                    if (activityActive()) new AlertDialog.Builder(this).setTitle(R.string.convert_region_title)
+                    if (activityActive()) new AppDialog(this).setTitle(R.string.convert_region_title)
                             .setMessage(R.string.region_conversion_unavailable).setPositiveButton(R.string.close,null).show();
                 });
             } catch (Exception error) {
@@ -1007,11 +1170,24 @@ public final class MainActivity extends AppCompatActivity {
             }
         });
     }
-    private void editVersion() { int[] versions=io.github.tuxkoh.bcsfe.core.GameVersions.conversionTargets(document.region());String[] labels=new String[versions.length];for(int i=0;i<labels.length;i++)labels[i]=formatVersion(versions[i])+(versions[i]==document.gameVersion()?getString(R.string.current_suffix):"");new AlertDialog.Builder(this).setTitle(R.string.game_version_title).setItems(labels,(d,i)->{if(versions[i]==document.gameVersion())return;new AlertDialog.Builder(this).setTitle(R.string.game_version_title).setMessage(R.string.game_version_warning).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(x,w)->convertVersion(versions[i])).show();}).setNegativeButton(R.string.close,null).show(); }
-    private void convertVersion(int target) { try{SaveDocument replacement=SaveDocument.open(document.toBytes());replacement.convertGameVersion(target);sessionStore.save(replacement.toBytes(),openedName,accountPassword);document=replacement;workingCopy=replacement.toBytes();showEditor();Toast.makeText(this,R.string.game_version_success,Toast.LENGTH_LONG).show();}catch(UnsupportedOperationException error){new AlertDialog.Builder(this).setTitle(R.string.game_version_title).setMessage(getString(R.string.game_version_message,document.gameVersion())).setPositiveButton(R.string.close,null).show();}catch(Exception error){reportError("version-convert",error);Toast.makeText(this,R.string.game_version_failed,Toast.LENGTH_LONG).show();} }
-    private static String formatVersion(int value) { return (value/10000)+"."+((value/100)%100)+"."+(value%100); }
-    private void editAccountInfo() { String[] actions=getResources().getStringArray(R.array.account_info_actions);new AlertDialog.Builder(this).setTitle(R.string.account_info_title).setItems(actions,(d,i)->{boolean inquiry=i<2;String value=inquiry?document.inquiryCode():document.passwordRefreshToken();if(i%2==1)editString(actions[i],value,inquiry?document::setInquiryCode:document::setPasswordRefreshToken);else new AlertDialog.Builder(this).setTitle(actions[i]).setMessage(value).setNegativeButton(R.string.close,null).setPositiveButton(R.string.copy_codes,(x,w)->((android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText(actions[i],value))).show();}).setNegativeButton(R.string.close,null).show(); }
-    private void showAccountOperations() { String[] actions=getResources().getStringArray(R.array.account_operation_actions);new AlertDialog.Builder(this).setTitle(R.string.account_operations_title).setItems(actions,(d,i)->{if(i==0)new AlertDialog.Builder(this).setTitle(R.string.account_operations_title).setMessage(R.string.account_operations_warning).setNegativeButton(R.string.close,null).setPositiveButton(R.string.create_account_confirm,(x,w)->createNewAccount()).show();else new AlertDialog.Builder(this).setTitle(R.string.upload_managed_items).setMessage(R.string.upload_managed_warning).setNegativeButton(R.string.close,null).setPositiveButton(R.string.upload_confirm,(x,w)->uploadManagedItems()).show();}).setNegativeButton(R.string.close,null).show(); }
+    private void editVersion() {
+        int[] versions = io.github.tuxkoh.bcsfe.core.GameVersions.conversionTargets(document.region());
+        String[] labels = new String[versions.length], paths = new String[versions.length];
+        for (int i=0; i<versions.length; i++) {
+            labels[i] = formatVersion(versions[i])+(versions[i]==document.gameVersion()?getString(R.string.current_suffix):"");
+            paths[i] = "1-3-"+(versions.length-i);
+        }
+        pages.menu(getString(R.string.game_version_title), labels, paths, i -> {
+            if (versions[i]==document.gameVersion()) return;
+            new AppDialog(this).setTitle(R.string.game_version_title).setMessage(R.string.game_version_warning)
+                    .setNegativeButton(R.string.close,null)
+                    .setPositiveButton(android.R.string.ok,(x,w)->convertVersion(versions[i])).show();
+        });
+    }
+    private void convertVersion(int target) { try{SaveDocument replacement=SaveDocument.open(document.toBytes());replacement.convertGameVersion(target);sessionStore.save(replacement.toBytes(),openedName,accountPassword);document=replacement;workingCopy=replacement.toBytes();showEditor();Toast.makeText(this,R.string.game_version_success,Toast.LENGTH_LONG).show();}catch(UnsupportedOperationException error){new AppDialog(this).setTitle(R.string.game_version_title).setMessage(getString(R.string.game_version_message,document.gameVersion())).setPositiveButton(R.string.close,null).show();}catch(Exception error){reportError("version-convert",error);Toast.makeText(this,R.string.game_version_failed,Toast.LENGTH_LONG).show();} }
+    static String formatVersion(int value) { return (value/10000)+"."+((value/100)%100)+"."+(value%100); }
+    private void editAccountInfo() { String[] actions=getResources().getStringArray(R.array.account_info_actions);pages.menu(R.string.account_info_title, actions, i -> {boolean inquiry=i<2;String value=inquiry?document.inquiryCode():document.passwordRefreshToken();if(i%2==1)editString(actions[i],value,inquiry?document::setInquiryCode:document::setPasswordRefreshToken);else new AppDialog(this).setTitle(actions[i]).setMessage(value).setNegativeButton(R.string.close,null).setPositiveButton(R.string.copy_codes,(x,w)->((android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText(actions[i],value))).show();}); }
+    private void showAccountOperations() { String[] actions=getResources().getStringArray(R.array.account_operation_actions);pages.menu(R.string.account_operations_title, actions, i -> {if(i==0)new AppDialog(this).setTitle(R.string.account_operations_title).setMessage(R.string.account_operations_warning).setNegativeButton(R.string.close,null).setPositiveButton(R.string.create_account_confirm,(x,w)->createNewAccount()).show();else new AppDialog(this).setTitle(R.string.upload_managed_items).setMessage(R.string.upload_managed_warning).setNegativeButton(R.string.close,null).setPositiveButton(R.string.upload_confirm,(x,w)->uploadManagedItems()).show();}); }
     private void createNewAccount() { Toast.makeText(this,R.string.creating_account,Toast.LENGTH_SHORT).show();byte[] source=document.toBytes();Executors.newSingleThreadExecutor().execute(()->{try{SaveDocument replacement=SaveDocument.open(source);TransferClient.AccountResult account=TransferClient.createNewAccount(replacement);runOnUiThread(()->{document=replacement;accountPassword=account.password;workingCopy=replacement.toBytes();persistSession(true);Toast.makeText(this,R.string.create_account_success,Toast.LENGTH_LONG).show();});}catch(Exception error){logNetworkFailure("create-account",error);runOnUiThread(()->Toast.makeText(this,R.string.create_account_failed,Toast.LENGTH_LONG).show());}}); }
     private void uploadManagedItems() { if(!persistSession(true))return;Toast.makeText(this,R.string.uploading_managed_items,Toast.LENGTH_SHORT).show();Executors.newSingleThreadExecutor().execute(()->{try{TransferClient.ManagedUploadResult result=TransferClient.uploadManagedItems(document,accountPassword);SaveDocument replacement=SaveDocument.open(result.updatedSave);runOnUiThread(()->{document=replacement;workingCopy=result.updatedSave;accountPassword=result.password;persistSession(true);Toast.makeText(this,R.string.upload_managed_success,Toast.LENGTH_LONG).show();});}catch(Exception error){logNetworkFailure("managed-items",error);runOnUiThread(()->Toast.makeText(this,R.string.upload_managed_failed,Toast.LENGTH_LONG).show());}}); }
 
@@ -1083,40 +1259,35 @@ public final class MainActivity extends AppCompatActivity {
                 document::normalTickets, document::rareTickets, document::platinumTickets, document::legendTickets
         };
         NumberChange[] changes = {document::setNormalTickets, document::setRareTickets, document::setPlatinumTickets, document::setLegendTickets};
-        int[] values = new int[readers.length];
-        RuntimeException[] errors = new RuntimeException[readers.length];
-        String[] rows = labels.clone();
-        for (int i = 0; i < readers.length; i++) {
-            try {
-                values[i] = readers[i].getAsInt();
-                rows[i] = labels[i] + ": " + values[i];
-            } catch (RuntimeException error) {
-                errors[i] = error;
-                rows[i] = getString(R.string.ticket_read_unavailable, labels[i]);
+        pages.liveMenu(R.string.tickets_title, () -> {
+            String[] rows = labels.clone();
+            for (int i = 0; i < readers.length; i++) {
+                try { rows[i] = labels[i] + ": " + readers[i].getAsInt(); }
+                catch (RuntimeException error) { rows[i] = getString(R.string.ticket_read_unavailable, labels[i]); }
             }
-        }
-        new AlertDialog.Builder(this).setTitle(R.string.tickets_title)
-                .setItems(rows, (dialog, index) -> {
-                    boolean trade = index == readers.length;
-                    int ticket = trade ? 1 : index;
-                    if (errors[ticket] != null) showFieldError(errors[ticket]);
-                    else if (trade) tradeRareTickets();
-                    else editNumberText(labels[ticket], values[ticket], changes[ticket]);
-                })
-                .setNegativeButton(R.string.close, null).show();
+            return rows;
+        }, index -> {
+            if (index == readers.length) {
+                document.rareTickets();
+                tradeRareTickets();
+            } else editNumberText(labels[index], readers[index].getAsInt(), changes[index]);
+        });
     }
-    private void tradeRareTickets() { EditText field=numberField(R.string.rare_trade_amount,"1");new AlertDialog.Builder(this).setTitle(R.string.rare_trade_title).setView(dialogInput(field)).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{document.tradeRareTickets(Integer.parseInt(field.getText().toString()));persistApplied();}catch(IllegalStateException e){Toast.makeText(this,R.string.storage_full,Toast.LENGTH_LONG).show();}catch(Exception e){Toast.makeText(this,R.string.invalid_number,Toast.LENGTH_SHORT).show();}}).show(); }
+    private void tradeRareTickets() { EditText field=numberField(R.string.rare_trade_amount,"1");new AppDialog(this).setTitle(R.string.rare_trade_title).setView(dialogInput(field)).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{document.tradeRareTickets(Integer.parseInt(field.getText().toString()));persistApplied();pages.refresh();}catch(IllegalStateException e){Toast.makeText(this,R.string.storage_full,Toast.LENGTH_LONG).show();}catch(Exception e){Toast.makeText(this,R.string.invalid_number,Toast.LENGTH_SHORT).show();}}).show(); }
     private void editSeeds() {
         if(!document.hasItemProfile()){unsupportedVersion();return;}
         String[] labels=getResources().getStringArray(R.array.seed_labels);
-        long[] values={document.rareSeed(),document.normalSeed(),document.eventSeed()};
-        LongChange[] changes={document::setRareSeed,document::setNormalSeed,document::setEventSeed};
-        String[] rows=new String[labels.length+1];
-        for(int i=0;i<labels.length;i++)rows[i]=labels[i]+": "+values[i];
-        rows[labels.length]=getString(R.string.seed_get_action);
-        new AlertDialog.Builder(this).setTitle(R.string.seeds_title).setItems(rows,(d,i)->{
-            if(i<labels.length) editLongText(labels[i],values[i],changes[i]); else getSeedWizard();
-        }).setNegativeButton(R.string.close,null).show();
+        java.util.function.LongSupplier[] read = {document::rareSeed,document::normalSeed,document::eventSeed};
+        LongChange[] changes = {document::setRareSeed,document::setNormalSeed,document::setEventSeed};
+        pages.liveMenu(R.string.seeds_title, () -> {
+            String[] rows = new String[labels.length+1];
+            for (int i=0; i<labels.length; i++) rows[i]=labels[i]+": "+read[i].getAsLong();
+            rows[labels.length]=getString(R.string.seed_get_action);
+            return rows;
+        }, i -> {
+            if (i < labels.length) editLongText(labels[i],read[i].getAsLong(),changes[i]);
+            else getSeedWizard();
+        });
     }
 
     private void getSeedWizard() {
@@ -1126,7 +1297,7 @@ public final class MainActivity extends AppCompatActivity {
         key.setSingleLine(true);
         key.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
         key.setHint(R.string.seed_license_hint);
-        AlertDialog licenseDialog = new AlertDialog.Builder(this)
+        AlertDialog licenseDialog = new AppDialog(this)
                 .setTitle(R.string.seed_license_title)
                 .setView(dialogInput(key))
                 .setNegativeButton(R.string.close, null)
@@ -1176,7 +1347,7 @@ public final class MainActivity extends AppCompatActivity {
             SeedApiClient.Pool pool = pools.get(i);
             rows[i] = pool.name + "\n" + pool.id;
         }
-        new AlertDialog.Builder(this).setTitle(R.string.seed_pool_title)
+        new AppDialog(this).setTitle(R.string.seed_pool_title)
                 .setItems(rows, (dialog, which) -> showSeedRollTargets(region, pools.get(which)))
                 .setNegativeButton(R.string.close, null).show();
     }
@@ -1192,7 +1363,7 @@ public final class MainActivity extends AppCompatActivity {
         for (int i = 0; i < desired.size(); i++) {
             rows[i] = getString(R.string.seed_roll_row, i + 1, seedCatLabel(desired.get(i), pool));
         }
-        new AlertDialog.Builder(this).setTitle(R.string.seed_roll_targets_title)
+        new AppDialog(this).setTitle(R.string.seed_roll_targets_title)
                 .setItems(rows, (dialog, which) -> showSeedCatPicker(region, pool, desired, which))
                 .setNegativeButton(R.string.close, null)
                 .setPositiveButton(R.string.seed_find_action, (dialog, which) -> findAndApplySeed(region, pool, desired))
@@ -1240,8 +1411,9 @@ public final class MainActivity extends AppCompatActivity {
             public void onTextChanged(CharSequence s,int start,int before,int count) { filter.run(); }
             public void afterTextChanged(Editable s) {}
         });
-        AlertDialog picker = new AlertDialog.Builder(this).setTitle(getString(R.string.seed_pick_title, roll + 1))
-                .setView(body).setNegativeButton(R.string.close, null).create();
+        AlertDialog picker = new AppDialog(this).setTitle(getString(R.string.seed_pick_title, roll + 1))
+                .setView(body).setNegativeButton(R.string.back, (d,w) -> showSeedRollTargets(region, pool, desired))
+                .setOnCancelListener(d -> showSeedRollTargets(region, pool, desired)).create();
         list.setOnItemClickListener((parent, view, position, itemId) -> {
             desired.set(roll, ids.get(position));
             picker.dismiss();
@@ -1270,12 +1442,12 @@ public final class MainActivity extends AppCompatActivity {
         ArrayList<Integer> targets = new ArrayList<>(desired);
         SeedTargetAssessment assessment = SeedTargetAssessment.assess(pool.data, targets);
         if (assessment.kind == SeedTargetAssessment.Kind.IMPOSSIBLE) {
-            new AlertDialog.Builder(this).setTitle(R.string.seed_impossible_title).setMessage(R.string.seed_impossible_message)
+            new AppDialog(this).setTitle(R.string.seed_impossible_title).setMessage(R.string.seed_impossible_message)
                     .setPositiveButton(android.R.string.ok, (dialog, which) -> showSeedRollTargets(region, pool, targets)).show();
             return;
         }
         if (assessment.kind == SeedTargetAssessment.Kind.DIFFICULT) {
-            new AlertDialog.Builder(this).setTitle(R.string.seed_difficult_title).setMessage(R.string.seed_difficult_message)
+            new AppDialog(this).setTitle(R.string.seed_difficult_title).setMessage(R.string.seed_difficult_message)
                     .setNegativeButton(R.string.seed_adjust_targets, (dialog, which) -> showSeedRollTargets(region, pool, targets))
                     .setPositiveButton(R.string.seed_try_anyway, (dialog, which) -> startSeedCalculation(region, pool, targets)).show();
             return;
@@ -1287,7 +1459,7 @@ public final class MainActivity extends AppCompatActivity {
         if (seedRequestInFlight || document == null || !activityActive()) return;
         SaveDocument source = document;
         seedRequestInFlight = true;
-        AlertDialog progress = new AlertDialog.Builder(this).setMessage(R.string.seed_calculating)
+        AlertDialog progress = new AppDialog(this).setMessage(R.string.seed_calculating)
                 .setCancelable(false).create();
         seedProgressDialog = progress;
         progress.show();
@@ -1305,9 +1477,10 @@ public final class MainActivity extends AppCompatActivity {
                     try {
                         document.setRareSeed(seed);
                         persistApplied();
+                        pages.refresh();
                         Toast.makeText(this, getString(R.string.seed_found, seed), Toast.LENGTH_LONG).show();
                     } catch (Exception error) {
-                        new AlertDialog.Builder(this).setMessage(seedErrorMessage(error))
+                        new AppDialog(this).setMessage(seedErrorMessage(error))
                                 .setPositiveButton(android.R.string.ok, null).show();
                     }
                 });
@@ -1319,7 +1492,7 @@ public final class MainActivity extends AppCompatActivity {
                     progress.dismiss();
                     seedProgressDialog = null;
                     if (document != source) return;
-                    new AlertDialog.Builder(this).setMessage(seedErrorMessage(error))
+                    new AppDialog(this).setMessage(seedErrorMessage(error))
                             .setPositiveButton(android.R.string.ok, (dialog, which) -> showSeedRollTargets(region, pool, targets)).show();
                 });
             }
@@ -1341,72 +1514,102 @@ public final class MainActivity extends AppCompatActivity {
     private void editAdvancedItems() {
         if (!document.hasItemProfile()) { unsupportedVersion(); return; }
         String[] labels = getResources().getStringArray(R.array.advanced_item_labels);
-        int[] values = {document.platinumShards(), document.np(), document.leadership()};
+        java.util.function.IntSupplier[] readers = {document::platinumShards, document::np, document::leadership};
         NumberChange[] changes = {document::setPlatinumShards, document::setNp, document::setLeadership};
-        String[] rows={labels[0]+": "+values[0],labels[1]+": "+values[1],labels[2]+": "+values[2]};new AlertDialog.Builder(this).setTitle(R.string.advanced_items_title).setItems(rows,(d,i)->editNumberText(labels[i],values[i],changes[i])).setNegativeButton(R.string.close,null).show();
+        pages.liveMenu(R.string.advanced_items_title, () -> {
+            String[] rows = new String[readers.length];
+            for (int i=0; i<rows.length; i++) rows[i] = labels[i] + ": " + readers[i].getAsInt();
+            return rows;
+        }, i -> editNumberText(labels[i], readers[i].getAsInt(), changes[i]));
     }
-    private void unsupportedVersion() { new AlertDialog.Builder(this).setMessage(R.string.unsupported_save_version).setPositiveButton(R.string.close, null).show(); }
+    private void unsupportedVersion() { new AppDialog(this).setMessage(R.string.unsupported_save_version).setPositiveButton(R.string.close, null).show(); }
     private void chooseConsumableGroup() {
         if (!document.hasItemProfile()) { unsupportedVersion(); return; }
         String[] groups=getResources().getStringArray(R.array.consumable_groups);
-        new AlertDialog.Builder(this).setTitle(R.string.consumables_title).setItems(groups,(d,i)->{
+        pages.menu(R.string.consumables_title, groups, i -> {
             try {
-                if(i==0)editArray(R.string.catseyes_title,R.string.catseye_label,document.catseyes(),document::setCatseye);
+                if(i==0)editArray(R.string.catseyes_title,R.string.catseye_label,document::catseyes,document::setCatseye);
                 else if(i==1)editCatfruit();
-                else editArray(R.string.catamins_title,R.string.catamin_label,document.catamins(),document::setCatamin);
+                else editArray(R.string.catamins_title,R.string.catamin_label,document::catamins,document::setCatamin);
             } catch (RuntimeException error) {
                 showFieldError(error);
             }
-        }).setNegativeButton(R.string.close,null).show();
+        });
     }
     private void editCatfruit() {
         try {
             String[] actions=getResources().getStringArray(R.array.catfruit_actions);
-            new AlertDialog.Builder(this).setTitle(R.string.catfruit_title).setItems(actions,(dialog,index)->{
+            pages.menu(R.string.catfruit_title, actions, index -> {
                 try {
-                    int[] values=document.catfruit();
-                    if(index==0)editArray(R.string.catfruit_title,R.string.catfruit_label,values,document::setCatfruit);
-                    else editNumberText(getString(R.string.catfruit_set_all_label),values[0],document::setAllCatfruit);
+                    if(index==0)editArray(R.string.catfruit_title,R.string.catfruit_label,document::catfruit,document::setCatfruit);
+                    else editNumberText(getString(R.string.catfruit_set_all_label),document.catfruit()[0],document::setAllCatfruit);
                 } catch (RuntimeException error) {
                     showFieldError(error);
                 }
-            }).setNegativeButton(R.string.close,null).show();
+            });
         } catch (RuntimeException error) {
             showFieldError(error);
         }
     }
     private void editBattleItems() {
         if (!document.hasItemProfile()) { unsupportedVersion(); return; }
-        editArray(R.string.battle_items_title, R.string.battle_item_label, document.battleItems(), document::setBattleItem);
+        editArray(R.string.battle_items_title, R.string.battle_item_label, document::battleItems, document::setBattleItem);
     }
-    private void editBattleItemsMenu() { String[] actions=getResources().getStringArray(R.array.battle_item_actions);new AlertDialog.Builder(this).setTitle(R.string.battle_items_title).setItems(actions,(d,i)->{if(i==0)editBattleItems();else editEndlessBattleItems();}).setNegativeButton(R.string.close,null).show(); }
-    private void editEndlessBattleItems() { String[] actions={getString(R.string.endless_one_action),getString(R.string.endless_all_action)};new AlertDialog.Builder(this).setTitle(R.string.endless_duration_title).setItems(actions,(d,i)->{if(i==0)requestIndex(R.string.battle_item_id_label,6,this::editEndlessBattleItem);else editEndlessDuration(-1);}).setNegativeButton(R.string.close,null).show(); }
+    private void editBattleItemsMenu() { String[] actions=getResources().getStringArray(R.array.battle_item_actions);pages.menu(R.string.battle_items_title, actions, i -> {if(i==0)editBattleItems();else editEndlessBattleItems();}); }
+    private void editEndlessBattleItems() { String[] actions={getString(R.string.endless_one_action),getString(R.string.endless_all_action)};pages.menu(R.string.endless_duration_title, actions, i -> {if(i==0)requestIndex(R.string.battle_item_id_label,6,this::editEndlessBattleItem);else editEndlessDuration(-1);}); }
     private void editEndlessBattleItem(int index) { editEndlessDuration(index); }
-    private void editEndlessDuration(int index) { EditText field=new EditText(this);field.setSingleLine(true);field.setHint(R.string.endless_duration_label);double current=index<0?0:document.endlessBattleDurationMinutes(index);field.setText(Double.isInfinite(current)?getString(R.string.infinity):Double.toString(current));new AlertDialog.Builder(this).setTitle(R.string.endless_duration_title).setView(dialogInput(field)).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{String raw=field.getText().toString().trim();double minutes=raw.equalsIgnoreCase(getString(R.string.infinity))?Double.POSITIVE_INFINITY:Double.parseDouble(raw);if(index<0)for(int item=0;item<6;item++)document.setEndlessBattleDurationMinutes(item,minutes);else document.setEndlessBattleDurationMinutes(index,minutes);persistApplied();}catch(Exception e){Toast.makeText(this,R.string.invalid_number,Toast.LENGTH_SHORT).show();}}).show(); }
-    private void editOrbsAndMaterials() { String[] actions=getResources().getStringArray(R.array.orb_material_actions);new AlertDialog.Builder(this).setTitle(R.string.orb_material_title).setItems(actions,(d,i)->runFieldAction(()->{if(i==0)editTalentOrbs();else editBaseMaterials();})).setNegativeButton(R.string.close,null).show(); }
-    private void editTalentOrbs() { String[] actions=getResources().getStringArray(R.array.talent_orb_actions);new AlertDialog.Builder(this).setTitle(R.string.talent_orbs_title).setItems(actions,(d,i)->runFieldAction(()->{if(i==0)addTalentOrb();else if(i==3)chooseBatchOrbGrade();else if(document.talentOrbCount()==0)Toast.makeText(this,R.string.no_talent_orbs,Toast.LENGTH_SHORT).show();else if(i==1)chooseTalentOrb(false);else chooseTalentOrb(true);})).setNegativeButton(R.string.close,null).show(); }
-    private void chooseBatchOrbGrade() { String[] source=getResources().getStringArray(R.array.talent_orb_grades);String[] grades=java.util.Arrays.copyOf(source,source.length);grades[grades.length-1]=getString(R.string.talent_orb_all_grade);new AlertDialog.Builder(this).setTitle(R.string.talent_orb_batch_grade_title).setItems(grades,(d,choice)->editTalentOrbsAtGrade(choice==grades.length-1?-1:choice)).setNegativeButton(R.string.close,null).show(); }
+    private void editEndlessDuration(int index) { EditText field=new EditText(this);field.setSingleLine(true);field.setHint(R.string.endless_duration_label);double current=index<0?0:document.endlessBattleDurationMinutes(index);field.setText(Double.isInfinite(current)?getString(R.string.infinity):Double.toString(current));new AppDialog(this).setTitle(R.string.endless_duration_title).setView(dialogInput(field)).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{String raw=field.getText().toString().trim();double minutes=raw.equalsIgnoreCase(getString(R.string.infinity))?Double.POSITIVE_INFINITY:Double.parseDouble(raw);if(index<0)for(int item=0;item<6;item++)document.setEndlessBattleDurationMinutes(item,minutes);else document.setEndlessBattleDurationMinutes(index,minutes);persistApplied();}catch(Exception e){Toast.makeText(this,R.string.invalid_number,Toast.LENGTH_SHORT).show();}}).show(); }
+    private void editOrbsAndMaterials() { String[] actions=getResources().getStringArray(R.array.orb_material_actions);pages.menu(R.string.orb_material_title, actions, i -> runFieldAction(()->{if(i==0)editTalentOrbs();else editBaseMaterials();})); }
+    private void editTalentOrbs() { String[] actions=getResources().getStringArray(R.array.talent_orb_actions);pages.menu(R.string.talent_orbs_title, actions, i -> runFieldAction(()->{if(i==0)addTalentOrb();else if(i==3)chooseBatchOrbGrade();else if(document.talentOrbCount()==0)Toast.makeText(this,R.string.no_talent_orbs,Toast.LENGTH_SHORT).show();else if(i==1)chooseTalentOrb(false);else chooseTalentOrb(true);})); }
+    private void chooseBatchOrbGrade() { String[] source=getResources().getStringArray(R.array.talent_orb_grades);String[] grades=java.util.Arrays.copyOf(source,source.length);grades[grades.length-1]=getString(R.string.talent_orb_all_grade);pages.menu(R.string.talent_orb_batch_grade_title, grades, choice -> editTalentOrbsAtGrade(choice==grades.length-1?-1:choice)); }
     private void editTalentOrbsAtGrade(int grade) { editNumberText(grade<0?getString(R.string.talent_orb_all_grade):getString(R.string.talent_orb_grade_label,getResources().getStringArray(R.array.talent_orb_grades)[grade]),0,v->document.setTalentOrbsAtGrade(grade,v)); }
-    private void chooseTalentOrbGroup(int mode) { String[] groups=getResources().getStringArray(mode==0?R.array.talent_orb_grades:mode==1?R.array.talent_orb_attributes:R.array.talent_orb_effects);new AlertDialog.Builder(this).setTitle(R.string.talent_orb_group_title).setItems(groups,(d,g)->{if(mode==0&&g==groups.length-1){editAllTalentOrbs();return;}int[] attributeIds={0,1,2,3,4,5,6,7,11,-1};int expected=mode==1?attributeIds[g]:g;int count=document.talentOrbCount();ArrayList<Integer> selected=new ArrayList<>();for(int i=0;i<count;i++){int id=document.talentOrbId(i),key=mode==0?document.talentOrbGrade(id):mode==1?document.talentOrbAttribute(id):document.talentOrbEffect(id);if(key==expected)selected.add(i);}if(selected.isEmpty()){Toast.makeText(this,R.string.no_talent_orbs,Toast.LENGTH_SHORT).show();return;}editSelectedTalentOrbs(selected);}).setNegativeButton(R.string.close,null).show(); }
+    private void chooseTalentOrbGroup(int mode) { String[] groups=getResources().getStringArray(mode==0?R.array.talent_orb_grades:mode==1?R.array.talent_orb_attributes:R.array.talent_orb_effects);pages.menu(R.string.talent_orb_group_title, groups, g -> {if(mode==0&&g==groups.length-1){editAllTalentOrbs();return;}int[] attributeIds={0,1,2,3,4,5,6,7,11,-1};int expected=mode==1?attributeIds[g]:g;int count=document.talentOrbCount();ArrayList<Integer> selected=new ArrayList<>();for(int i=0;i<count;i++){int id=document.talentOrbId(i),key=mode==0?document.talentOrbGrade(id):mode==1?document.talentOrbAttribute(id):document.talentOrbEffect(id);if(key==expected)selected.add(i);}if(selected.isEmpty()){Toast.makeText(this,R.string.no_talent_orbs,Toast.LENGTH_SHORT).show();return;}editSelectedTalentOrbs(selected);}); }
     private void editSelectedTalentOrbs(ArrayList<Integer> selected) { editNumberText(getString(R.string.talent_orb_batch_label,selected.size()),document.talentOrbAmount(selected.get(0)),v->{for(int index:selected)document.setTalentOrbAmount(index,v);}); }
     private void editAllTalentOrbs() { editNumberText(getString(R.string.talent_orb_set_all),0,v->document.setTalentOrbsAtGrade(-1,v)); }
-    private void chooseTalentOrb(boolean remove) { int count=document.talentOrbCount();String[] rows=new String[count];for(int i=0;i<count;i++){int id=document.talentOrbId(i);String name=TalentOrbNames.name(document.region(),id);rows[i]=name==null?getString(R.string.talent_orb_row,id,document.talentOrbAmount(i)):getString(R.string.talent_orb_named_row,name,id,document.talentOrbAmount(i));}new AlertDialog.Builder(this).setTitle(R.string.talent_orbs_title).setItems(rows,(d,i)->{if(remove){document.removeTalentOrb(i);persistApplied();}else editNumberText(rows[i],document.talentOrbAmount(i),v->document.setTalentOrbAmount(i,v));}).setNegativeButton(R.string.close,null).setNeutralButton(R.string.talent_orb_set_all,(d,w)->editAllTalentOrbs()).show(); }
+    private String orbLabel(int index) {
+        int id = document.talentOrbId(index);
+        String name = TalentOrbNames.name(document.region(), id);
+        int amount = document.talentOrbAmount(index);
+        return name == null ? getString(R.string.talent_orb_row, id, amount)
+                : getString(R.string.talent_orb_named_row, name, id, amount);
+    }
+
+    private void chooseTalentOrb(boolean remove) {
+        pages.liveMenu(R.string.talent_orbs_title, () -> {
+            int count = document.talentOrbCount();
+            String[] rows = new String[count+1];
+            for (int i=0; i<count; i++) rows[i] = orbLabel(i);
+            rows[count] = getString(R.string.talent_orb_set_all);
+            return rows;
+        }, i -> {
+            if (i == document.talentOrbCount()) editAllTalentOrbs();
+            else if (remove) {
+                document.removeTalentOrb(i);
+                persistApplied();
+                pages.back();
+            } else editNumberText(orbLabel(i),document.talentOrbAmount(i),v -> document.setTalentOrbAmount(i,v));
+        });
+    }
     private void addTalentOrb() { chooseOrbForAdd(0,-1,-1); }
-    private void chooseOrbForAdd(int mode,int grade,int attribute) { if(mode==2){chooseOrbEffectForAdd(grade,attribute);return;}int array=mode==0?R.array.talent_orb_grades:R.array.talent_orb_attributes;String[] groups=getResources().getStringArray(array);if(mode==0)groups=java.util.Arrays.copyOf(groups,groups.length-1);new AlertDialog.Builder(this).setTitle(mode==0?R.string.talent_orb_grade_title:R.string.talent_orb_attribute_title).setItems(groups,(d,choice)->{if(mode==0)chooseOrbForAdd(1,choice,-1);else chooseOrbEffectForAdd(grade,new int[]{0,1,2,3,4,5,6,7,11,-1}[choice]);}).setNegativeButton(R.string.close,null).show(); }
-    private void chooseOrbEffectForAdd(int grade,int attribute) { String[] all=getResources().getStringArray(R.array.talent_orb_effects);ArrayList<Integer> effects=new ArrayList<>();ArrayList<String> labels=new ArrayList<>();for(int effect=0;effect<all.length;effect++){for(int id:document.talentOrbCatalogIds(-1))if(document.talentOrbGrade(id)==grade&&document.talentOrbAttribute(id)==attribute&&document.talentOrbEffect(id)==effect){effects.add(effect);labels.add(all[effect]);break;}}if(effects.isEmpty()){Toast.makeText(this,R.string.no_matching_talent_orb,Toast.LENGTH_SHORT).show();return;}new AlertDialog.Builder(this).setTitle(R.string.talent_orb_effect_title).setItems(labels.toArray(new String[0]),(d,choice)->{int selected=-1;for(int id:document.talentOrbCatalogIds(-1))if(document.talentOrbGrade(id)==grade&&document.talentOrbAttribute(id)==attribute&&document.talentOrbEffect(id)==effects.get(choice)){selected=id;break;}final int orbId=selected;editNumberText(TalentOrbNames.name(document.region(),orbId),0,v->{document.addTalentOrb(orbId,v);persistApplied();});}).setNegativeButton(R.string.close,null).show(); }
-    private void editEventItems() { String[] actions=getResources().getStringArray(R.array.event_item_actions);new AlertDialog.Builder(this).setTitle(R.string.event_items_title).setItems(actions,(d,i)->{if(i==0)requestIndex(R.string.event_ticket_id_label,document.eventTicketCount(),id->editNumberText(getString(R.string.ticket_amount_label),document.eventTicket(id),v->document.setEventTicket(id,v)));else if(i==1)requestIndex(R.string.lucky_ticket_id_label,document.luckyTicketCount(),id->editNumberText(getString(R.string.ticket_amount_label),document.luckyTicket(id),v->document.setLuckyTicket(id,v)));else if(i==2)editTreasureGroup();else editSchemeItems();}).setNegativeButton(R.string.close,null).show(); }
-    private void editSchemeItems() { String[] actions=getResources().getStringArray(R.array.scheme_item_actions);new AlertDialog.Builder(this).setTitle(R.string.scheme_items_title).setItems(actions,(d,i)->editNumberText(getString(R.string.scheme_item_id_label),0,id->{if(i==0)document.addSchemeItem(id);else document.removeSchemeItem(id);})).setNegativeButton(R.string.close,null).show(); }
-    private void editCatForms(String feature) {
+    private void chooseOrbForAdd(int mode,int grade,int attribute) { if(mode==2){chooseOrbEffectForAdd(grade,attribute);return;}int array=mode==0?R.array.talent_orb_grades:R.array.talent_orb_attributes;String[] groups=getResources().getStringArray(array);if(mode==0)groups=java.util.Arrays.copyOf(groups,groups.length-1);pages.menu(mode==0?R.string.talent_orb_grade_title:R.string.talent_orb_attribute_title, groups, choice -> {if(mode==0)chooseOrbForAdd(1,choice,-1);else chooseOrbEffectForAdd(grade,new int[]{0,1,2,3,4,5,6,7,11,-1}[choice]);}); }
+    private void chooseOrbEffectForAdd(int grade,int attribute) { String[] all=getResources().getStringArray(R.array.talent_orb_effects);ArrayList<Integer> effects=new ArrayList<>();ArrayList<String> labels=new ArrayList<>();for(int effect=0;effect<all.length;effect++){for(int id:document.talentOrbCatalogIds(-1))if(document.talentOrbGrade(id)==grade&&document.talentOrbAttribute(id)==attribute&&document.talentOrbEffect(id)==effect){effects.add(effect);labels.add(all[effect]);break;}}if(effects.isEmpty()){Toast.makeText(this,R.string.no_matching_talent_orb,Toast.LENGTH_SHORT).show();return;}pages.menu(R.string.talent_orb_effect_title, labels.toArray(new String[0]), choice -> {int selected=-1;for(int id:document.talentOrbCatalogIds(-1))if(document.talentOrbGrade(id)==grade&&document.talentOrbAttribute(id)==attribute&&document.talentOrbEffect(id)==effects.get(choice)){selected=id;break;}final int orbId=selected;editNumberText(TalentOrbNames.name(document.region(),orbId),0,v->{document.addTalentOrb(orbId,v);persistApplied();});}); }
+    private void editEventItems() { String[] actions=getResources().getStringArray(R.array.event_item_actions);pages.menu(R.string.event_items_title, actions, i -> {if(i==0)requestIndex(R.string.event_ticket_id_label,document.eventTicketCount(),id->editNumberText(getString(R.string.ticket_amount_label),document.eventTicket(id),v->document.setEventTicket(id,v)));else if(i==1)requestIndex(R.string.lucky_ticket_id_label,document.luckyTicketCount(),id->editNumberText(getString(R.string.ticket_amount_label),document.luckyTicket(id),v->document.setLuckyTicket(id,v)));else if(i==2)editTreasureGroup();else editSchemeItems();}); }
+    private void editSchemeItems() { String[] actions=getResources().getStringArray(R.array.scheme_item_actions);pages.menu(R.string.scheme_items_title, actions, i -> editNumberText(getString(R.string.scheme_item_id_label),0,id->{if(i==0)document.addSchemeItem(id);else document.removeSchemeItem(id);})); }
+    private void editCatForms() {
         if (!document.hasCatProfile()) { unsupportedVersion(); return; }
-        boolean forms = feature.contains("True") || feature.contains("三阶");
-        String[] actions = forms ? getResources().getStringArray(R.array.form_actions) : getResources().getStringArray(R.array.cat_actions);
-        new AlertDialog.Builder(this).setTitle(forms ? R.string.forms_title : R.string.cats_title).setItems(actions,(d,index)->{
+        pages.menu(R.string.forms_title, getResources().getTextArray(R.array.form_actions), index -> {
             try {
-                if (!forms) { if(index==0) {confirmUnlockAllCats();return;} else if(index==1)document.removeAllCats();else {confirmCatReset(-1);return;} }
-                else if(index==0)document.unlockTrueForms();else if(index==1)document.forceTrueForms();else if(index==2)document.removeTrueForms();else if(index==3)document.unlockFourthForms();else if(index==4)document.forceFourthForms();else document.removeFourthForms();
+                switch (index) {
+                    case 0 -> document.unlockTrueForms();
+                    case 1 -> document.forceTrueForms();
+                    case 2 -> document.removeTrueForms();
+                    case 3 -> document.unlockFourthForms();
+                    case 4 -> document.forceFourthForms();
+                    case 5 -> document.removeFourthForms();
+                }
                 workingCopy=document.toBytes(); persistSession(); Toast.makeText(this,R.string.edit_applied,Toast.LENGTH_SHORT).show();
             } catch (UnsupportedOperationException e) { unsupportedVersion(); }
-        }).setNegativeButton(R.string.close,null).show();
+        });
     }
     private void editCats() {
         if(!document.hasCatProfile()){unsupportedVersion();return;}
@@ -1415,7 +1618,7 @@ public final class MainActivity extends AppCompatActivity {
         danger.setSpan(new android.text.style.ForegroundColorSpan(android.graphics.Color.rgb(186, 26, 26)),0,danger.length(),0);
         CharSequence[] styled = java.util.Arrays.copyOf(actions,actions.length,CharSequence[].class);
         styled[2] = danger;
-        new AlertDialog.Builder(this).setTitle(R.string.cats_title).setItems(styled,(d,index)->{
+        pages.menu(R.string.cats_title, styled, index -> {
             if(index==0) editCatById();
             else if(index==1)documentAction(document::unlockAllObtainableCats);
             else if(index==2)confirmUnlockAllCats();
@@ -1424,355 +1627,125 @@ public final class MainActivity extends AppCompatActivity {
             else if(index==5)editCatLevelText(getString(R.string.all_cat_plus_level),0,document::setAllCatPlusLevels,0,70);
             else if(index==6)confirmRemoveAllAbnormalCats();
             else confirmCatReset(-1);
-        }).setNegativeButton(R.string.close,null).show();
+        });
     }
     private void editCatById() {
-        String[] names = getResources().getStringArray(switch(document.region()) {
-            case EN -> R.array.cat_names_en;
-            case JP -> R.array.cat_names_jp;
-            case KR -> R.array.cat_names_kr;
-            case TW -> R.array.cat_names_tw;
-        });
-        LinearLayout body = new LinearLayout(this);
-        body.setOrientation(LinearLayout.VERTICAL);
-        body.setPadding(dp(24),dp(8),dp(24),0);
-        int[] stage = {0};
-        boolean[] hideAbnormal = {false};
-        boolean[] ownedOnly = {false};
-        boolean[] rarities = {true,true,true,true,true,true};
-        boolean[] batchMode = {false};
-        java.util.LinkedHashSet<Integer> selection = new java.util.LinkedHashSet<>();
-        MaterialButton batch = new MaterialButton(this);
-        batch.setText(R.string.cat_batch_select);
-        EditText search = new EditText(this);
-        search.setSingleLine(true);
-        search.setHint(R.string.cat_search_hint);
-        body.addView(search,new LinearLayout.LayoutParams(-1,dp(52)));
-        TextView dragHint = new TextView(this);
-        dragHint.setText(R.string.cat_batch_drag_hint);
-        dragHint.setTextColor(getColor(R.color.muted));
-        dragHint.setTextSize(12);
-        dragHint.setPadding(0,0,0,dp(8));
-        body.addView(dragHint);
-        ListView list = new ListView(this);
-        body.addView(list,new LinearLayout.LayoutParams(-1,0,1));
-        TextView empty = new TextView(this);
-        empty.setText(R.string.cat_search_empty);
-        body.addView(empty);
-        list.setEmptyView(empty);
-        ArrayList<Integer> ids = new ArrayList<>();
-        ArrayList<CharSequence> rows = new ArrayList<>();
-        ArrayAdapter<CharSequence> adapter = new ArrayAdapter<>(this,android.R.layout.simple_list_item_1,rows);
-        ArrayAdapter<CharSequence> batchAdapter = new ArrayAdapter<>(this,android.R.layout.simple_list_item_multiple_choice,rows);
-        list.setAdapter(adapter);
-        int count = document.catCount();
-        String[] searchable = new String[count];
-        String[][] forms = new String[count][];
-        for(int id=0;id<count;id++) forms[id]=(id<names.length?names[id]:"").split(" / ",-1);
-        for(int id=0;id<count;id++) searchable[id]=normalizeSearch(id<names.length?names[id]:"");
-        DragSelectionController[] drag = {null};
-        Runnable filter = () -> {
-            if (drag[0] != null) drag[0].cancel();
-            String query = normalizeSearch(search.getText().toString());
-            boolean numericQuery = query.matches("[0-9]+");
-            String normalizedId = numericQuery ? query.replaceFirst("^0+(?!$)","") : "";
-            adapter.setNotifyOnChange(false);
-            ids.clear(); adapter.clear();
-            for(int id=0;id<count;id++) {
-                boolean abnormal = isAbnormalCatName(forms[id]);
-                if(hideAbnormal[0] && abnormal) continue;
-                if(ownedOnly[0] && !document.catUnlocked(id)) continue;
-                if(!abnormal && (stage[0]>=forms[id].length || forms[id][stage[0]].isEmpty())) continue;
-                int rarity = document.catRarity(id);
-                boolean allRarities = true;
-                for(boolean enabled:rarities) allRarities &= enabled;
-                if(!allRarities && (rarity<0 || rarity>=rarities.length || !rarities[rarity])) continue;
-                String name = abnormal?getString(R.string.cat_abnormal):forms[id][stage[0]];
-                if(!query.isEmpty() && !(numericQuery ? Integer.toString(id).equals(normalizedId) : searchable[id].contains(query))) continue;
-                ids.add(id);
-                CharSequence display = getString(R.string.cat_named_row,name,id);
-                if(abnormal) {
-                    android.text.SpannableString red = new android.text.SpannableString(display);
-                    red.setSpan(new android.text.style.ForegroundColorSpan(android.graphics.Color.rgb(186,26,26)),0,red.length(),0);
-                    display = red;
-                }
-                adapter.add(display);
-            }
-            adapter.notifyDataSetChanged();
-            batchAdapter.notifyDataSetChanged();
-            list.clearChoices();
-            if (batchMode[0]) for (int i=0;i<ids.size();i++) list.setItemChecked(i,selection.contains(ids.get(i)));
-        };
-        search.addTextChangedListener(new TextWatcher() {
-            public void beforeTextChanged(CharSequence s,int start,int count,int after) {}
-            public void onTextChanged(CharSequence s,int start,int before,int count) {filter.run();}
-            public void afterTextChanged(Editable s) {}
-        });
-        LinearLayout header = new LinearLayout(this);
-        header.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        header.setPadding(dp(24),dp(16),dp(16),0);
-        TextView title = new TextView(this);
-        title.setText(R.string.cat_picker_title);
-        title.setTextSize(20);
-        header.addView(title,new LinearLayout.LayoutParams(0,-2,1));
-        header.addView(batch,new LinearLayout.LayoutParams(-2,dp(48)));
-        MaterialButton filters = new MaterialButton(this);
-        filters.setIconResource(android.R.drawable.ic_menu_sort_by_size);
-        filters.setIconTint(android.content.res.ColorStateList.valueOf(getColor(R.color.primary)));
-        filters.setBackgroundTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.surface_tint)));
-        filters.setIconGravity(MaterialButton.ICON_GRAVITY_TEXT_START);
-        filters.setIconPadding(0);
-        filters.setIconSize(dp(24));
-        filters.setPadding(dp(12),0,dp(12),0);
-        filters.setInsetTop(0);
-        filters.setInsetBottom(0);
-        filters.setCornerRadius(dp(16));
-        filters.setContentDescription(getString(R.string.cat_filters));
-        androidx.core.view.ViewCompat.setTooltipText(filters,getString(R.string.cat_filters));
-        header.addView(filters,new LinearLayout.LayoutParams(dp(48),dp(48)));
-        filters.setOnClickListener(v->{
-            LinearLayout options = new LinearLayout(this);
-            options.setOrientation(LinearLayout.VERTICAL);
-            options.setPadding(dp(24),dp(8),dp(24),0);
-            com.google.android.material.button.MaterialButtonToggleGroup stages = new com.google.android.material.button.MaterialButtonToggleGroup(this);
-            stages.setSingleSelection(true);
-            stages.setSelectionRequired(true);
-            int[] stageIds = new int[4];
-            for(int i=0;i<4;i++) {
-                MaterialButton segment = new MaterialButton(this);
-                stageIds[i]=View.generateViewId();
-                segment.setId(stageIds[i]);
-                segment.setText(getString(R.string.cat_filter_stage_short,i+1));
-                segment.setContentDescription(getString(R.string.cat_filter_stage,i+1));
-                segment.setTextSize(14);
-                segment.setSingleLine(true);
-                segment.setMinWidth(0);
-                segment.setMinimumWidth(0);
-                segment.setPadding(0,0,0,0);
-                segment.setInsetTop(0);
-                segment.setInsetBottom(0);
-                segment.setCornerRadius(dp(16));
-                segment.setStrokeWidth(dp(1));
-                segment.setStrokeColor(android.content.res.ColorStateList.valueOf(getColor(R.color.divider)));
-                segment.setBackgroundTintList(androidx.appcompat.content.res.AppCompatResources.getColorStateList(this,R.color.cat_segment_background));
-                segment.setTextColor(androidx.appcompat.content.res.AppCompatResources.getColorStateList(this,R.color.cat_segment_text));
-                stages.addView(segment,new LinearLayout.LayoutParams(0,dp(48),1));
-            }
-            options.addView(stages,new LinearLayout.LayoutParams(-1,dp(48)));
-            stages.check(stageIds[stage[0]]);
-            stages.addOnButtonCheckedListener((group,checkedId,checked)->{
-                if(!checked)return;
-                for(int i=0;i<stageIds.length;i++)if(stageIds[i]==checkedId){stage[0]=i;filter.run();break;}
-            });
-            com.google.android.material.materialswitch.MaterialSwitch abnormal = new com.google.android.material.materialswitch.MaterialSwitch(this);
-            abnormal.setTrackTintList(androidx.appcompat.content.res.AppCompatResources.getColorStateList(this,R.color.cat_segment_background));
-            abnormal.setThumbTintList(androidx.appcompat.content.res.AppCompatResources.getColorStateList(this,R.color.cat_segment_text));
-            abnormal.setTrackDecorationTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.divider)));
-            abnormal.setTextColor(getColor(R.color.ink));
-            abnormal.setText(R.string.cat_filter_abnormal);
-            abnormal.setChecked(hideAbnormal[0]);
-            LinearLayout.LayoutParams switchParams = new LinearLayout.LayoutParams(-1,dp(64));
-            switchParams.topMargin=dp(12);
-            options.addView(abnormal,switchParams);
-            abnormal.setOnCheckedChangeListener((button,checked)->{hideAbnormal[0]=checked;filter.run();});
-            com.google.android.material.materialswitch.MaterialSwitch owned = new com.google.android.material.materialswitch.MaterialSwitch(this);
-            owned.setTrackTintList(androidx.appcompat.content.res.AppCompatResources.getColorStateList(this,R.color.cat_segment_background));
-            owned.setThumbTintList(androidx.appcompat.content.res.AppCompatResources.getColorStateList(this,R.color.cat_segment_text));
-            owned.setTrackDecorationTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.divider)));
-            owned.setTextColor(getColor(R.color.ink));
-            owned.setText(R.string.cat_filter_owned);
-            owned.setChecked(ownedOnly[0]);
-            LinearLayout.LayoutParams ownedParams = new LinearLayout.LayoutParams(-1,dp(64));
-            options.addView(owned,ownedParams);
-            owned.setOnCheckedChangeListener((button,checked)->{ownedOnly[0]=checked;filter.run();});
-            TextView rarityTitle = new TextView(this);
-            rarityTitle.setText(R.string.cat_filter_rarity);
-            rarityTitle.setTextColor(getColor(R.color.muted));
-            rarityTitle.setPadding(0,dp(12),0,dp(8));
-            options.addView(rarityTitle);
-            String[] labels = getResources().getStringArray(R.array.cat_filter_rarities);
-            for(int i=0;i<rarities.length;i++) {
-                final int index=i;
-                com.google.android.material.checkbox.MaterialCheckBox rarity = new com.google.android.material.checkbox.MaterialCheckBox(this);
-                rarity.setUseMaterialThemeColors(true);
-                rarity.setTextColor(getColor(R.color.ink));
-                rarity.setText(labels[i]);
-                rarity.setChecked(rarities[i]);
-                options.addView(rarity,new LinearLayout.LayoutParams(-1,dp(48)));
-                rarity.setOnCheckedChangeListener((button,checked)->{rarities[index]=checked;filter.run();});
-            }
-            android.widget.ScrollView scroll = new android.widget.ScrollView(this);
-            scroll.addView(options);
-            new AlertDialog.Builder(this).setTitle(R.string.cat_filters).setView(scroll).setPositiveButton(R.string.close,null).show();
-        });
-        AlertDialog picker = new AlertDialog.Builder(this).setCustomTitle(header).setView(body)
-                .setNeutralButton(R.string.cat_batch_cancel,null).setNegativeButton(R.string.close,null).create();
-        Runnable beginBatch = () -> {
-            if (batchMode[0]) return;
-            int first = list.getFirstVisiblePosition();
-            int top = list.getChildCount() == 0 ? 0 : list.getChildAt(0).getTop();
-            batchMode[0]=true;
-            list.setAdapter(batchAdapter);
-            list.setChoiceMode(ListView.CHOICE_MODE_MULTIPLE);
-            batch.setText(getString(R.string.cat_batch_done,selection.size()));
-            batch.setEnabled(!selection.isEmpty());
-            picker.getButton(AlertDialog.BUTTON_NEUTRAL).setVisibility(View.VISIBLE);
-            filter.run();
-            list.setSelectionFromTop(first,top);
-        };
-        drag[0] = new DragSelectionController(list,beginBatch,(first,last)->{
-            for (int position=Math.max(0,first);position<=last && position<ids.size();position++) {
-                selection.add(ids.get(position));
-                list.setItemChecked(position,true);
-            }
-            batch.setText(getString(R.string.cat_batch_done,selection.size()));
-            batch.setEnabled(!selection.isEmpty());
-        });
-        picker.setOnDismissListener(d -> drag[0].cancel());
-        batch.setOnClickListener(v -> {
-            if (!batchMode[0]) { beginBatch.run(); return; }
-            int[] chosen=selection.stream().mapToInt(Integer::intValue).toArray();
-            String[] chosenNames=new String[chosen.length];
-            for(int i=0;i<chosen.length;i++) {
-                int id=chosen[i];
-                String name=stage[0]<forms[id].length?forms[id][stage[0]]:"";
-                chosenNames[i]=getString(R.string.cat_named_title,name.isEmpty()?getString(R.string.cat_abnormal):name,id);
-            }
-            picker.dismiss();
-            new CatBatchEditor(this,document,chosen,chosenNames,this::persistApplied,this::showFieldError).show();
-        });
-        list.setOnItemClickListener((parent,view,position,id)->{
-            int selected=ids.get(position);
-            if(batchMode[0]) {
-                if(list.isItemChecked(position))selection.add(selected);else selection.remove(selected);
-                batch.setText(getString(R.string.cat_batch_done,selection.size()));
-                batch.setEnabled(!selection.isEmpty());
-                return;
-            }
-            String selectedName = stage[0]<forms[selected].length ? forms[selected][stage[0]] : "";
-            String editorTitle = getString(R.string.cat_named_title,selectedName.isEmpty()?getString(R.string.cat_abnormal):selectedName,selected);
-            picker.dismiss();
-            runFieldAction(()->editIndividualCat(selected,editorTitle));
-        });
-        filter.run();
-        picker.show();
-        picker.getButton(AlertDialog.BUTTON_NEUTRAL).setVisibility(View.GONE);
-        picker.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->{
-            batchMode[0]=false;selection.clear();list.clearChoices();
-            list.setChoiceMode(ListView.CHOICE_MODE_NONE);list.setAdapter(adapter);
-            batch.setText(R.string.cat_batch_select);batch.setEnabled(true);
-            picker.getButton(AlertDialog.BUTTON_NEUTRAL).setVisibility(View.GONE);
-            filter.run();
-        });
-        picker.getWindow().setLayout(-1,(int)(getResources().getDisplayMetrics().heightPixels*0.8f));
-        picker.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        CatPicker.show(this, pages, document, this::normalizeSearch, this::editIndividualCat,
+                (ids, names) -> new CatBatchEditor(this, pages, document, ids, names,
+                        this::persistApplied, this::showFieldError).show());
     }
-    private boolean isAbnormalCatName(String[] forms) {
-        if (forms == null || forms.length == 0) return true;
-        for (String form : forms) {
-            if (form == null) continue;
-            // Generated name tables quote whitespace-only placeholders as
-            // `" /  / "`; Android normally strips those quotes, but keeping
-            // this normalization here makes abnormal detection independent of
-            // the resource parser and regional catalog formatting.
-            String normalized=form.replace("\"", "").replace("'", "").replaceAll("\\s+", "").replace("/", "");
-            if (!normalized.isEmpty()) return false;
-        }
-        return true;
-    }
+
     private void confirmRemoveAllAbnormalCats() {
-        String[] names = getResources().getStringArray(switch(document.region()) {
-            case EN -> R.array.cat_names_en;
-            case JP -> R.array.cat_names_jp;
-            case KR -> R.array.cat_names_kr;
-            case TW -> R.array.cat_names_tw;
-        });
-        boolean[] selected = new boolean[document.catCount()];
+        boolean[] selected=CatPicker.abnormalSelection(this,document);
         int count=0;
-        for(int id=0;id<selected.length;id++) {
-            String raw=id<names.length?names[id]:"";
-            selected[id]=isAbnormalCatName(raw.split(" / ",-1));
-            if(selected[id] && document.catUnlocked(id)) count++;
-        }
+        for(int id=0;id<selected.length;id++) if(selected[id] && document.catUnlocked(id)) count++;
         final int selectedCount=count;
-        new AlertDialog.Builder(this).setTitle(R.string.remove_abnormal_cats_title)
+        new AppDialog(this).setTitle(R.string.remove_abnormal_cats_title)
                 .setMessage(getString(R.string.remove_abnormal_cats_confirm,selectedCount))
                 .setNegativeButton(R.string.close,null)
                 .setPositiveButton(R.string.cat_reset_action,(d,w)->documentAction(()->document.removeCats(selected))).show();
     }
     private void confirmUnlockAllCats() {
-        new AlertDialog.Builder(this).setTitle(R.string.cats_title).setMessage(R.string.unlock_all_cats_warning)
+        new AppDialog(this).setTitle(R.string.cats_title).setMessage(R.string.unlock_all_cats_warning)
                 .setNegativeButton(R.string.close,null).setPositiveButton(R.string.execute_anyway,(d,w)->runFieldAction(()->documentAction(document::unlockAllCats))).show();
     }
     private void editIndividualCat(int index,String title) {
-        new IndividualCatEditor(this,document,index,title,
+        new IndividualCatEditor(this,pages,document,index,title,
                 (label,current,change,minimum,maximum) ->
                         editCatLevelText(label,current,change::accept,minimum,maximum),
                 this::persistApplied,this::showFieldError).show();
     }
-    private void confirmCatReset(int cat) { int message=cat<0?R.string.cat_reset_all_confirm:R.string.cat_reset_confirm;new AlertDialog.Builder(this).setTitle(R.string.cat_reset_title).setMessage(message).setNegativeButton(R.string.close,null).setPositiveButton(R.string.cat_reset_action,(d,w)->{if(cat<0)document.resetAllCats();else document.resetCat(cat);persistApplied();}).show(); }
+    private void confirmCatReset(int cat) { int message=cat<0?R.string.cat_reset_all_confirm:R.string.cat_reset_confirm;new AppDialog(this).setTitle(R.string.cat_reset_title).setMessage(message).setNegativeButton(R.string.close,null).setPositiveButton(R.string.cat_reset_action,(d,w)->{if(cat<0)document.resetAllCats();else document.resetCat(cat);persistApplied();}).show(); }
     private void editCatExtras() {
         String[] actions=getResources().getStringArray(R.array.cat_extra_actions);
-        new AlertDialog.Builder(this).setTitle(R.string.cat_extras_title).setItems(actions,(d,choice)->{
+        pages.menu(R.string.cat_extras_title, actions, choice -> {
             if(choice>=2){runFieldAction(()->editAllCatExtras(choice));return;}
             requestIndex(R.string.cat_id_label,document.catCount(),index->{
                 if(choice==0){document.setCatGuideCollected(index,!document.catGuideCollected(index));persistApplied();}
                 else editTalents(index);
             });
-        }).setNegativeButton(R.string.close,null).show();
+        });
     }
     private void editAllCatExtras(int choice) { if(choice==2){document.setAllCatGuideCollected(true);persistApplied();}else if(choice==3){document.setAllCatGuideCollected(false);persistApplied();}else{document.maxAllCatTalents();persistApplied();} }
     private void documentAction(Runnable action) { action.run();persistApplied(); }
     private void editTalents(int cat) {
-        List<SaveDocument.TalentValue> talents=document.catTalents(cat);if(talents.isEmpty()){Toast.makeText(this,R.string.no_talents,Toast.LENGTH_SHORT).show();return;}
-        String[] rows=new String[talents.size()];for(int i=0;i<rows.length;i++)rows[i]=getString(R.string.talent_row,talents.get(i).id,talents.get(i).level);
-        new AlertDialog.Builder(this).setTitle(R.string.talents_title).setItems(rows,(d,index)->editNumberText(getString(R.string.talent_id,talents.get(index).id),talents.get(index).level,v->document.setCatTalentLevelById(cat,talents.get(index).id,v))).setNegativeButton(R.string.close,null).setNeutralButton(R.string.max_all_talents,(d,w)->{document.maxCatTalents(cat);persistApplied();}).show();
+        if (document.catTalents(cat).isEmpty()) {
+            Toast.makeText(this,R.string.no_talents,Toast.LENGTH_SHORT).show();
+            return;
+        }
+        pages.liveMenu(R.string.talents_title, () -> {
+            List<SaveDocument.TalentValue> talents = document.catTalents(cat);
+            String[] rows = new String[talents.size()+1];
+            for (int i=0; i<talents.size(); i++) {
+                SaveDocument.TalentValue talent = talents.get(i);
+                rows[i] = getString(R.string.talent_row, talent.id, talent.level);
+            }
+            rows[talents.size()] = getString(R.string.max_all_talents);
+            return rows;
+        }, index -> {
+            List<SaveDocument.TalentValue> talents = document.catTalents(cat);
+            if (index == talents.size()) {
+                document.maxCatTalents(cat);
+                persistApplied();
+                pages.refresh();
+            } else {
+                SaveDocument.TalentValue talent = talents.get(index);
+                editNumberText(getString(R.string.talent_id,talent.id),talent.level,
+                        value -> document.setCatTalentLevelById(cat,talent.id,value));
+            }
+        });
     }
     private void editSpecialSkills() {
-        String[] names=getResources().getStringArray(R.array.special_skill_names);String[] rows=new String[document.specialSkillCount()];for(int i=0;i<rows.length;i++)rows[i]=getString(R.string.special_skill_row,names[i],i+1,document.specialSkillBaseLevel(i),document.specialSkillPlusLevel(i));
-        new AlertDialog.Builder(this).setTitle(R.string.special_skills_title).setItems(rows,(d,index)->runFieldAction(()->{
+        String[] names = getResources().getStringArray(R.array.special_skill_names);
+        pages.liveMenu(R.string.special_skills_title, () -> {
+            String[] rows = new String[document.specialSkillCount()];
+            for (int i=0; i<rows.length; i++) rows[i] = getString(R.string.special_skill_row, names[i],
+                    i+1, document.specialSkillBaseLevel(i), document.specialSkillPlusLevel(i));
+            return rows;
+        }, index -> {
             String[] labels = getResources().getStringArray(R.array.skill_level_labels);
-            int[] values = {document.specialSkillBaseLevel(index), document.specialSkillPlusLevel(index)};
-            int[] limits = {document.specialSkillNormalBaseLimit(index), document.specialSkillNormalPlusLimit(index)};
-            NumberChange[] changes = {v -> document.setSpecialSkillBaseLevel(index,v), v -> document.setSpecialSkillPlusLevel(index,v)};
-            String[] levels = {labels[0] + ": " + values[0], labels[1] + ": " + values[1]};
-            new AlertDialog.Builder(this).setTitle(R.string.special_skills_title)
-                    .setItems(levels,(window, level) -> editCatLevelText(labels[level], values[level],
-                            changes[level], level == 0 ? 1 : 0, limits[level]))
-                    .setNegativeButton(R.string.close,null).show();
-        })).setNegativeButton(R.string.close,null).show();
+            pages.liveMenu(names[index], () -> new String[]{
+                    labels[0] + ": " + document.specialSkillBaseLevel(index),
+                    labels[1] + ": " + document.specialSkillPlusLevel(index)
+            }, level -> {
+                if (level == 0) editCatLevelText(labels[0], document.specialSkillBaseLevel(index),
+                        value -> document.setSpecialSkillBaseLevel(index,value), 1, document.specialSkillNormalBaseLimit(index));
+                else editCatLevelText(labels[1], document.specialSkillPlusLevel(index),
+                        value -> document.setSpecialSkillPlusLevel(index,value), 0, document.specialSkillNormalPlusLimit(index));
+            });
+        });
     }
-    private void editStorageAndSkills() { String[] actions=getResources().getStringArray(R.array.storage_skill_actions);new AlertDialog.Builder(this).setTitle(R.string.storage_skills_title).setItems(actions,(d,i)->{if(i==0)addStorageItems(true);else if(i==1)addStorageItems(false);else if(i==2)removeStorageItem();else if(i==3){document.clearStorage();persistApplied();}else editSpecialSkills();}).setNegativeButton(R.string.close,null).show(); }
-    private void addStorageItems(boolean cats) { LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);form.setPadding(dp(24),dp(8),dp(24),0);EditText id=numberField(cats?R.string.cat_id_label:R.string.special_skill_id_label,"0");EditText quantity=numberField(R.string.storage_quantity_label,"1");form.addView(id);form.addView(quantity);new AlertDialog.Builder(this).setTitle(cats?R.string.storage_add_cats:R.string.storage_add_skills).setView(form).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{int itemId=Integer.parseInt(id.getText().toString()),amount=Integer.parseInt(quantity.getText().toString());if(cats)document.addStorageCats(itemId,amount);else document.addStorageSpecialSkills(itemId,amount);persistApplied();}catch(IllegalStateException e){Toast.makeText(this,R.string.storage_full,Toast.LENGTH_LONG).show();}catch(Exception e){showFieldError();}}).show(); }
-    private void removeStorageItem() { int count=document.occupiedStorageCount();if(count==0){Toast.makeText(this,R.string.storage_empty,Toast.LENGTH_SHORT).show();return;}String[] rows=new String[count];for(int i=0;i<count;i++){int slot=document.occupiedStorageSlot(i);rows[i]=getString(R.string.storage_item_row,document.storageItemType(slot),document.storageItemId(slot));}new AlertDialog.Builder(this).setTitle(R.string.storage_remove).setItems(rows,(d,i)->{document.removeOccupiedStorageItem(i);persistApplied();}).setNegativeButton(R.string.close,null).show(); }
-    private void editCrashFixes() { String[] actions=getResources().getStringArray(R.array.crash_fix_actions);new AlertDialog.Builder(this).setTitle(R.string.fix_title).setItems(actions,(d,i)->{if(i==0)document.fixGamatotoCrash();else if(i==1)document.fixOtotoValues();else document.fixTimeErrors(System.currentTimeMillis()/1000L);persistApplied();}).setNegativeButton(R.string.close,null).show(); }
-    private void editMenuFixes() { String[] actions=getResources().getStringArray(R.array.menu_fix_actions);new AlertDialog.Builder(this).setTitle(R.string.fix_title).setItems(actions,(d,i)->{if(i==0)document.unlockEquipMenu();else document.fixOfficerPass();persistApplied();}).setNegativeButton(R.string.close,null).show(); }
+    private void editStorageAndSkills() { String[] actions=getResources().getStringArray(R.array.storage_skill_actions);pages.menu(R.string.storage_skills_title, actions, i -> {if(i==0)addStorageItems(true);else if(i==1)addStorageItems(false);else if(i==2)removeStorageItem();else if(i==3){document.clearStorage();persistApplied();}else editSpecialSkills();}); }
+    private void addStorageItems(boolean cats) { LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);form.setPadding(dp(24),dp(8),dp(24),0);EditText id=numberField(cats?R.string.cat_id_label:R.string.special_skill_id_label,"0");EditText quantity=numberField(R.string.storage_quantity_label,"1");form.addView(id);form.addView(quantity);new AppDialog(this).setTitle(cats?R.string.storage_add_cats:R.string.storage_add_skills).setView(form).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{int itemId=Integer.parseInt(id.getText().toString()),amount=Integer.parseInt(quantity.getText().toString());if(cats)document.addStorageCats(itemId,amount);else document.addStorageSpecialSkills(itemId,amount);persistApplied();}catch(IllegalStateException e){Toast.makeText(this,R.string.storage_full,Toast.LENGTH_LONG).show();}catch(Exception e){showFieldError();}}).show(); }
+    private void removeStorageItem() { int count=document.occupiedStorageCount();if(count==0){Toast.makeText(this,R.string.storage_empty,Toast.LENGTH_SHORT).show();return;}String[] rows=new String[count];for(int i=0;i<count;i++){int slot=document.occupiedStorageSlot(i);rows[i]=getString(R.string.storage_item_row,document.storageItemType(slot),document.storageItemId(slot));}new AppDialog(this).setTitle(R.string.storage_remove).setItems(rows,(d,i)->{document.removeOccupiedStorageItem(i);persistApplied();}).setNegativeButton(R.string.close,null).show(); }
+    private void editCrashFixes() { String[] actions=getResources().getStringArray(R.array.crash_fix_actions);pages.menu(R.string.fix_title, actions, i -> {if(i==0)document.fixGamatotoCrash();else if(i==1)document.fixOtotoValues();else document.fixTimeErrors(System.currentTimeMillis()/1000L);persistApplied();}); }
+    private void editMenuFixes() { String[] actions=getResources().getStringArray(R.array.menu_fix_actions);pages.menu(R.string.fix_title, actions, i -> {if(i==0)document.unlockEquipMenu();else document.fixOfficerPass();persistApplied();}); }
     private void editOtherGuide() {
         String[] actions=getResources().getStringArray(R.array.other_guide_actions);
-        new AlertDialog.Builder(this).setTitle(R.string.other_guide_title).setItems(actions,(d,index)->{
+        pages.menu(R.string.other_guide_title, actions, index -> {
             if(index==0)editPlayTime();
             else if(index==1)requestEnemyGuideId(id->{document.setEnemyGuideUnlocked(id,!document.enemyGuideUnlocked(id));persistApplied();});
             else {document.setAllEnemyGuide(index==2);persistApplied();}
-        }).setNegativeButton(R.string.close,null).show();
+        });
     }
-    private void editPlayTime() { LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);form.setPadding(dp(24),dp(8),dp(24),0);EditText hours=numberField(R.string.playtime_hours_label,Integer.toString(document.playTimeHours()));EditText minutes=numberField(R.string.playtime_minutes_label,Integer.toString(document.playTimeMinutesPart()));EditText seconds=numberField(R.string.playtime_seconds_label,Integer.toString(document.playTimeSecondsPart()));form.addView(hours);form.addView(minutes);form.addView(seconds);new AlertDialog.Builder(this).setTitle(R.string.playtime_title).setView(form).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{document.setPlayTimeComponents(Integer.parseInt(hours.getText().toString()),Integer.parseInt(minutes.getText().toString()),Integer.parseInt(seconds.getText().toString()));persistApplied();}catch(Exception e){Toast.makeText(this,R.string.invalid_number,Toast.LENGTH_SHORT).show();}}).show(); }
+    private void editPlayTime() { LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);form.setPadding(dp(24),dp(8),dp(24),0);EditText hours=numberField(R.string.playtime_hours_label,Integer.toString(document.playTimeHours()));EditText minutes=numberField(R.string.playtime_minutes_label,Integer.toString(document.playTimeMinutesPart()));EditText seconds=numberField(R.string.playtime_seconds_label,Integer.toString(document.playTimeSecondsPart()));form.addView(hours);form.addView(minutes);form.addView(seconds);new AppDialog(this).setTitle(R.string.playtime_title).setView(form).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{document.setPlayTimeComponents(Integer.parseInt(hours.getText().toString()),Integer.parseInt(minutes.getText().toString()),Integer.parseInt(seconds.getText().toString()));persistApplied();}catch(Exception e){Toast.makeText(this,R.string.invalid_number,Toast.LENGTH_SHORT).show();}}).show(); }
     private void editRewards() {
         String[] actions=getResources().getStringArray(R.array.reward_actions);
-        new AlertDialog.Builder(this).setTitle(R.string.rewards_title).setItems(actions,(d,index)->{
+        pages.menu(R.string.rewards_title, actions, index -> {
             if(index<2)requestIndex(R.string.reward_id_label,document.knownUserRankRewardCount(),id->{try{document.setEligibleUserRankRewardClaimed(id,index==0);persistApplied();}catch(IllegalArgumentException error){Toast.makeText(this,R.string.reward_not_unlocked,Toast.LENGTH_LONG).show();}});
             else if(index==2) {document.fixUserRankRewards();persistApplied();}
             else if(index==3)clearRankNotifications();
-            else new AlertDialog.Builder(this).setTitle(R.string.reward_mark_all_title).setMessage(R.string.reward_mark_all_message)
+            else new AppDialog(this).setTitle(R.string.reward_mark_all_title).setMessage(R.string.reward_mark_all_message)
                     .setNegativeButton(R.string.close,null).setPositiveButton(R.string.reward_mark_all_action,(dialog,which)->runFieldAction(()->{
                         int changed=document.markAllEligibleUserRankRewardsClaimed();
                         persistApplied();
                         Toast.makeText(this,getString(R.string.reward_mark_all_result,changed),Toast.LENGTH_LONG).show();
                     })).show();
-        }).setNegativeButton(R.string.close,null).show();
+        });
     }
     private void editStory() {
         String[] actions=getResources().getStringArray(R.array.story_actions);
-        new AlertDialog.Builder(this).setTitle(R.string.story_title).setItems(actions,(d,choice)->{
+        pages.menu(R.string.story_title, actions, choice -> {
             if(choice==0){document.clearTutorial();persistApplied();}
             else if(choice==1){for(int chapter=0;chapter<document.storyChapterCount();chapter++)document.clearStoryChapter(chapter,true);persistApplied();}
             else if(choice==6)chooseStoryChapter(chapter->stageProgressEditor().showStory(chapter));
@@ -1781,17 +1754,17 @@ public final class MainActivity extends AppCompatActivity {
                 if(choice==2)requestIndex(R.string.stage_id_label,document.storyStageCount(),stage->editNumberText(getString(R.string.clear_times_label),document.storyClearTimes(chapter,stage),v->document.setStoryClearTimes(chapter,stage,v)));
                 else {document.clearStoryChapter(chapter,choice==3);persistApplied();}
             });
-        }).setNegativeButton(R.string.close,null).show();
+        });
     }
     private void editTreasuresAndAku() {
         reloadTreasureDocument();
         String[] actions=getResources().getStringArray(R.array.treasure_aku_actions);
-        new AlertDialog.Builder(this).setTitle(R.string.treasure_aku_title).setItems(actions,(d,choice)->runFieldAction(()->{
+        pages.menu(R.string.treasure_aku_title, actions, choice -> runFieldAction(()->{
             if(choice<2)chooseStoryChapter(chapter->{
                 if(choice==0)requestIndex(R.string.stage_id_label,document.storyStageCount(),stage->chooseTreasureGrade(document.storyTreasure(chapter,stage),v->document.setStoryTreasure(chapter,stage,v)));
                 else chooseTreasureGrade(storyChapterTreasureGrade(chapter),v->document.setStoryChapterTreasures(chapter,v));
             }); else if(choice==2){for(int chapter=0;chapter<document.storyChapterCount();chapter++)document.setStoryChapterTreasures(chapter,3);persistApplied();}else if(choice==3)editOutbreaks();else if(choice==4){document.unlockAkuRealm();persistApplied();}else editAkuProgress();
-        })).setNegativeButton(R.string.close,null).show();
+        }));
     }
     private void reloadTreasureDocument() {
         if(document==null||workingCopy==null)return;
@@ -1815,7 +1788,7 @@ public final class MainActivity extends AppCompatActivity {
         String[] grades=getResources().getStringArray(R.array.treasure_grades);
         final int[] selected={current>=0&&current<grades.length?current:-1};
         final android.widget.Button[] confirmButton={null};
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.treasure_grade_label)
+        AlertDialog dialog=new AppDialog(this).setTitle(R.string.treasure_grade_label)
                 .setSingleChoiceItems(grades, selected[0], (window, which)->{
                     selected[0]=which;
                     if(confirmButton[0]!=null)confirmButton[0].setEnabled(true);
@@ -1838,39 +1811,63 @@ public final class MainActivity extends AppCompatActivity {
         String[] names=getResources().getStringArray(R.array.story_chapter_names);
         int count=Math.min(document.storyChapterCount(),names.length);
         String[] shown=Arrays.copyOf(names,count);
-        new AlertDialog.Builder(this).setTitle(R.string.chapter_id_label).setItems(shown,(dialog,chapter)->change.apply(chapter)).setNegativeButton(R.string.close,null).show();
+        pages.menu(R.string.chapter_id_label, shown, chapter -> change.apply(chapter));
     }
-    private void editOutbreaks() { int chapters=document.outbreakChapterCount();String[] chapterRows=new String[chapters];for(int i=0;i<chapters;i++)chapterRows[i]=getString(R.string.outbreak_chapter_row,document.outbreakChapterId(i),document.outbreakStageCount(i));new AlertDialog.Builder(this).setTitle(R.string.outbreak_chapter_label).setItems(chapterRows,(dialog,chapter)->{String[] actions=getResources().getStringArray(R.array.outbreak_actions);new AlertDialog.Builder(this).setTitle(getString(R.string.outbreak_chapter_title,document.outbreakChapterId(chapter))).setItems(actions,(d,i)->{if(i==0)editOutbreakStage(chapter);else{document.setOutbreakChapterCleared(chapter,i==1);persistApplied();}}).setNegativeButton(R.string.close,null).show();}).setNegativeButton(R.string.close,null).show(); }
-    private void editOutbreakStage(int chapter) { int stages=document.outbreakStageCount(chapter);String[] rows=new String[stages];for(int i=0;i<stages;i++)rows[i]=getString(R.string.outbreak_stage_row,document.outbreakStageId(chapter,i),getString(document.outbreakCleared(chapter,i)?R.string.state_cleared:R.string.state_uncleared));new AlertDialog.Builder(this).setTitle(R.string.outbreak_stage_label).setItems(rows,(d,stage)->{document.setOutbreakCleared(chapter,stage,!document.outbreakCleared(chapter,stage));persistApplied();}).setNegativeButton(R.string.close,null).show(); }
+    private void editOutbreaks() {
+        String[] chapters = new String[document.outbreakChapterCount()];
+        for (int i=0; i<chapters.length; i++)
+            chapters[i] = getString(R.string.outbreak_chapter_row,document.outbreakChapterId(i),document.outbreakStageCount(i));
+        pages.menu(R.string.outbreak_chapter_label, chapters, chapter -> {
+            String title = getString(R.string.outbreak_chapter_title,document.outbreakChapterId(chapter));
+            pages.menu(title, getResources().getTextArray(R.array.outbreak_actions), action -> {
+                if (action == 0) editOutbreakStage(chapter);
+                else { document.setOutbreakChapterCleared(chapter,action==1); persistApplied(); }
+            });
+        });
+    }
+
+    private void editOutbreakStage(int chapter) {
+        pages.liveMenu(R.string.outbreak_stage_label, () -> {
+            String[] rows = new String[document.outbreakStageCount(chapter)];
+            for (int i=0; i<rows.length; i++) rows[i] = getString(R.string.outbreak_stage_row,
+                    document.outbreakStageId(chapter,i),
+                    getString(document.outbreakCleared(chapter,i) ? R.string.state_cleared : R.string.state_uncleared));
+            return rows;
+        }, stage -> {
+            document.setOutbreakCleared(chapter,stage,!document.outbreakCleared(chapter,stage));
+            persistApplied();
+            pages.refresh();
+        });
+    }
     private void editAkuProgress() {
         if(document.akuChapterCount()==0||document.akuStarCount()==0){Toast.makeText(this,R.string.no_aku_data,Toast.LENGTH_SHORT).show();return;}
         LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);form.setPadding(dp(24),dp(8),dp(24),0);EditText progress=numberField(R.string.aku_progress_label,"0");EditText clears=numberField(R.string.clear_times_label,"1");form.addView(progress);form.addView(clears);
-        new AlertDialog.Builder(this).setTitle(R.string.aku_title).setView(form).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{document.setAkuProgress(Integer.parseInt(progress.getText().toString()),Integer.parseInt(clears.getText().toString()));persistApplied();}catch(Exception e){showFieldError(e);}}).show();
+        new AppDialog(this).setTitle(R.string.aku_title).setView(form).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{document.setAkuProgress(Integer.parseInt(progress.getText().toString()),Integer.parseInt(clears.getText().toString()));persistApplied();}catch(Exception e){showFieldError(e);}}).show();
     }
     private void editMissions() {
         int[] ids=document.missionIds();String[] actions=getResources().getStringArray(R.array.mission_actions);
-        new AlertDialog.Builder(this).setTitle(getString(R.string.missions_title,ids.length)).setItems(actions,(d,choice)->requestMissionId(ids,id->{document.setMissionCompletion(id,choice==0?2:choice==1?4:0);persistApplied();})).setNegativeButton(R.string.close,null).show();
+        pages.menu(getString(R.string.missions_title,ids.length), actions, choice -> requestMissionId(ids,id->{document.setMissionCompletion(id,choice==0?2:choice==1?4:0);persistApplied();}));
     }
     private void editChallengeAndDojo() {
         String[] choices=getResources().getStringArray(R.array.challenge_actions);
-        new AlertDialog.Builder(this).setTitle(R.string.challenge_dojo_title).setItems(choices,(d,index)->{
+        pages.menu(R.string.challenge_dojo_title, choices, index -> {
             if(index==0)editNumber(R.string.challenge_score_label,document.challengeScore(),document::setChallengeScore);
             else if(index==1)editNumber(R.string.dojo_score_label,document.dojoScore(),document::setDojoScore);
             else if(index==2)editTimedScore();
             else editStageMap(SaveDocument.StageMap.DOJO,choices[index]);
-        }).setNegativeButton(R.string.close,null).show();
+        });
     }
     private void editTimedScore() { requestIndex(R.string.chapter_id_label,document.timedScoreChapterCount(),chapter->requestIndex(R.string.stage_id_label,document.timedScoreStageCount(),stage->editNumberText(getString(R.string.timed_score_label),document.timedScore(chapter,stage),v->document.setTimedScore(chapter,stage,v)))); }
-    private void editEnigmaAndGauntlets() { String[] actions=getResources().getStringArray(R.array.enigma_gauntlet_actions);new AlertDialog.Builder(this).setTitle(R.string.enigma_gauntlet_title).setItems(actions,(d,i)->{if(i==0)editNumberText(actions[i],0,id->document.addActiveEnigmaStage(id,System.currentTimeMillis()/1000L));else if(i==1){document.clearActiveEnigmaStages();persistApplied();}else if(i==2)editStageMap(SaveDocument.StageMap.GAUNTLETS,actions[i]);else if(i==3)editStageMap(SaveDocument.StageMap.COLLAB_GAUNTLETS,actions[i]);else editStageMap(SaveDocument.StageMap.ENIGMA_CLEARS,actions[i]);}).setNegativeButton(R.string.close,null).show(); }
+    private void editEnigmaAndGauntlets() { String[] actions=getResources().getStringArray(R.array.enigma_gauntlet_actions);pages.menu(R.string.enigma_gauntlet_title, actions, i -> {if(i==0)editNumberText(actions[i],0,id->document.addActiveEnigmaStage(id,System.currentTimeMillis()/1000L));else if(i==1){document.clearActiveEnigmaStages();persistApplied();}else if(i==2)editStageMap(SaveDocument.StageMap.GAUNTLETS,actions[i]);else if(i==3)editStageMap(SaveDocument.StageMap.COLLAB_GAUNTLETS,actions[i]);else editStageMap(SaveDocument.StageMap.ENIGMA_CLEARS,actions[i]);}); }
     private EditText numberField(int hint,String value) { EditText field=new EditText(this);field.setHint(hint);field.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_SIGNED);field.setText(value);return field; }
     private void editMapChoice(SaveDocument.StageMap[] maps,int namesResource) {
         String[] names=getResources().getStringArray(namesResource);
-        new AlertDialog.Builder(this).setTitle(R.string.map_editor_title).setItems(names,(d,index)->runFieldAction(()->editStageMap(maps[index],names[index]))).setNegativeButton(R.string.close,null).show();
+        pages.menu(R.string.map_editor_title, names, index -> runFieldAction(()->editStageMap(maps[index],names[index])));
     }
     private void editEventMaps() {
         String[] names=getResources().getStringArray(R.array.event_map_types);
         int[] first={1,0,0},last={48,435,272},storageType={0,1,2};
-        new AlertDialog.Builder(this).setTitle(R.string.event_maps_name).setItems(names,(d,index)->chooseStageMapScope(SaveDocument.StageMap.EVENT,names[index],first[index],last[index],storageType[index]*500)).setNegativeButton(R.string.close,null).show();
+        pages.menu(R.string.event_maps_name, names, index -> chooseStageMapScope(SaveDocument.StageMap.EVENT,names[index],first[index],last[index],storageType[index]*500));
     }
     private void editStageMap(SaveDocument.StageMap type,String name) {
         int maps=document.stageMapCount(type);if(maps==0){Toast.makeText(this,R.string.no_map_data,Toast.LENGTH_SHORT).show();return;}
@@ -1879,24 +1876,24 @@ public final class MainActivity extends AppCompatActivity {
     private void chooseStageMapScope(SaveDocument.StageMap type,String name,int min,int max,int mapBase) {
         if(max<min){Toast.makeText(this,R.string.no_map_data,Toast.LENGTH_SHORT).show();return;}
         String[] actions=getResources().getStringArray(R.array.map_scope_actions);
-        new AlertDialog.Builder(this).setTitle(name).setItems(actions,(d,choice)->{
+        pages.menu(name, actions, choice -> {
             if(choice==0)requestNumberRange(R.string.map_id_label,min,max,id->editStageMapAt(type,mapBase+id,name));
             else if(choice==1)editStageMapBatch(type,name,min,max,mapBase);
             else if(choice==2)chooseBatchCrownCount(type,name,mapBase+min,mapBase+max);
             else runFieldAction(()->stageProgressEditor().showMaps(type,name,min,max,mapBase));
-        }).setNegativeButton(R.string.close,null).show();
+        });
     }
     private void editStageMapAt(SaveDocument.StageMap type,int map,String name) {
             String[] actions=getResources().getStringArray(R.array.stage_map_actions);
-            new AlertDialog.Builder(this).setTitle(name).setItems(actions,(d,choice)->{
+            pages.menu(name, actions, choice -> {
                 if(choice==0)requestIndex(R.string.star_id_label,document.stageMapStarCount(type,map),star->requestIndex(R.string.stage_id_label,document.stageMapStageCount(type,map,star),stage->editNumberText(getString(R.string.clear_times_label),document.stageMapClearTimes(type,map,star,stage),v->document.setStageMapClearTimes(type,map,star,stage,v))));
                 else if(choice==1)chooseMapCrownCount(type,map,name);
                 else if(choice==2)runFieldAction(()->{if(usesExpandedCrownRange(type,map))document.clearStageMap(type,map,false,document.stageMapMaxStarCount(type,map));else document.clearStageMap(type,map,false);persistApplied();});
                 else stageProgressEditor().showMap(type,map,name);
-            }).setNegativeButton(R.string.close,null).show();
+            });
     }
     private StageProgressEditor stageProgressEditor() {
-        return new StageProgressEditor(this,document,(title,current,change)->
+        return new StageProgressEditor(this,pages,document,(title,current,change)->
                 editNumberText(title,current,change::accept,false,0,65535,false,R.string.stage_zero_clear_hint),
                 this::persistApplied,this::showFieldError);
     }
@@ -1910,21 +1907,21 @@ public final class MainActivity extends AppCompatActivity {
         try { maximum=completionCrownLimit(type,map); } catch(RuntimeException error){showFieldError(error);return;}
         if(maximum<=0){Toast.makeText(this,R.string.no_map_data,Toast.LENGTH_SHORT).show();return;}
         String[] options=new String[maximum];for(int i=0;i<maximum;i++)options[i]=getString(R.string.crown_count_option,i+1);
-        new AlertDialog.Builder(this).setTitle(getString(R.string.crown_count_title)+" · "+name).setItems(options,(d,index)->runFieldAction(()->{document.clearStageMap(type,map,true,index+1);persistApplied();})).setNegativeButton(R.string.close,null).show();
+        new AppDialog(this).setTitle(getString(R.string.crown_count_title)+" · "+name).setItems(options,(d,index)->runFieldAction(()->{document.clearStageMap(type,map,true,index+1);persistApplied();})).setNegativeButton(R.string.close,null).show();
     }
     private void editStageMapBatch(SaveDocument.StageMap type,String name,int min,int max,int mapBase) {
         String[] actions=getResources().getStringArray(R.array.stage_map_batch_actions);
-        new AlertDialog.Builder(this).setTitle(getString(R.string.batch_map_title,name)).setItems(actions,(d,choice)->requestBatchMapRange(name,min,max,(first,last)->{
+        pages.menu(getString(R.string.batch_map_title,name), actions, choice -> requestBatchMapRange(name,min,max,(first,last)->{
             int actualFirst=mapBase+first,actualLast=mapBase+last;
             if(choice==0)chooseBatchCrownCount(type,name,actualFirst,actualLast);
             else runFieldAction(()->{if(usesExpandedCrownRange(type,actualFirst)){int crowns=completionCrownRangeLimit(type,actualFirst,actualLast);document.clearStageMaps(type,actualFirst,actualLast,false,crowns);}else document.clearStageMaps(type,actualFirst,actualLast,false);persistApplied();});
-        })).setNegativeButton(R.string.close,null).show();
+        }));
     }
     private interface MapRangeChange { void apply(int first,int last); }
     private void requestBatchMapRange(String name,int min,int max,MapRangeChange change) {
         LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);form.setPadding(dp(24),dp(8),dp(24),0);
         EditText first=numberField(R.string.batch_start_map,Integer.toString(min));EditText last=numberField(R.string.batch_end_map,Integer.toString(max));form.addView(first);form.addView(last);
-        new AlertDialog.Builder(this).setTitle(getString(R.string.batch_map_title,name)).setView(form).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{
+        new AppDialog(this).setTitle(getString(R.string.batch_map_title,name)).setView(form).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{
             try { int from=Integer.parseInt(first.getText().toString().trim()),to=Integer.parseInt(last.getText().toString().trim());if(from<min||to>max||from>to)throw new NumberFormatException();change.apply(from,to); }
             catch(NumberFormatException error){Toast.makeText(this,R.string.invalid_map_range,Toast.LENGTH_SHORT).show();}
             catch(RuntimeException error){showFieldError(error);}
@@ -1936,7 +1933,7 @@ public final class MainActivity extends AppCompatActivity {
         catch(RuntimeException error){showFieldError(error);return;}
         if(maximum<=0){Toast.makeText(this,R.string.no_batch_map_data,Toast.LENGTH_SHORT).show();return;}
         String[] options=new String[maximum];for(int i=0;i<maximum;i++)options[i]=getString(R.string.crown_count_option,i+1);
-        new AlertDialog.Builder(this).setTitle(getString(R.string.crown_count_title)+" · "+name).setItems(options,(d,index)->runFieldAction(()->{if(type==SaveDocument.StageMap.ZERO_LEGENDS)document.clearStageMapsUpToConfiguredCrowns(type,firstMap,lastMap,true,index+1);else document.clearStageMaps(type,firstMap,lastMap,true,index+1);persistApplied();})).setNegativeButton(R.string.close,null).show();
+        new AppDialog(this).setTitle(getString(R.string.crown_count_title)+" · "+name).setItems(options,(d,index)->runFieldAction(()->{if(type==SaveDocument.StageMap.ZERO_LEGENDS)document.clearStageMapsUpToConfiguredCrowns(type,firstMap,lastMap,true,index+1);else document.clearStageMaps(type,firstMap,lastMap,true,index+1);persistApplied();})).setNegativeButton(R.string.close,null).show();
     }
     private int completionCrownRangeLimit(SaveDocument.StageMap type,int firstMap,int lastMap) {
         if(type==SaveDocument.StageMap.ZERO_LEGENDS){int maximum=0;for(int map=firstMap;map<=lastMap;map++)maximum=Math.max(maximum,completionCrownLimit(type,map));return maximum;}
@@ -1944,74 +1941,146 @@ public final class MainActivity extends AppCompatActivity {
     }
     private void editGamatoto() {
         String[] actions=getResources().getStringArray(R.array.gamatoto_actions);
-        new AlertDialog.Builder(this).setTitle(R.string.gamatoto_title).setItems(actions,(d,index)->runFieldAction(()->{
+        pages.menu(R.string.gamatoto_title, actions, index -> runFieldAction(()->{
             if(index==0)editNumber(R.string.gamatoto_level_label,document.gamatotoLevel(),document::setGamatotoLevel);
             else if(index==1)editNumber(R.string.gamatoto_xp_label,document.gamatotoXp(),document::setGamatotoXp);
             else editGamatotoHelpers();
-        })).setNegativeButton(R.string.close,null).show();
+        }));
     }
-    private void editGamatotoHelpers() { int[] current=document.gamatotoHelperRarityAmounts();String[] names=getResources().getStringArray(R.array.gamatoto_helper_rarities);LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);form.setPadding(dp(24),dp(8),dp(24),0);EditText[] fields=new EditText[names.length];for(int i=0;i<names.length;i++){fields[i]=numberField(R.string.helper_amount_label,Integer.toString(current[i]));fields[i].setHint(names[i]);form.addView(fields[i]);}new AlertDialog.Builder(this).setTitle(R.string.gamatoto_helpers_title).setView(form).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{int[] amounts=new int[fields.length];for(int i=0;i<fields.length;i++)amounts[i]=Integer.parseInt(fields[i].getText().toString());document.setGamatotoHelperRarityAmounts(amounts);persistApplied();}catch(Exception e){Toast.makeText(this,R.string.invalid_helper_amounts,Toast.LENGTH_LONG).show();}}).show(); }
+    private void editGamatotoHelpers() { int[] current=document.gamatotoHelperRarityAmounts();String[] names=getResources().getStringArray(R.array.gamatoto_helper_rarities);LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);form.setPadding(dp(24),dp(8),dp(24),0);EditText[] fields=new EditText[names.length];for(int i=0;i<names.length;i++){fields[i]=numberField(R.string.helper_amount_label,Integer.toString(current[i]));fields[i].setHint(names[i]);form.addView(fields[i]);}new AppDialog(this).setTitle(R.string.gamatoto_helpers_title).setView(form).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{int[] amounts=new int[fields.length];for(int i=0;i<fields.length;i++)amounts[i]=Integer.parseInt(fields[i].getText().toString());document.setGamatotoHelperRarityAmounts(amounts);persistApplied();}catch(Exception e){Toast.makeText(this,R.string.invalid_helper_amounts,Toast.LENGTH_LONG).show();}}).show(); }
     private void editOtoto() {
         String[] actions=getResources().getStringArray(R.array.ototo_actions);
-        new AlertDialog.Builder(this).setTitle(R.string.ototo_title).setItems(actions,(d,index)->runFieldAction(()->{
+        pages.menu(R.string.ototo_title, actions, index -> runFieldAction(()->{
             if(index==0)editBaseMaterials();
             else if(index==1)editNumber(R.string.engineers_label,document.ototoEngineers(),document::setOtotoEngineers);
             else if(index==2)editCannon();
             else { document.maxAllCannons(); persistApplied(); }
-        })).setNegativeButton(R.string.close,null).show();
+        }));
     }
-    private void editBaseMaterials() { int count=document.baseMaterialCount();String[] names=getResources().getStringArray(R.array.base_material_names);String[] rows=new String[count];for(int i=0;i<count;i++){String name=i<names.length?names[i]:getString(R.string.material_id_label)+" "+i;rows[i]=getString(R.string.material_row,name,i,document.baseMaterial(i));}new AlertDialog.Builder(this).setTitle(R.string.material_amount_label).setItems(rows,(d,index)->editNumberText(rows[index],document.baseMaterial(index),v->document.setBaseMaterial(index,v))).setNegativeButton(R.string.close,null).setNeutralButton(R.string.material_set_all,(d,w)->editNumberText(getString(R.string.material_set_all),document.baseMaterial(0),v->{for(int i=0;i<count;i++)document.setBaseMaterial(i,v);})).show(); }
+    private void editBaseMaterials() {
+        int count = document.baseMaterialCount();
+        String[] names = getResources().getStringArray(R.array.base_material_names);
+        pages.liveMenu(R.string.material_amount_label, () -> {
+            String[] rows = new String[count+1];
+            for (int i=0; i<count; i++) {
+                String name = i<names.length ? names[i] : getString(R.string.material_id_label)+" "+i;
+                rows[i] = getString(R.string.material_row,name,i,document.baseMaterial(i));
+            }
+            rows[count] = getString(R.string.material_set_all);
+            return rows;
+        }, index -> {
+            if (index == count) editNumberText(getString(R.string.material_set_all),document.baseMaterial(0),
+                    value -> { for (int i=0; i<count; i++) document.setBaseMaterial(i,value); });
+            else editNumberText(index<names.length ? names[index] : getString(R.string.material_id_label)+" "+index,
+                    document.baseMaterial(index), value -> document.setBaseMaterial(index,value));
+        });
+    }
+
     private void editCannon() {
-        String[] cannonNames=getResources().getStringArray(R.array.cannon_names),developmentNames=getResources().getStringArray(R.array.cannon_development_names);
-        String[] rows=new String[document.cannonCount()];for(int i=0;i<rows.length;i++){int id=document.cannonId(i),development=document.cannonDevelopment(i);String name=id<cannonNames.length?cannonNames[id]:getString(R.string.cannons_title);String developmentName=development>=0&&development<developmentNames.length?developmentNames[development]:Integer.toString(development);rows[i]=id==0?getString(R.string.cannon_row_parts,name,id):getString(R.string.cannon_row,name,id,developmentName);}
-        new AlertDialog.Builder(this).setTitle(R.string.cannons_title).setItems(rows,(d,index)->{
-            int cannonId=document.cannonId(index),parts=document.cannonPartCount(index);int optionCount=parts+(cannonId==0?0:1);String[] options=new String[optionCount];String[] partNames=getResources().getStringArray(R.array.cannon_part_names);
-            int offset=0;
-            if(cannonId!=0) options[offset++]=getString(R.string.cannon_development_label);
-            for(int p=0;p<parts;p++){int nameIndex=cannonId==0?0:1+(cannonId-1)*3+p;String partName=nameIndex<partNames.length?partNames[nameIndex]:getString(R.string.cannon_development_label);options[offset+p]=getString(R.string.cannon_part_row,partName,p,document.cannonPartLevel(index,p)+(p==0?1:0));}
-            new AlertDialog.Builder(this).setTitle(rows[index]).setItems(options,(x,choice)->{
-                if(cannonId!=0&&choice==0) editNumberText(options[0],document.cannonDevelopment(index),v->document.setCannonDevelopment(index,v));
-                else { int part=cannonId==0?choice:choice-1;int nameIndex=cannonId==0?0:1+(cannonId-1)*3+part;String partName=nameIndex<partNames.length?partNames[nameIndex]:getString(R.string.cannon_development_label);int displayLevel=document.cannonPartLevel(index,part)+(part==0?1:0);editNumberText(getString(R.string.cannon_part_label,partName,part),displayLevel,v->document.setCannonPartLevel(index,part,v-(part==0?1:0))); }
-            }).show();
-        }).setNegativeButton(R.string.close,null).show();
+        String[] names = getResources().getStringArray(R.array.cannon_names);
+        String[] levels = getResources().getStringArray(R.array.cannon_development_names);
+        pages.liveMenu(R.string.cannons_title, () -> {
+            String[] rows = new String[document.cannonCount()];
+            for (int i=0; i<rows.length; i++) {
+                int id = document.cannonId(i), level = document.cannonDevelopment(i);
+                String name = id>=0 && id<names.length ? names[id] : getString(R.string.cannons_title);
+                String rank = level>=0 && level<levels.length ? levels[level] : Integer.toString(level);
+                rows[i] = id==0 ? getString(R.string.cannon_row_parts,name,id) : getString(R.string.cannon_row,name,id,rank);
+            }
+            return rows;
+        }, index -> {
+            int id = document.cannonId(index);
+            editCannonParts(index, id, id>=0 && id<names.length ? names[id] : getString(R.string.cannons_title));
+        });
+    }
+
+    private void editCannonParts(int index, int id, String title) {
+        int offset = id==0 ? 0 : 1;
+        String[] names = getResources().getStringArray(R.array.cannon_part_names);
+        String[] parts = new String[document.cannonPartCount(index)];
+        for (int p=0; p<parts.length; p++) {
+            int key = id==0 ? 0 : 1+(id-1)*3+p;
+            parts[p] = key>=0 && key<names.length ? names[key] : getString(R.string.cannon_development_label);
+        }
+        pages.liveMenu(title, () -> {
+            String[] rows = new String[parts.length+offset];
+            if (offset!=0) rows[0] = getString(R.string.cannon_development_label);
+            for (int p=0; p<parts.length; p++) rows[p+offset] = getString(R.string.cannon_part_row,
+                    parts[p],p,document.cannonPartLevel(index,p)+(p==0 ? 1 : 0));
+            return rows;
+        }, choice -> {
+            int part = choice-offset;
+            if (part<0) editNumberText(getString(R.string.cannon_development_label),document.cannonDevelopment(index),
+                    value -> document.setCannonDevelopment(index,value));
+            else {
+                int adjustment = part==0 ? 1 : 0;
+                editNumberText(getString(R.string.cannon_part_label,parts[part],part),
+                        document.cannonPartLevel(index,part)+adjustment,
+                        value -> document.setCannonPartLevel(index,part,value-adjustment));
+            }
+        });
     }
     private void editCatShrine() {
         String[] actions=getResources().getStringArray(R.array.shrine_actions);
-        new AlertDialog.Builder(this).setTitle(R.string.shrine_title).setItems(actions,(d,index)->{
+        pages.menu(R.string.shrine_title, actions, index -> {
             if(index==0)editNumber(R.string.shrine_level_label,document.catShrineLevel(),document::setCatShrineLevel);
             else if(index==1)editLong(R.string.shrine_xp_label,document.catShrineXp(),document::setCatShrineXp);
             else {document.setCatShrineGone(index==3);persistApplied();}
-        }).setNegativeButton(R.string.close,null).show();
+        });
     }
     private void editLineups() { editNumber(R.string.unlocked_lineups_label,document.unlockedLineups(),document::setUnlockedLineups); }
-    private void editLineupsAndGambling() { String[] actions=getResources().getStringArray(R.array.lineup_gambling_actions);new AlertDialog.Builder(this).setTitle(R.string.lineup_gambling_title).setItems(actions,(d,i)->{if(i==0)editLineups();else{document.resetGambling(SaveDocument.GamblingTable.WILDCAT_SLOTS);document.resetGambling(SaveDocument.GamblingTable.CAT_SCRATCHER);persistApplied();}}).setNegativeButton(R.string.close,null).show(); }
-    private void editGambling() { String[] tables=getResources().getStringArray(R.array.gambling_tables);new AlertDialog.Builder(this).setTitle(R.string.gambling_title).setItems(tables,(d,i)->editGamblingTable(i==0?SaveDocument.GamblingTable.WILDCAT_SLOTS:SaveDocument.GamblingTable.CAT_SCRATCHER,tables[i])).setNegativeButton(R.string.close,null).show(); }
-    private void editGamblingTable(SaveDocument.GamblingTable type,String titleText) { String[] actions=getResources().getStringArray(R.array.gambling_actions);new AlertDialog.Builder(this).setTitle(titleText).setItems(actions,(d,i)->{if(i==0)addGamblingStart(type);else if(i==1)chooseGamblingStart(type,false);else if(i==2)chooseGamblingStart(type,true);else{document.resetGambling(type);persistApplied();}}).setNegativeButton(R.string.close,null).show(); }
-    private void addGamblingStart(SaveDocument.GamblingTable type) { LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);form.setPadding(dp(24),dp(8),dp(24),0);EditText id=numberField(R.string.gambling_event_id,"0");EditText date=numberField(R.string.gambling_date_label,"20260101");form.addView(id);form.addView(date);new AlertDialog.Builder(this).setTitle(R.string.gambling_add).setView(form).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{document.addGamblingStart(type,Integer.parseInt(id.getText().toString()),Integer.parseInt(date.getText().toString()));persistApplied();}catch(Exception e){Toast.makeText(this,R.string.invalid_number,Toast.LENGTH_SHORT).show();}}).show(); }
-    private void chooseGamblingStart(SaveDocument.GamblingTable type,boolean remove) { int count=document.gamblingStartCount(type);if(count==0){Toast.makeText(this,R.string.no_gambling_records,Toast.LENGTH_SHORT).show();return;}String[] rows=new String[count];for(int i=0;i<count;i++)rows[i]=getString(R.string.gambling_row,document.gamblingStartKey(type,i),document.gamblingStartDate(type,i));new AlertDialog.Builder(this).setTitle(R.string.gambling_title).setItems(rows,(d,i)->{if(remove){document.removeGamblingStart(type,i);persistApplied();}else editNumberText(rows[i],document.gamblingStartDate(type,i),v->document.setGamblingStartDate(type,i,v));}).setNegativeButton(R.string.close,null).show(); }
-    private void editPassAndRestart() { String[] actions=getResources().getStringArray(R.array.pass_restart_actions);new AlertDialog.Builder(this).setTitle(R.string.pass_restart_title).setItems(actions,(d,i)->{if(i==0)editNumberText(actions[i],Math.max(1,document.goldPassOfficerId()),v->document.grantGoldPass(v,System.currentTimeMillis()/1000L,30));else if(i==1){document.removeGoldPass();persistApplied();}else{document.setRestartPackState(1);persistApplied();}}).setNegativeButton(R.string.close,null).show(); }
+    private void editLineupsAndGambling() { String[] actions=getResources().getStringArray(R.array.lineup_gambling_actions);pages.menu(R.string.lineup_gambling_title, actions, i -> {if(i==0)editLineups();else{document.resetGambling(SaveDocument.GamblingTable.WILDCAT_SLOTS);document.resetGambling(SaveDocument.GamblingTable.CAT_SCRATCHER);persistApplied();}}); }
+    private void editGambling() { String[] tables=getResources().getStringArray(R.array.gambling_tables);pages.menu(R.string.gambling_title, tables, i -> editGamblingTable(i==0?SaveDocument.GamblingTable.WILDCAT_SLOTS:SaveDocument.GamblingTable.CAT_SCRATCHER,tables[i])); }
+    private void editGamblingTable(SaveDocument.GamblingTable type,String titleText) { String[] actions=getResources().getStringArray(R.array.gambling_actions);pages.menu(titleText, actions, i -> {if(i==0)addGamblingStart(type);else if(i==1)chooseGamblingStart(type,false);else if(i==2)chooseGamblingStart(type,true);else{document.resetGambling(type);persistApplied();}}); }
+    private void addGamblingStart(SaveDocument.GamblingTable type) { LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);form.setPadding(dp(24),dp(8),dp(24),0);EditText id=numberField(R.string.gambling_event_id,"0");EditText date=numberField(R.string.gambling_date_label,"20260101");form.addView(id);form.addView(date);new AppDialog(this).setTitle(R.string.gambling_add).setView(form).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{document.addGamblingStart(type,Integer.parseInt(id.getText().toString()),Integer.parseInt(date.getText().toString()));persistApplied();}catch(Exception e){Toast.makeText(this,R.string.invalid_number,Toast.LENGTH_SHORT).show();}}).show(); }
+    private void chooseGamblingStart(SaveDocument.GamblingTable type,boolean remove) { int count=document.gamblingStartCount(type);if(count==0){Toast.makeText(this,R.string.no_gambling_records,Toast.LENGTH_SHORT).show();return;}String[] rows=new String[count];for(int i=0;i<count;i++)rows[i]=getString(R.string.gambling_row,document.gamblingStartKey(type,i),document.gamblingStartDate(type,i));new AppDialog(this).setTitle(R.string.gambling_title).setItems(rows,(d,i)->{if(remove){document.removeGamblingStart(type,i);persistApplied();}else editNumberText(rows[i],document.gamblingStartDate(type,i),v->document.setGamblingStartDate(type,i,v));}).setNegativeButton(R.string.close,null).show(); }
+    private void editPassAndRestart() { String[] actions=getResources().getStringArray(R.array.pass_restart_actions);pages.menu(R.string.pass_restart_title, actions, i -> {if(i==0)editNumberText(actions[i],Math.max(1,document.goldPassOfficerId()),v->document.grantGoldPass(v,System.currentTimeMillis()/1000L,30));else if(i==1){document.removeGoldPass();persistApplied();}else{document.setRestartPackState(1);persistApplied();}}); }
     private interface LongChange { void apply(long value); }
-    private void editLong(int title,long current,LongChange change) { EditText field=new EditText(this);field.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);field.setText(String.valueOf(current));new AlertDialog.Builder(this).setTitle(title).setView(dialogInput(field)).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{change.apply(Long.parseLong(field.getText().toString()));workingCopy=document.toBytes();persistSession(false,getString(title));}catch(NumberFormatException e){Toast.makeText(this,R.string.invalid_number,Toast.LENGTH_SHORT).show();}}).show(); }
-    private void editLongText(String title,long current,LongChange change) { EditText field=new EditText(this);field.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_SIGNED);field.setText(String.valueOf(current));new AlertDialog.Builder(this).setTitle(title).setView(dialogInput(field)).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{change.apply(Long.parseLong(field.getText().toString()));workingCopy=document.toBytes();persistSession(false,title);}catch(NumberFormatException e){Toast.makeText(this,R.string.invalid_number,Toast.LENGTH_SHORT).show();}}).show(); }
-    private void requestMissionId(int[] ids,IndexChange change) { EditText field=new EditText(this);field.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);field.setHint(R.string.mission_id_hint);new AlertDialog.Builder(this).setTitle(R.string.mission_id_label).setView(dialogInput(field)).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{int id=Integer.parseInt(field.getText().toString());boolean found=false;for(int value:ids)if(value==id){found=true;break;}if(!found)throw new NumberFormatException();change.apply(id);}catch(NumberFormatException e){Toast.makeText(this,R.string.invalid_mission_id,Toast.LENGTH_SHORT).show();}}).show(); }
-    private void requestEnemyGuideId(IndexChange change) { EditText field=new EditText(this);field.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);field.setHint(getString(R.string.enemy_id_hint,2,document.enemyGuideCount()+1));new AlertDialog.Builder(this).setTitle(R.string.enemy_id_label).setView(dialogInput(field)).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{int displayed=Integer.parseInt(field.getText().toString());if(displayed<2||displayed>document.enemyGuideCount()+1)throw new NumberFormatException();change.apply(displayed-2);}catch(NumberFormatException e){Toast.makeText(this,R.string.invalid_number,Toast.LENGTH_SHORT).show();}}).show(); }
+    private void editLong(int title,long current,LongChange change) { EditText field=new EditText(this);field.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);field.setText(String.valueOf(current));new AppDialog(this).setTitle(title).setView(dialogInput(field)).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{change.apply(Long.parseLong(field.getText().toString()));workingCopy=document.toBytes();persistSession(false,getString(title));}catch(NumberFormatException e){Toast.makeText(this,R.string.invalid_number,Toast.LENGTH_SHORT).show();}}).show(); }
+    private void editLongText(String title,long current,LongChange change) { EditText field=new EditText(this);field.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_SIGNED);field.setText(String.valueOf(current));new AppDialog(this).setTitle(title).setView(dialogInput(field)).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{change.apply(Long.parseLong(field.getText().toString()));workingCopy=document.toBytes();persistSession(false,title);pages.refresh();}catch(NumberFormatException e){Toast.makeText(this,R.string.invalid_number,Toast.LENGTH_SHORT).show();}}).show(); }
+    private void requestMissionId(int[] ids,IndexChange change) { EditText field=new EditText(this);field.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);field.setHint(R.string.mission_id_hint);new AppDialog(this).setTitle(R.string.mission_id_label).setView(dialogInput(field)).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{int id=Integer.parseInt(field.getText().toString());boolean found=false;for(int value:ids)if(value==id){found=true;break;}if(!found)throw new NumberFormatException();change.apply(id);}catch(NumberFormatException e){Toast.makeText(this,R.string.invalid_mission_id,Toast.LENGTH_SHORT).show();}}).show(); }
+    private void requestEnemyGuideId(IndexChange change) { EditText field=new EditText(this);field.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);field.setHint(getString(R.string.enemy_id_hint,2,document.enemyGuideCount()+1));new AppDialog(this).setTitle(R.string.enemy_id_label).setView(dialogInput(field)).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{int displayed=Integer.parseInt(field.getText().toString());if(displayed<2||displayed>document.enemyGuideCount()+1)throw new NumberFormatException();change.apply(displayed-2);}catch(NumberFormatException e){Toast.makeText(this,R.string.invalid_number,Toast.LENGTH_SHORT).show();}}).show(); }
     private void runFieldAction(Runnable action) { try{action.run();}catch(RuntimeException error){showFieldError(error);} }
     private interface IndexChange { void apply(int index); }
-    private void requestIndex(int title,int count,IndexChange change) { if(count<=0){showFieldError();return;}EditText field=new EditText(this);field.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);field.setHint(getString(R.string.index_range,count-1));new AlertDialog.Builder(this).setTitle(title).setView(dialogInput(field)).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{int value=Integer.parseInt(field.getText().toString());if(value<0||value>=count)throw new NumberFormatException();change.apply(value);}catch(NumberFormatException e){Toast.makeText(this,R.string.invalid_number,Toast.LENGTH_SHORT).show();}catch(RuntimeException e){showFieldError();}}).show(); }
-    private void requestNumberRange(int title,int min,int max,IndexChange change) { EditText field=new EditText(this);field.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);field.setHint(getString(R.string.number_range,min,max));new AlertDialog.Builder(this).setTitle(title).setView(dialogInput(field)).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{int value=Integer.parseInt(field.getText().toString());if(value<min||value>max)throw new NumberFormatException();change.apply(value);}catch(NumberFormatException e){Toast.makeText(this,R.string.invalid_number,Toast.LENGTH_SHORT).show();}catch(RuntimeException e){showFieldError();}}).show(); }
+    private void requestIndex(int title, int count, IndexChange change) {
+        if (count <= 0) { showFieldError(); return; }
+        requestNumberRange(title,0,count-1,change);
+    }
+
+    private void requestNumberRange(int title, int min, int max, IndexChange change) {
+        String path = pages.currentPath();
+        EditText field = new EditText(this);
+        field.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        field.setHint(getString(R.string.number_range,min,max));
+        AlertDialog dialog = new AppDialog(this).setTitle(title).setView(dialogInput(field))
+                .setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok,null).show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
+            try {
+                int value = Integer.parseInt(field.getText().toString());
+                if (value<min || value>max) throw new NumberFormatException();
+                dialog.dismiss();
+                pages.select(path+"-"+value, () -> change.apply(value));
+            } catch (NumberFormatException error) { field.setError(getString(R.string.number_range,min,max)); }
+        });
+    }
     private void persistApplied() { workingCopy=document.toBytes();persistSession(false,getString(R.string.history_batch_edit));Toast.makeText(this,R.string.edit_applied,Toast.LENGTH_SHORT).show(); }
     private void editTreasureGroup() {
         if (!document.hasItemProfile()) { unsupportedVersion(); return; }
         String[] groups=getResources().getStringArray(R.array.treasure_groups);
-        new AlertDialog.Builder(this).setTitle(R.string.treasure_items_title).setItems(groups,(d,i)->{
-            if(i==0)editArray(R.string.treasure_chests_title,R.string.treasure_chest_label,document.treasureChests(),document::setTreasureChest);
+        pages.menu(R.string.treasure_items_title, groups, i -> {
+            if(i==0)editArray(R.string.treasure_chests_title,R.string.treasure_chest_label,document::treasureChests,document::setTreasureChest);
             else editNumber(R.string.hundred_million_ticket_label,document.hundredMillionTicket(),document::setHundredMillionTicket);
-        }).setNegativeButton(R.string.close,null).show();
+        });
     }
-    private void editArray(int title,int itemLabel,int[] values,IndexedNumberChange change) {
+    private void editArray(int title, int itemLabel, java.util.function.Supplier<int[]> read, IndexedNumberChange change) {
         if (!document.hasItemProfile()) { unsupportedVersion(); return; }
-        String[] rows=new String[values.length]; for(int i=0;i<values.length;i++){String name=itemName(title,i,itemLabel);rows[i]=name+" (ID "+i+"): "+values[i];}
-        new AlertDialog.Builder(this).setTitle(title).setItems(rows,(d,index)->editNumberText(itemName(title,index,itemLabel)+" (ID "+index+")",values[index],value->change.apply(index,value))).setNegativeButton(R.string.close,null).show();
+        pages.liveMenu(title, () -> {
+            int[] values = read.get();
+            String[] rows = new String[values.length];
+            for (int i=0; i<values.length; i++) rows[i] = itemName(title,i,itemLabel)+" (ID "+i+"): "+values[i];
+            return rows;
+        }, index -> editNumberText(itemName(title,index,itemLabel)+" (ID "+index+")",
+                read.get()[index], value -> change.apply(index,value)));
     }
     private String itemName(int title,int index,int fallback) { int array=title==R.string.battle_items_title?R.array.battle_item_names:title==R.string.catseyes_title?R.array.catseye_names:title==R.string.catfruit_title?R.array.catfruit_names:title==R.string.catamins_title?R.array.catamin_names:0;if(array!=0){String[] names=getResources().getStringArray(array);if(index<names.length)return names[index];}return getString(fallback,index+1); }
     private void editNumber(int label, int current, NumberChange change) {
@@ -2030,36 +2099,15 @@ public final class MainActivity extends AppCompatActivity {
         editNumberText(label,current,change,safetyCheck,minimum,maximum,catLevel,0);
     }
     private void editNumberText(String label,int current,NumberChange change,boolean safetyCheck,int minimum,int maximum,boolean catLevel,int message) {
-        EditText field = new EditText(this); field.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_SIGNED); field.setText(String.valueOf(current));
-        AlertDialog dialog = new AlertDialog.Builder(this).setTitle(label).setMessage(message==0?null:getString(message)).setView(dialogInput(field)).setNegativeButton(R.string.close, null).setPositiveButton(android.R.string.ok, (window, which) -> {
-            final int value;
-            try { value=Integer.parseInt(field.getText().toString().trim()); } catch (NumberFormatException ignored) { Toast.makeText(this,R.string.invalid_number,Toast.LENGTH_SHORT).show();return; }
-            // A range violation is ordinary user input (for example,
-            // Platinum Tickets are limited to 0..9), not a parser failure.
-            // Do not create a diagnostic report containing save-byte context
-            // for this expected validation path.
-            if (safetyCheck && (catLevel ? value>maximum : unsafeEditorValue(label,value))) {
-                int warning = catLevel ? R.string.unsafe_cat_level_warning : R.string.unsafe_value_warning;
-                new AlertDialog.Builder(this).setMessage(getString(warning,minimum,maximum))
-                        .setNegativeButton(R.string.close, null)
-                        .setPositiveButton(R.string.execute_anyway, (d, w) -> applyEditorValue(label, value, change))
-                        .show();
-                return;
-            }
-            applyEditorValue(label, value, change);
-        }).create();
-        dialog.setOnShowListener(ignored -> field.post(() -> {
-            field.requestFocus();
-            android.view.inputmethod.InputMethodManager keyboard = (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
-            if (keyboard != null) keyboard.showSoftInput(field, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
-        }));
-        dialog.show();
-    }
-    private void applyEditorValue(String label, int value, NumberChange change) {
-        try { change.apply(value); }
-        catch (IllegalArgumentException error) { Toast.makeText(this,R.string.value_out_of_range,Toast.LENGTH_SHORT).show(); return; }
-        catch (RuntimeException error) { showFieldError(error); return; }
-        try { workingCopy=document.toBytes();persistSession(false,label); } catch (RuntimeException error) { showFieldError(error); }
+        int warning = catLevel ? R.string.unsafe_cat_level_warning : R.string.unsafe_value_warning;
+        NumberEditor.show(this, label, current, message,
+                value -> safetyCheck && (catLevel ? value > maximum : unsafeEditorValue(label, value)),
+                getString(warning, minimum, maximum), value -> {
+                    change.apply(value);
+                    workingCopy = document.toBytes();
+                    persistSession(false, label);
+                    pages.refresh();
+                }, this::showFieldError);
     }
     private boolean unsafeEditorValue(String label, int value) {
         String s = label.toLowerCase(java.util.Locale.ROOT);
@@ -2110,7 +2158,7 @@ public final class MainActivity extends AppCompatActivity {
     private void offerErrorReport() {
         if (!activityActive() || errorReportShowing) return;
         errorReportShowing = true;
-        AlertDialog dialog = new AlertDialog.Builder(this)
+        AlertDialog dialog = new AppDialog(this)
                 .setTitle(R.string.debug_error_title)
                 .setMessage(R.string.debug_error_message)
                 .setNegativeButton(R.string.close, null)
@@ -2130,17 +2178,17 @@ public final class MainActivity extends AppCompatActivity {
             });
         });
     }
-    private void editString(String label,String current,StringChange change) { EditText field=new EditText(this);field.setSingleLine(true);field.setText(current);new AlertDialog.Builder(this).setTitle(label).setView(dialogInput(field)).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{change.apply(field.getText().toString());workingCopy=document.toBytes();persistSession(false,label);}catch(Exception e){Toast.makeText(this,R.string.invalid_credential_length,Toast.LENGTH_LONG).show();}}).show(); }
+    private void editString(String label,String current,StringChange change) { EditText field=new EditText(this);field.setSingleLine(true);field.setText(current);new AppDialog(this).setTitle(label).setView(dialogInput(field)).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{change.apply(field.getText().toString());workingCopy=document.toBytes();persistSession(false,label);}catch(Exception e){Toast.makeText(this,R.string.invalid_credential_length,Toast.LENGTH_LONG).show();}}).show(); }
 
     private void showHistory() {
         if(sessionId==null){Toast.makeText(this,R.string.history_restore_failed,Toast.LENGTH_SHORT).show();return;}
         try {
             SessionStore.History history=sessionStore.history(sessionId);String[] rows=new String[history.entries.size()];DateFormat format=DateFormat.getDateTimeInstance(DateFormat.SHORT,DateFormat.SHORT);
-            for(int i=0;i<rows.length;i++){SessionStore.HistoryEntry entry=history.entries.get(i);String label=entry.initial?getString(R.string.history_initial):historyDisplayLabel(entry.label);String current=i==history.currentIndex?getString(R.string.history_current):"";rows[i]=getString(R.string.history_row,format.format(new Date(entry.modifiedAt)),label,current);}
+            for(int i=0;i<rows.length;i++){SessionStore.HistoryEntry entry=history.entries.get(i);String label=entry.initial?getString(R.string.history_initial):historyDisplayLabel(entry.label);String current=i==history.currentIndex?getString(R.string.history_current):"";rows[i]=getString(R.string.option_number,i+1)+getString(R.string.history_row,format.format(new Date(entry.modifiedAt)),label,current);}
             LinearLayout layout=new LinearLayout(this);layout.setOrientation(LinearLayout.VERTICAL);layout.setPadding(dp(20),dp(4),dp(20),0);TextView note=new TextView(this);note.setText(R.string.history_limit_note);note.setTextColor(getColor(R.color.muted));note.setPadding(0,0,0,dp(8));layout.addView(note);
             LinearLayout navigation=new LinearLayout(this);navigation.setOrientation(LinearLayout.HORIZONTAL);MaterialButton undo=new MaterialButton(this);undo.setText(R.string.history_undo);MaterialButton redo=new MaterialButton(this);redo.setText(R.string.history_redo);navigation.addView(undo,new LinearLayout.LayoutParams(0,dp(48),1));navigation.addView(redo,new LinearLayout.LayoutParams(0,dp(48),1));layout.addView(navigation);
             ListView list=new ListView(this);list.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_list_item_1,rows));layout.addView(list,new LinearLayout.LayoutParams(-1,dp(320)));
-            AlertDialog dialog=new AlertDialog.Builder(this).setTitle(R.string.history_title).setView(layout).setNegativeButton(R.string.close,null).create();
+            AlertDialog dialog=new AppDialog(this).setTitle(R.string.history_title).setView(layout).setNegativeButton(R.string.close,null).create();
             undo.setEnabled(history.currentIndex>0);redo.setEnabled(history.currentIndex<history.entries.size()-1);undo.setOnClickListener(v->restoreHistoryState(history.currentIndex-1,dialog));redo.setOnClickListener(v->restoreHistoryState(history.currentIndex+1,dialog));list.setOnItemClickListener((parent,row,position,id)->{if(position!=history.currentIndex)restoreHistoryState(position,dialog);});dialog.show();
         } catch(Exception error){reportError("history-list",error);Toast.makeText(this,R.string.history_restore_failed,Toast.LENGTH_LONG).show();}
     }
@@ -2162,13 +2210,17 @@ public final class MainActivity extends AppCompatActivity {
         title.setText(R.string.about);
         View view = inflate(R.layout.screen_about);
         ((TextView) view.findViewById(R.id.version)).setText(getString(R.string.version_format, BuildConfig.VERSION_NAME));
+        android.widget.CompoundButton classic = view.findViewById(R.id.classicUi);
+        classic.setChecked(EditorPages.classic(this));
+        classic.setOnCheckedChangeListener((button,checked) ->
+                getSharedPreferences("interface",MODE_PRIVATE).edit().putBoolean("classic",checked).apply());
         view.findViewById(R.id.sponsorsButton).setOnClickListener(v -> SponsorsDialog.show(this,networkExecutor));
         view.findViewById(R.id.officialWebsite).setOnClickListener(v -> openUrl("https://bcsfe.cutefireflyuwu.sbs"));
         view.findViewById(R.id.qqGroup).setOnClickListener(v -> copyToClipboard("QQ", "760083692"));
         view.findViewById(R.id.discordServer).setOnClickListener(v -> copyToClipboard("Discord", "EE5HceeqYsS"));
         view.findViewById(R.id.androidRepo).setOnClickListener(v -> openUrl("https://github.com/tuxKOH/BCSFE-Android"));
         view.findViewById(R.id.pythonRepo).setOnClickListener(v -> openUrl("https://github.com/fieryhenry/BCSFE-Python"));
-        view.findViewById(R.id.languageButton).setOnClickListener(v -> new AlertDialog.Builder(this).setTitle(R.string.choose_language)
+        view.findViewById(R.id.languageButton).setOnClickListener(v -> new AppDialog(this).setTitle(R.string.choose_language)
                 .setItems(R.array.language_options,(d,index)->AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(index==0?"en":"zh-CN"))).show());
     }
 
@@ -2195,7 +2247,7 @@ public final class MainActivity extends AppCompatActivity {
         }).start();
         sessionScrim.animate().alpha(0f).setDuration(160).withEndAction(()->{sessionScrim.setVisibility(View.GONE);sessionScrim.setAlpha(1f);}).start();
     }
-    private void startNewSession(){if(!persistSession(true))return;sessionId=null;document=null;workingCopy=null;openedName=null;accountPassword=null;insideCategory=false;hideSessions();showHome();}
+    private void startNewSession(){if(!persistSession(true))return;sessionId=null;document=null;workingCopy=null;openedName=null;accountPassword=null;hideSessions();showHome();}
     private final class SessionRowAdapter extends BaseAdapter {
         private final List<SessionStore.Session> sessions;
         SessionRowAdapter(List<SessionStore.Session> sessions) { this.sessions = sessions; }
@@ -2227,9 +2279,9 @@ public final class MainActivity extends AppCompatActivity {
     }
     private void refreshSessionList(){try{sessionList.setAdapter(new SessionRowAdapter(sessionStore.list()));}catch(Exception ignored){sessionList.setAdapter(new SessionRowAdapter(new ArrayList<>()));}}
     private void openSession(SessionStore.Session session)throws Exception{if(document!=null&&!persistSession(true))return;SaveDocument replacement=SaveDocument.open(session.save);sessionStore.setCurrent(session.id);sessionId=session.id;document=replacement;workingCopy=session.save;synchronized(apiDocumentLock){apiInitialCopy=workingCopy.clone();}openedName=session.name;accountPassword=session.password;showEditor();refreshSessionList();}
-    private void showSessionActions(SessionStore.Session session){String[] actions={getString(R.string.rename_session),getString(R.string.delete_session)};new AlertDialog.Builder(this).setTitle(session.name).setItems(actions,(d,i)->{if(i==0)renameSession(session);else deleteSession(session);}).setNegativeButton(R.string.close,null).show();}
-    private void renameSession(SessionStore.Session session){EditText field=new EditText(this);field.setSingleLine(true);field.setText(session.name);new AlertDialog.Builder(this).setTitle(R.string.rename_session).setView(dialogInput(field)).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{sessionStore.rename(session.id,field.getText().toString());SessionStore.Session renamed=sessionStore.load(session.id);if(session.id.equals(sessionId)&&renamed!=null){openedName=renamed.name;title.setText(openedName);}refreshSessionList();}catch(Exception error){Toast.makeText(this,R.string.session_save_failed,Toast.LENGTH_LONG).show();}}).show();}
-    private void deleteSession(SessionStore.Session session){new AlertDialog.Builder(this).setTitle(R.string.delete_session).setMessage(R.string.delete_session_confirm).setNegativeButton(R.string.close,null).setPositiveButton(R.string.delete_session,(d,w)->{try{boolean current=session.id.equals(sessionId);sessionStore.delete(session.id);if(current){sessionId=null;document=null;workingCopy=null;openedName=null;accountPassword=null;SessionStore.Session next=sessionStore.load();if(next==null)showHome();else openSession(next);}refreshSessionList();}catch(Exception error){Toast.makeText(this,R.string.session_discard_failed,Toast.LENGTH_LONG).show();}}).show();}
+    private void showSessionActions(SessionStore.Session session){String[] actions={getString(R.string.rename_session),getString(R.string.delete_session)};new AppDialog(this).setTitle(session.name).setItems(actions,(d,i)->{if(i==0)renameSession(session);else deleteSession(session);}).setNegativeButton(R.string.close,null).show();}
+    private void renameSession(SessionStore.Session session){EditText field=new EditText(this);field.setSingleLine(true);field.setText(session.name);new AppDialog(this).setTitle(R.string.rename_session).setView(dialogInput(field)).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{sessionStore.rename(session.id,field.getText().toString());SessionStore.Session renamed=sessionStore.load(session.id);if(session.id.equals(sessionId)&&renamed!=null){openedName=renamed.name;title.setText(openedName);}refreshSessionList();}catch(Exception error){Toast.makeText(this,R.string.session_save_failed,Toast.LENGTH_LONG).show();}}).show();}
+    private void deleteSession(SessionStore.Session session){new AppDialog(this).setTitle(R.string.delete_session).setMessage(R.string.delete_session_confirm).setNegativeButton(R.string.close,null).setPositiveButton(R.string.delete_session,(d,w)->{try{boolean current=session.id.equals(sessionId);sessionStore.delete(session.id);if(current){sessionId=null;document=null;workingCopy=null;openedName=null;accountPassword=null;SessionStore.Session next=sessionStore.load();if(next==null)showHome();else openSession(next);}refreshSessionList();}catch(Exception error){Toast.makeText(this,R.string.session_discard_failed,Toast.LENGTH_LONG).show();}}).show();}
     private boolean persistSession() { return persistSession(false,null); }
     private boolean persistSession(boolean reportFailure) { return persistSession(reportFailure,null); }
     private boolean persistSession(boolean reportFailure,String historyLabel) {
@@ -2247,9 +2299,9 @@ public final class MainActivity extends AppCompatActivity {
         return true;
     }
     private boolean restoreSession() { try { SessionStore.Session session=sessionStore.load();if(session==null)return false;sessionId=session.id;workingCopy=session.save;document=SaveDocument.open(workingCopy);synchronized(apiDocumentLock){apiInitialCopy=workingCopy.clone();}openedName=session.name;accountPassword=session.password;showEditor();refreshSessionList();Toast.makeText(this,R.string.session_restored,Toast.LENGTH_SHORT).show();return true;}catch(Exception e){reportError("session-restore",e,workingCopy);return false;} }
-    private void confirmExit() { new AlertDialog.Builder(this).setTitle(R.string.exit_confirm_title).setMessage(R.string.exit_confirm_message).setNegativeButton(R.string.close,null).setPositiveButton(R.string.exit_keep,(d,w)->{if(persistSession(true))finishAndRemoveTask();}).setNeutralButton(R.string.discard_session,(d,w)->confirmDiscard()).show(); }
-    private void confirmDiscard() { new AlertDialog.Builder(this).setTitle(R.string.discard_session).setMessage(R.string.discard_confirm).setNegativeButton(R.string.close,null).setPositiveButton(R.string.discard_session,(d,w)->{try{if(sessionId!=null)sessionStore.delete(sessionId);sessionId=null;document=null;workingCopy=null;openedName=null;accountPassword=null;SessionStore.Session next=sessionStore.load();if(next==null)showHome();else openSession(next);refreshSessionList();}catch(Exception error){Toast.makeText(this,R.string.session_discard_failed,Toast.LENGTH_LONG).show();}}).show(); }
-    private View inflate(int layout) { content.removeAllViews(); View v = LayoutInflater.from(this).inflate(layout, content, false);v.setAlpha(0f);v.setTranslationY(dp(12));content.addView(v);v.animate().alpha(1f).translationY(0f).setDuration(200).start();return v; }
+    private void confirmExit() { new AppDialog(this).setTitle(R.string.exit_confirm_title).setMessage(R.string.exit_confirm_message).setNegativeButton(R.string.close,null).setPositiveButton(R.string.exit_keep,(d,w)->{if(persistSession(true))finishAndRemoveTask();}).setNeutralButton(R.string.discard_session,(d,w)->confirmDiscard()).show(); }
+    private void confirmDiscard() { new AppDialog(this).setTitle(R.string.discard_session).setMessage(R.string.discard_confirm).setNegativeButton(R.string.close,null).setPositiveButton(R.string.discard_session,(d,w)->{try{if(sessionId!=null)sessionStore.delete(sessionId);sessionId=null;document=null;workingCopy=null;openedName=null;accountPassword=null;SessionStore.Session next=sessionStore.load();if(next==null)showHome();else openSession(next);refreshSessionList();}catch(Exception error){Toast.makeText(this,R.string.session_discard_failed,Toast.LENGTH_LONG).show();}}).show(); }
+    private View inflate(int layout) { classicCategoryBack=null; pages.clear(); content.removeAllViews(); View v = LayoutInflater.from(this).inflate(layout, content, false);v.setAlpha(0f);v.setTranslationY(dp(12));content.addView(v);v.animate().alpha(1f).translationY(0f).setDuration(200).start();return v; }
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
     /** Gives every single-field dialog the same readable horizontal rhythm. */
     private FrameLayout dialogInput(EditText field) {
@@ -2269,7 +2321,9 @@ public final class MainActivity extends AppCompatActivity {
     private static String hex(byte[] bytes) { StringBuilder out = new StringBuilder(); for (byte b : bytes) out.append(String.format(Locale.ROOT, "%02x", b)); return out.toString(); }
 
     @Override public void onBackPressed() {
-        if (screen == Screen.EDITOR && insideCategory) { try { showEditorCategories(editorView); } catch(Exception ignored) {} }
+        if (sessionPanel.getVisibility() == View.VISIBLE) hideSessions();
+        else if (pages.back()) return;
+        else if (classicCategoryBack!=null) classicCategoryBack.run();
         else if (screen == Screen.EDITOR) confirmExit();
         else if (screen == Screen.ABOUT && screenBeforeAbout == Screen.EDITOR && document != null) {
             try { showEditor(); } catch (Exception error) { showHome(); }

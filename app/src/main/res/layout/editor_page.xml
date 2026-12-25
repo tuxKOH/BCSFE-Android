@@ -1,0 +1,25 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/paper" android:focusableInTouchMode="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:minHeight="72dp" android:background="@color/surface"
+        android:paddingStart="4dp" android:paddingEnd="12dp">
+        <ImageButton android:id="@+id/pageBack" android:layout_width="48dp" android:layout_height="48dp"
+            android:contentDescription="@string/back" android:src="@drawable/ic_back"
+            android:background="?attr/selectableItemBackgroundBorderless"/>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:orientation="vertical" android:paddingVertical="10dp" android:paddingEnd="8dp">
+            <TextView android:id="@+id/pagePath" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textSize="13sp" android:textColor="@color/primary" android:textStyle="bold"
+                android:singleLine="true" android:ellipsize="end"/>
+            <TextView android:id="@+id/pageTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textSize="20sp" android:textColor="@color/ink" android:textStyle="bold"
+                android:maxLines="2" android:ellipsize="end"/>
+        </LinearLayout>
+        <ImageButton android:id="@+id/pageClose" android:layout_width="48dp" android:layout_height="48dp"
+            android:contentDescription="@string/editor_return_home" android:src="@android:drawable/ic_menu_close_clear_cancel"
+            android:tint="@color/muted" android:background="?attr/selectableItemBackgroundBorderless"/>
+    </LinearLayout>
+    <FrameLayout android:id="@+id/pageBody" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1"/>
+</LinearLayout>

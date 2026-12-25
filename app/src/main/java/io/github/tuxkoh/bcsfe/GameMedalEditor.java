@@ -7,7 +7,6 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import io.github.tuxkoh.bcsfe.core.SaveDocument;
 import java.util.ArrayList;
@@ -17,7 +16,7 @@ import java.util.function.Consumer;
 
 /** Searchable IDs, names and requirements from medalname.tsv, including unknown owned IDs. */
 final class GameMedalEditor {
-    static void show(AppCompatActivity activity, SaveDocument document, boolean add,
+    static void show(AppCompatActivity activity, EditorPages pages, SaveDocument document, boolean add,
                      Runnable applied, Consumer<RuntimeException> failed) {
         String[] names=new GameCatalog(activity,document.region()).medals();
         LinearLayout body=new LinearLayout(activity);body.setOrientation(LinearLayout.VERTICAL);
@@ -66,9 +65,7 @@ final class GameMedalEditor {
             } catch(RuntimeException error){failed.accept(error);}
         });
         refresh.run();
-        AlertDialog dialog=new AlertDialog.Builder(activity).setTitle(add?R.string.medal_add_title:R.string.medal_remove_title)
-                .setView(body).setNegativeButton(R.string.close,null).show();
-        dialog.getWindow().setLayout(-1,(int)(activity.getResources().getDisplayMetrics().heightPixels*.8f));
+        pages.push(activity.getString(add ? R.string.medal_add_title : R.string.medal_remove_title), body);
     }
     private GameMedalEditor() {}
 }

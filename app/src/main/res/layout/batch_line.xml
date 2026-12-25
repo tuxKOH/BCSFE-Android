@@ -1,0 +1,21 @@
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp"
+    app:cardCornerRadius="16dp" app:cardElevation="0dp" app:cardBackgroundColor="@color/surface" app:strokeColor="@color/divider">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical"
+        android:paddingVertical="8dp" android:paddingStart="12dp">
+        <TextView android:id="@+id/batchIndex" android:layout_width="32dp" android:layout_height="32dp"
+            android:gravity="center" android:background="@color/surface_tint" android:textColor="@color/primary" android:textStyle="bold"/>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:orientation="vertical" android:layout_marginStart="10dp">
+            <EditText android:id="@+id/batchText" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:minHeight="48dp" android:singleLine="true" android:fontFamily="monospace" android:textSize="16sp"
+                android:hint="@string/batch_example" android:inputType="textNoSuggestions" android:imeOptions="actionDone"/>
+            <TextView android:id="@+id/batchPreview" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textSize="13sp" android:paddingBottom="4dp" android:paddingStart="4dp"/>
+        </LinearLayout>
+        <ImageButton android:id="@+id/batchRemove" android:layout_width="48dp" android:layout_height="48dp"
+            android:src="@android:drawable/ic_menu_close_clear_cancel" android:tint="@color/muted"
+            android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/batch_remove"/>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

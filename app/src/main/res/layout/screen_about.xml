@@ -12,6 +12,9 @@
                     android:layout_marginTop="8dp" android:textColor="#DDF2EA" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/classicUi"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp"
+            android:layout_marginTop="10dp" android:text="@string/classic_ui" android:textColor="@color/ink" />
         <com.google.android.material.button.MaterialButton android:id="@+id/sponsorsButton" style="@style/Widget.BCSFE.OutlinedButton"
             android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="@string/sponsors_title" />
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp"

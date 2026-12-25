@@ -36,7 +36,7 @@ final class TransferHelp {
                     .append(android.net.Uri.encode(files[i])).append("'></section>");
         }
         page.loadDataWithBaseURL("file:///android_asset/transfer_help/",html.append("</body></html>").toString(),"text/html","UTF-8",null);
-        AlertDialog dialog=new AlertDialog.Builder(activity).setTitle(use?R.string.transfer_help_use:R.string.transfer_help_get)
+        AlertDialog dialog=new AppDialog(activity).setTitle(use?R.string.transfer_help_use:R.string.transfer_help_get)
                 .setView(page).setPositiveButton(R.string.close,null).create();
         dialog.setOnDismissListener(d->{page.stopLoading();page.destroy();});
         dialog.show();

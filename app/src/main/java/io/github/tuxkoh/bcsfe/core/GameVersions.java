@@ -22,6 +22,13 @@ public final class GameVersions {
                         || version==160100 || version==160101);
     }
 
+    /** The oldest option is 1. New versions are prepended to the displayed list. */
+    public static int conversionById(SaveDocument.Region region, int id) {
+        int[] targets = conversionTargets(region);
+        if (id < 1 || id > targets.length) throw new IllegalArgumentException("Invalid version option");
+        return targets[targets.length-id];
+    }
+
     public static int[] conversionTargets(SaveDocument.Region region) {
         int[] candidates={160100,160003,160002,160001,160000,150704,150703,150702,150701,150700,150601,150600,150501,150500,
                 150400,150300,150200,150100,150000,140700,140500,140300,140000};

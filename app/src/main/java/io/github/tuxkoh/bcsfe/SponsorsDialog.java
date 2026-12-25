@@ -29,7 +29,7 @@ final class SponsorsDialog {
         body.addView(status);
         ListView list = new ListView(activity);
         body.addView(list, new LinearLayout.LayoutParams(-1, 0, 1));
-        AlertDialog dialog = new AlertDialog.Builder(activity).setTitle(R.string.sponsors_title)
+        AlertDialog dialog = new AppDialog(activity).setTitle(R.string.sponsors_title)
                 .setView(body).setNegativeButton(R.string.close, null)
                 .setPositiveButton(R.string.sponsors_retry, null).create();
         Runnable load = () -> {

@@ -50,8 +50,8 @@ android {
         applicationId = "io.github.tuxkoh.bcsfe"
         minSdk = 26
         targetSdk = 34
-        versionCode = 55
-        versionName = "1.5.8"
+        versionCode = 56
+        versionName = "1.6.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "SEED_API_URL", quotedBuildConfig(seedApiUrl))

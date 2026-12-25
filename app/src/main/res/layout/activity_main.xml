@@ -44,6 +44,9 @@
             android:layout_height="0dp" android:layout_weight="1" />
     </LinearLayout>
 
+    <FrameLayout android:id="@+id/editorPages" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:visibility="gone" />
+
     <!-- Tapping the dimmed workspace closes the drawer without requiring the
          toolbar button to remain reachable underneath it. -->
     <View android:id="@+id/sessionScrim" android:layout_width="match_parent" android:layout_height="match_parent"

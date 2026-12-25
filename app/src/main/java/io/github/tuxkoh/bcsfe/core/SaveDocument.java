@@ -1138,6 +1138,28 @@ public final class SaveDocument {
     public boolean catGuideCollected(int index) { checkCat(index); return byteAt(catLayout().guideStart+index)!=0; }
     public enum CatBatchEdit { UNLOCKED, BASE_LEVEL, PLUS_LEVEL, CURRENT_FORM, RESET }
 
+    // Conversions reopen the input and validate its checksum before transforming it.
+    void runBatchConversion(Runnable conversion) {
+        deferHash = false;
+        refreshHash();
+        invalidateLayoutCaches();
+        try {
+            conversion.run();
+        } finally {
+            deferHash = true;
+            invalidateLayoutCaches();
+        }
+    }
+
+    static SaveDocument batchDraft(byte[] snapshot, java.util.function.Consumer<SaveDocument> apply) {
+        SaveDocument draft = open(snapshot);
+        draft.deferHash = true;
+        apply.accept(draft);
+        draft.deferHash = false;
+        draft.refreshHash();
+        return draft;
+    }
+
     /** Apply single-cat semantics to a selection, committing only after every cat succeeds. */
     public void editSelectedCats(int[] ids, CatBatchEdit edit, int value) {
         if (ids == null || ids.length == 0 || edit == null) throw new IllegalArgumentException("Empty cat edit");

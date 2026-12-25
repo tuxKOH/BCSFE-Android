@@ -8,7 +8,6 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.*;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.button.MaterialButton;
 import io.github.tuxkoh.bcsfe.core.SaveDocument;
@@ -20,14 +19,15 @@ import java.util.function.IntConsumer;
 final class StageProgressEditor {
     interface NumberInput { void show(String title,int current,IntConsumer change); }
     private final AppCompatActivity activity;
+    private final EditorPages pages;
     private final SaveDocument document;
     private final NumberInput number;
     private final GameCatalog catalog;
     private final Consumer<RuntimeException> failed;
     private final Runnable applied;
 
-    StageProgressEditor(AppCompatActivity activity,SaveDocument document,NumberInput number,Runnable applied,Consumer<RuntimeException> failed) {
-        this.activity=activity;this.document=document;this.number=number;this.applied=applied;this.failed=failed;
+    StageProgressEditor(AppCompatActivity activity, EditorPages pages,SaveDocument document,NumberInput number,Runnable applied,Consumer<RuntimeException> failed) {
+        this.pages=pages;this.activity=activity;this.document=document;this.number=number;this.applied=applied;this.failed=failed;
         catalog=new GameCatalog(activity,document.region());
     }
 
@@ -57,11 +57,13 @@ final class StageProgressEditor {
             public void onTextChanged(CharSequence s,int start,int before,int count) {filter.run();}
             public void afterTextChanged(Editable s) {}
         });
+        filter.run();
+        EditorPages.Page page = pages.push(title, body);
         list.setOnItemClickListener((p,v,index,id)->{
             int selected=ids.get(index);
-            showMap(type,mapBase+selected,catalog.mapName(type,mapBase+selected,selected));
+            pages.select(page.path + "-" + selected, () -> showMap(type,mapBase+selected,catalog.mapName(type,mapBase+selected,selected)));
         });
-        filter.run();show(title,body);
+
     }
 
     void showMap(SaveDocument.StageMap type,int map,String title) {
@@ -156,8 +158,7 @@ final class StageProgressEditor {
         LinearLayout body=new LinearLayout(activity);body.setOrientation(LinearLayout.VERTICAL);body.setPadding(dp(20),dp(8),dp(20),0);return body;
     }
     private void show(String title,View body) {
-        AlertDialog dialog=new AlertDialog.Builder(activity).setTitle(title).setView(body).setNegativeButton(R.string.close,null).show();
-        dialog.getWindow().setLayout(-1,(int)(activity.getResources().getDisplayMetrics().heightPixels*.8f));
+        pages.push(title, body);
     }
     private int dp(int n){return (int)(n*activity.getResources().getDisplayMetrics().density);}
 

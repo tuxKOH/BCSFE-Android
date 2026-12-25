@@ -1,0 +1,28 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:paddingHorizontal="16dp" android:paddingVertical="10dp">
+    <TextView android:id="@+id/batchHint" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/batch_hint" android:textColor="@color/muted" android:textSize="14sp" android:paddingVertical="6dp"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <Button android:id="@+id/batchPick" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:text="@string/batch_pick" />
+        <Button android:id="@+id/batchPaste" style="@style/Widget.BCSFE.OutlinedButton"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp"
+            android:layout_weight="1" android:text="@string/batch_paste" />
+    </LinearLayout>
+    <ScrollView android:id="@+id/batchScroll" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:layout_marginTop="8dp" android:layout_marginBottom="6dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <LinearLayout android:id="@+id/batchRows" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:animateLayoutChanges="true"/>
+            <Button android:id="@+id/batchAdd" style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/batch_add"/>
+        </LinearLayout>
+    </ScrollView>
+    <Button android:id="@+id/batchCopy" style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/batch_copy"/>
+    <TextView android:id="@+id/batchStatus" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center" android:textColor="@color/muted" android:paddingVertical="6dp" android:accessibilityLiveRegion="polite"/>
+    <Button android:id="@+id/batchRun" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/batch_execute"/>
+</LinearLayout>

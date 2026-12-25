@@ -9,4 +9,5 @@
     <color name="accent">#E07A3F</color>
     <color name="muted">#607477</color>
     <color name="divider">#D4E2DE</color>
+    <color name="batch_error">#B3261E</color>
 </resources>
