@@ -19,9 +19,12 @@ final class EditorSearch {
 
     void registerLabels(String path,String[] labels) { rows.put(path,labels); }
 
-    void registerCat(String path,String name,Runnable open) {
+    void registerCat(String path,String name,Runnable open,Runnable talents) {
         menus.put(path,open);
-        rows.put(path,resources.getStringArray(R.array.cat_batch_actions));
+        String[] actions = java.util.Arrays.copyOf(resources.getStringArray(R.array.cat_batch_actions),6);
+        actions[5] = resources.getString(R.string.edit_cat_talents);
+        rows.put(path,actions);
+        menus.put(path+"-6",talents);
         catTitles.put(path,name);
     }
 

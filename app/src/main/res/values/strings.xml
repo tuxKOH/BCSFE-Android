@@ -136,7 +136,7 @@
     <string name="unlock_all_cats_warning">This option includes abnormal cats such as Leopard Cat and may cause data errors. For obtainable cats, use Get all obtainable cats.</string>
     <string-array name="cat_detail_labels"><item>Unlocked</item><item>Base level</item><item>Plus level</item><item>Remove and fully reset this cat</item></string-array><string name="cat_current_form_label">Current form: %1$d</string><string name="cat_current_form_title">Choose current form</string><string-array name="cat_form_stages"><item>First form (0)</item><item>Second form (1)</item><item>True form (2)</item><item>Fourth form (3)</item></string-array>
     <string name="cat_extras_title">Talents and Cat Guide</string><string-array name="cat_extra_actions"><item>Toggle Cat Guide reward by cat ID</item><item>Edit talents by cat ID</item><item>Collect all Cat Guide rewards</item><item>Remove all Cat Guide rewards</item><item>Max every available talent</item></string-array><string name="all_talent_level">Level for every available talent</string>
-    <string name="talents_title">Talents</string><string name="max_all_talents">Max all talents</string><string name="no_talents">This cat has no talent records.</string><string name="talent_row">Talent %1$d · Level %2$d</string><string name="talent_id">Talent %1$d</string>
+    <string name="talents_title">Talents</string><string name="max_all_talents">Max all talents</string><string name="no_talents">This cat has no talent records.</string><string name="talent_row">Talent %1$d · Level %2$d / %3$d</string><string name="talent_id">Talent %1$d</string>
     <string name="special_skills_title">Basic upgrades</string><string name="special_skill_row">%1$s (ID %2$d) · Base %3$d · Plus %4$d</string><string-array name="special_skill_names"><item>Attack</item><item>Range</item><item>Recharge</item><item>Worker</item><item>Wallet</item><item>Endurance</item><item>Research</item><item>Accounting</item><item>Study</item><item>Leadership</item></string-array><string-array name="skill_level_labels"><item>Base level</item><item>Plus level</item></string-array>
     <string name="other_guide_title">Playtime and Enemy Guide</string><string name="current_energy_label">Current energy</string><string name="enemy_id_label">Enemy ID</string><string name="enemy_id_hint">Valid range: %1$d–%2$d</string><string-array name="other_guide_actions"><item>Edit playtime</item><item>Toggle one Enemy Guide entry</item><item>Unlock all Enemy Guide entries</item><item>Reset all Enemy Guide entries</item></string-array>
     <string name="rewards_title">User Rank rewards</string><string name="reward_id_label">Reward ID</string><string name="reward_not_unlocked">That reward is above the current User Rank.</string><string-array name="reward_actions"><item>Mark one unlocked reward as claimed</item><item>Mark one reward as unclaimed</item><item>Fix rewards claimed above current rank</item><item>Close all User Rank notifications</item><item>Mark all unlocked rewards as claimed</item></string-array>
@@ -245,6 +245,8 @@
     <string name="root_no_any_game">Could not detect a Battle Cats installation for any region on this phone.</string><string name="root_custom_package">Custom package</string><string name="root_custom_package_hint">e.g. jp.co.ponos.battlecats</string><string name="root_invalid_package">Enter a valid Android package name.</string><string name="root_write_target">Choose write target</string>
     <string name="session_current_badge">CURRENT</string>
     <string name="session_meta">Edited %1$s · %2$d bytes</string>
+    <string name="edit_cat_talents">Edit talents</string>
+    <string name="cat_abnormal_named">Abnormal · %1$s</string>
     <string name="cat_abnormal">Abnormal</string>
     <string name="cat_named_title">%1$s · ID %2$d</string>
     <string name="cat_filters">Filters</string>
@@ -3918,4 +3920,29 @@
     <string name="batch_part">Part number</string>
     <string name="batch_level">Level</string>
     <string name="batch_upgrade_warning">Basic upgrades exceed normal limits. The game may reset these values.</string>
+    <string name="rare_trade_jp_limit">In JP 16.1.0 and later the game awards only one Rare Ticket per trade, even if you enter a higher amount.</string>
+    <string name="pack_title">Add-ons</string>
+    <string name="pack_source">Download source</string>
+    <string name="pack_icons">Cat icons · %1$s</string>
+    <string name="pack_names">Cat names · %1$s</string>
+    <string name="pack_zh">Simplified Chinese</string>
+    <string name="pack_hant">Traditional Chinese</string>
+    <string name="pack_ja">Japanese</string>
+    <string name="pack_ko">Korean</string>
+    <string name="pack_en">English</string>
+    <string name="pack_download">Download and enable</string>
+    <string name="pack_on">Enabled</string>
+    <string name="pack_off">Disabled</string>
+    <string name="pack_enable">Enable</string>
+    <string name="pack_disable">Disable</string>
+    <string name="pack_remove">Delete</string>
+    <string name="pack_busy">Download in progress</string>
+    <string name="pack_icons_info">Show icons for the save region and selected form. Images from battlecats-assets. Some hidden units lack icons. This only affects the editor.</string>
+    <string name="pack_names_info">Show names in your language and search by either name. Based on Battle Cats Info, with unofficial translations for some region-exclusive units.</string>
+    <string name="pack_corrupt">Damaged name pack. Delete it and download again.</string>
+    <string name="pack_failed">Download or verification failed. Try a different source.</string>
+    <string name="pack_success">Enabled. Return to the cat list to see the changes.</string>
+    <string name="pack_delete_failed">Could not delete the pack. Please try again.</string>
+    <item name="catPackBinding" type="id"/>
+    <string-array name="pack_hosts"><item>Automatic</item><item>jsDelivr</item><item>GH Proxy</item><item>GitHub</item><item>Fastly CDN</item></string-array>
 </resources>

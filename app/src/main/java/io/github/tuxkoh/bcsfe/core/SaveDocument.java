@@ -5,6 +5,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 
 /** A lossless save buffer with the common fields used by the first editor batch. */
 public final class SaveDocument {
@@ -1127,6 +1128,37 @@ public final class SaveDocument {
     public void fixGamatotoCrash() { ensureItemProfile(); putInt(gamatotoSkinOffset(),2); refreshHash(); }
     public void unlockEquipMenu() { ensureItemProfile(); int offset=menuUnlocksOffset()+8; putInt(offset,Math.max(1,intAt(offset))); refreshHash(); }
     public int catCount() { return catLayout().count; }
+    private static final Pattern EMPTY_CAT_NAME = Pattern.compile("[\\s/\"']*");
+
+    // Catalog numbers start at one. Keep mixed entries with any real form name.
+    private static boolean placeholderCat(int id, String raw) {
+        if (raw.indexOf('_') < 0) return EMPTY_CAT_NAME.matcher(raw).matches();
+        String prefix = (id + 1) + "_";
+        for (String part : raw.replace("\"", "").split("/", -1)) {
+            String form = part.trim();
+            if (form.isEmpty()) continue;
+            if (!form.startsWith(prefix) || form.length() != prefix.length() + 1
+                    || "1234".indexOf(form.charAt(prefix.length())) < 0) return false;
+        }
+        return true;
+    }
+
+    /** Only classify known entries. A missing label or unsupported version is not evidence for removal. */
+    public boolean[] abnormalCats(String[] names) {
+        boolean[] result = new boolean[catCount()];
+        int version = gameVersion();
+        boolean useJpGuide = region == Region.JP && GameVersions.supported(region,version);
+        for (int id = 0; id < result.length; id++) {
+            // JP has named hidden units (e.g. Evangelist) and numbered placeholder names.
+            if (useJpGuide && GameDataRules.totalForms(region,version,id) >= 0
+                    && !GameDataRules.catObtainable(region,version,id)) {
+                result[id] = true;
+            } else if (id < names.length && names[id] != null) {
+                result[id] = placeholderCat(id, names[id]);
+            }
+        }
+        return result;
+    }
     public int catRarity(int index) { checkCat(index); return GameDataRules.catRarity(region,gameVersion(),index); }
     public int catMaxPlusLevel(int index) { checkCat(index); return GameDataRules.catMaxPlus(region,gameVersion(),index); }
     public int catBaseLevel(int index) { checkCat(index); return ushortAt(catLayout().upgradeStart+index*4+2)+1; }
@@ -1194,7 +1226,7 @@ public final class SaveDocument {
     public void setCatBaseLevel(int index,int value) {
         checkCat(index);
         checkDisplayedLevel(value);
-        if(value<=GameDataRules.catMaxBase(region,gameVersion(),index))applyCatBaseUpgrade(index,value,true);
+        if(value<=GameDataRules.catMaxBase(region,gameVersion(),index))applyCatBaseUpgrade(index,value);
         else {
             unlockCatForUpgrade(index);
             putShort(catLayout().upgradeStart+index*4+2,value-1);
@@ -1291,7 +1323,7 @@ public final class SaveDocument {
         checkDisplayedLevel(value);
         for (int i = 0; i < catCount(); i++) {
             if (!catUnlocked(i)) continue;
-            if(value<=GameDataRules.catMaxBase(region,gameVersion(),i))applyCatBaseUpgrade(i,value,false);
+            if(value<=GameDataRules.catMaxBase(region,gameVersion(),i))applyCatBaseUpgrade(i,value);
             else {
                 unlockCatForUpgrade(i);
                 putShort(catLayout().upgradeStart+i*4+2,value-1);
@@ -1307,13 +1339,8 @@ public final class SaveDocument {
         refreshHash();
     }
 
-    /** Reproduce upstream PowerUpHelper.reset_upgrade()+upgrade_by(). */
-    /** Apply the helper loop.  {@code individualEdit} additionally performs
-     * the CLI's Cat.set_upgrade(Upgrade(base, plus=0), only_plus=True) step;
-     * the batch command in the upstream editor only runs PowerUpHelper and
-     * therefore preserves the existing plus/unlock state when no upgrade was
-     * possible. */
-    private void applyCatBaseUpgrade(int catId,int targetLevel,boolean individualEdit) {
+    /** Only change the base half of the packed upgrade and its derived limits. */
+    private void applyCatBaseUpgrade(int catId,int targetLevel) {
             int target = Math.min(targetLevel, GameDataRules.catMaxBase(region,gameVersion(),catId));
             int maxUp = GameDataRules.catRankLimitBase(region,gameVersion(), catId, id -> true);
             int maxPlusUp = GameDataRules.catRankLimitPlus(region,gameVersion(), catId, id -> true);
@@ -1352,16 +1379,6 @@ public final class SaveDocument {
             // be applied (or the requested level is already one).
             unlockCatForUpgrade(catId);
             CatLayout l=catLayout();
-            // The bulk upstream path resets only the base component before
-            // applying power-ups.  Cat.set_upgrade(..., only_plus=True)
-            // leaves each cat's existing plus level untouched; do not
-            // overwrite that serialized value while writing the new base.
-            if (individualEdit) {
-                // The individual editor first calls PowerUpHelper.reset_upgrade,
-                // which clears the selected cat's plus level before applying
-                // the requested base upgrade.
-                putShort(l.upgradeStart + catId * 4, 0);
-            }
             putShort(l.upgradeStart + catId * 4 + 2, base);
             putShort(l.maxUpgradeStart + catId * 4, maxPlusUp);
             putShort(l.maxUpgradeStart + catId * 4 + 2, maxUp);

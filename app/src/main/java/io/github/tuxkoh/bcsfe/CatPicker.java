@@ -34,13 +34,7 @@ final class CatPicker {
     }
 
     static boolean[] abnormalSelection(AppCompatActivity activity, SaveDocument document) {
-        String[] names=names(activity,document);
-        boolean[] selected=new boolean[document.catCount()];
-        for (int i=0;i<selected.length;i++) {
-            String raw=i<names.length ? names[i] : "";
-            selected[i]=isAbnormalCatName(raw.split(" / ",-1));
-        }
-        return selected;
+        return document.abnormalCats(names(activity,document));
     }
 
     static String title(AppCompatActivity activity, SaveDocument document, int id) {
@@ -54,6 +48,7 @@ final class CatPicker {
                      UnaryOperator<String> normalizeSearch, BiConsumer<Integer,String> individual,
                      BiConsumer<int[],String[]> batchEdit) {
         String[] names = names(activity,document);
+        CatPacks packs=new CatPacks(activity,document.region().code());
         LinearLayout body = new LinearLayout(activity);
         body.setOrientation(LinearLayout.VERTICAL);
         body.setPadding(dp(activity, 16),dp(activity, 8),dp(activity, 16),0);
@@ -74,7 +69,16 @@ final class CatPicker {
         dragHint.setTextColor(activity.getColor(R.color.muted));
         dragHint.setTextSize(12);
         dragHint.setPadding(0,0,0,dp(activity, 8));
-        body.addView(dragHint);
+        LinearLayout tools=new LinearLayout(activity);
+        tools.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        tools.addView(dragHint,new LinearLayout.LayoutParams(0,-2,1));
+        MaterialButton addons=new MaterialButton(activity,null,com.google.android.material.R.attr.borderlessButtonStyle);
+        addons.setText(R.string.pack_title);
+        addons.setTextSize(13);
+        addons.setPadding(dp(activity,8),0,dp(activity,8),0);
+        addons.setOnClickListener(v->pages.select("3-1-1-P",()->packs.show(pages)));
+        tools.addView(addons);
+        body.addView(tools);
         ListView list = new ListView(activity);
         body.addView(list,new LinearLayout.LayoutParams(-1,0,1));
         TextView empty = new TextView(activity);
@@ -94,12 +98,15 @@ final class CatPicker {
                     TextView item = row instanceof TextView ? (TextView) row :
                             (TextView)activity.getLayoutInflater().inflate(android.R.layout.simple_list_item_1,parent,false);
                     item.setText(activity.getString(R.string.cat_named_row,getItem(position),ids.get(position)));
+                    packs.bind(item,ids.get(position),stage[0]);
                     return item;
                 }
                 if (row == null) row = activity.getLayoutInflater().inflate(R.layout.row_editor_item,parent,false);
                 int id = ids.get(position);
                 ((TextView) row.findViewById(R.id.rowIndex)).setText(String.valueOf(id));
-                ((TextView) row.findViewById(R.id.rowTitle)).setText(getItem(position));
+                TextView title=row.findViewById(R.id.rowTitle);
+                title.setText(getItem(position));
+                packs.bind(title,id,stage[0]);
                 TextView status = row.findViewById(R.id.rowMeta);
                 boolean owned = document.catUnlocked(id);
                 status.setTextColor(activity.getColor(owned ? R.color.primary : R.color.muted));
@@ -112,6 +119,7 @@ final class CatPicker {
             @Override public View getView(int position, View row, ViewGroup parent) {
                 TextView item = (TextView) super.getView(position,row,parent);
                 item.setText(android.text.TextUtils.concat(String.valueOf(ids.get(position)), "  ", getItem(position)));
+                packs.bind(item,ids.get(position),stage[0]);
                 return item;
             }
         };
@@ -119,12 +127,12 @@ final class CatPicker {
         int count = document.catCount();
         String[] searchable = new String[count];
         String[][] forms = new String[count][];
-        boolean[] abnormalIds = new boolean[count];
+        boolean[] abnormalIds = document.abnormalCats(names);
+        String[][] original = new String[count][];
         for (int id=0; id<count; id++) {
             String raw = id<names.length ? names[id] : "";
-            forms[id] = raw.split(" / ",-1);
-            searchable[id] = normalizeSearch.apply(raw);
-            abnormalIds[id] = isAbnormalCatName(forms[id]);
+            original[id] = raw.split(" / ",-1);
+            forms[id] = original[id].clone();
         }
         DragSelectionController[] drag = {null};
         Runnable filter = () -> {
@@ -143,7 +151,9 @@ final class CatPicker {
                 if(!abnormal && (stage[0]>=forms[id].length || forms[id][stage[0]].isEmpty())) continue;
                 int rarity = allRarities ? 0 : document.catRarity(id);
                 if(!allRarities && (rarity<0 || rarity>=rarities.length || !rarities[rarity])) continue;
-                String name = abnormal?activity.getString(R.string.cat_abnormal):forms[id][stage[0]];
+                String name = stage[0]<forms[id].length ? forms[id][stage[0]] : forms[id][0];
+                if (abnormal) name = name.isEmpty() ? activity.getString(R.string.cat_abnormal)
+                        : activity.getString(R.string.cat_abnormal_named,name);
                 if(!query.isEmpty() && !(numericQuery ? Integer.toString(id).equals(normalizedId) : searchable[id].contains(query))) continue;
                 ids.add(id);
                 CharSequence display = name;
@@ -236,7 +246,14 @@ final class CatPicker {
             LinearLayout.LayoutParams switchParams = new LinearLayout.LayoutParams(-1,dp(activity, 64));
             switchParams.topMargin=dp(activity, 12);
             options.addView(abnormal,switchParams);
-            abnormal.setOnCheckedChangeListener((button,checked)->{hideAbnormal[0]=checked;filter.run();});
+            abnormal.setOnCheckedChangeListener((button,checked) -> {
+                hideAbnormal[0] = checked;
+                if (checked && batchMode[0] && selection.removeIf(id -> abnormalIds[id])) {
+                    batch.setText(activity.getString(R.string.cat_batch_done,selection.size()));
+                    batch.setEnabled(!selection.isEmpty());
+                }
+                filter.run();
+            });
             com.google.android.material.materialswitch.MaterialSwitch owned = new com.google.android.material.materialswitch.MaterialSwitch(activity);
             owned.setTrackTintList(androidx.appcompat.content.res.AppCompatResources.getColorStateList(activity,R.color.cat_segment_background));
             owned.setThumbTintList(androidx.appcompat.content.res.AppCompatResources.getColorStateList(activity,R.color.cat_segment_text));
@@ -326,7 +343,22 @@ final class CatPicker {
             String editorTitle = activity.getString(R.string.cat_named_title,selectedName.isEmpty()?activity.getString(R.string.cat_abnormal):selectedName,selected);
             pages.select(picker.path + "-" + selected, () -> individual.accept(selected, editorTitle));
         });
-        filter.run();
+        packs.watch(()->{
+            int first=list.getFirstVisiblePosition();
+            int top=list.getChildCount()==0?0:list.getChildAt(0).getTop();
+            for(int id=0;id<count;id++) {
+                StringBuilder query=new StringBuilder(id<names.length?names[id]:"");
+                for(int f=0;f<original[id].length;f++){
+                    String raw=original[id][f];
+                    String label=raw.isEmpty() || abnormalIds[id] ? raw : packs.display(id,f,raw);
+                    forms[id][f]=label;
+                    if(!label.equals(raw))query.append(" / ").append(label);
+                }
+                searchable[id]=normalizeSearch.apply(query.toString());
+            }
+            filter.run();
+            if(first>=0)list.setSelectionFromTop(first,top);
+        });
         picker.interceptBack = () -> {
             if (!batchMode[0]) return false;
             int first = list.getFirstVisiblePosition();
@@ -340,18 +372,5 @@ final class CatPicker {
             return true;
         };
         cancel.setOnClickListener(v -> pages.back());
-    }
-    static boolean isAbnormalCatName(String[] forms) {
-        if (forms == null || forms.length == 0) return true;
-        for (String form : forms) {
-            if (form == null) continue;
-            // Generated name tables quote whitespace-only placeholders as
-            // `" /  / "`; Android normally strips those quotes, but keeping
-            // This normalization here makes abnormal detection independent of
-            // the resource parser and regional catalog formatting.
-            String normalized=form.replace("\"", "").replace("'", "").replaceAll("\\s+", "").replace("/", "");
-            if (!normalized.isEmpty()) return false;
-        }
-        return true;
     }
 }

@@ -18,15 +18,17 @@ final class IndividualCatEditor {
     private final int cat;
     private final String title;
     private final LevelInput levelInput;
+    private final Runnable editTalents;
     private final Runnable applied;
     private final Consumer<RuntimeException> failed;
     private final String[] labels;
-    private final String[] rows = new String[5];
+    private final String[] rows = new String[6];
     private EditorPages.Page page;
 
     IndividualCatEditor(AppCompatActivity activity, EditorPages pages, SaveDocument document, int cat, String title,
-                        LevelInput levelInput, Runnable applied, Consumer<RuntimeException> failed) {
+                        LevelInput levelInput, Runnable editTalents, Runnable applied, Consumer<RuntimeException> failed) {
         this.pages = pages; this.activity = activity; this.document = document; this.cat = cat; this.title = title;
+        this.editTalents = editTalents;
         this.levelInput = levelInput; this.applied = applied; this.failed = failed;
         labels = activity.getResources().getStringArray(R.array.cat_detail_labels);
 
@@ -44,11 +46,13 @@ final class IndividualCatEditor {
                     document.setCatPlusLevel(cat, value); refresh();
                 }, 0, document.catMaxPlusLevel(cat));
                 else if (position == 3) chooseForm();
+                else if (position == 5) editTalents.run();
                 else new AppDialog(activity).setTitle(R.string.cat_reset_title).setMessage(R.string.cat_reset_confirm)
                         .setNegativeButton(R.string.close, null)
                         .setPositiveButton(R.string.cat_reset_action, (d, which) -> apply(() -> document.resetCat(cat))).show();
             } catch (RuntimeException error) { failed.accept(error); }
         });
+        page.onReturn = this::refresh;
     }
 
     private void chooseForm() {
@@ -69,6 +73,7 @@ final class IndividualCatEditor {
         rows[2] = labels[2] + ": " + document.catPlusLevel(cat);
         rows[3] = activity.getString(R.string.cat_current_form_label, document.catCurrentForm(cat));
         rows[4] = labels[3];
+        rows[5] = activity.getString(R.string.edit_cat_talents);
         if (page != null) page.refresh();
     }
 }

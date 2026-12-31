@@ -136,7 +136,7 @@
     <string name="unlock_all_cats_warning">此选项包含异常猫如豹猫的取得，可能导致数据异常，安全的全猫请使用“获取全部可正常获取的猫咪”。</string>
     <string-array name="cat_detail_labels"><item>已解锁</item><item>基础等级</item><item>加值等级</item><item>移除并完整重置这只猫</item></string-array><string name="cat_current_form_label">当前形态：%1$d</string><string name="cat_current_form_title">选择当前形态</string><string-array name="cat_form_stages"><item>一阶（0）</item><item>二阶（1）</item><item>三阶（2）</item><item>四阶（3）</item></string-array>
     <string name="cat_extras_title">本能与猫咪图鉴</string><string-array name="cat_extra_actions"><item>按猫咪 ID 切换图鉴奖励状态</item><item>按猫咪 ID 编辑本能</item><item>领取全部猫咪图鉴奖励</item><item>移除全部猫咪图鉴奖励</item><item>最大化全部可用本能</item></string-array><string name="all_talent_level">全部可用本能的等级</string>
-    <string name="talents_title">本能</string><string name="max_all_talents">全部本能满级</string><string name="no_talents">这只猫没有本能记录。</string><string name="talent_row">本能 %1$d · 等级 %2$d</string><string name="talent_id">本能 %1$d</string>
+    <string name="talents_title">本能</string><string name="max_all_talents">全部本能满级</string><string name="no_talents">这只猫没有本能记录。</string><string name="talent_row">本能 %1$d · 等级 %2$d / %3$d</string><string name="talent_id">本能 %1$d</string>
     <string name="special_skills_title">基础升级</string><string name="special_skill_row">%1$s（ID %2$d）· 基础 %3$d · 加值 %4$d</string><string-array name="special_skill_names"><item>攻击力</item><item>射程</item><item>充电</item><item>工作</item><item>钱包</item><item>耐力</item><item>研究</item><item>会计</item><item>学习</item><item>统率力</item></string-array><string-array name="skill_level_labels"><item>基础等级</item><item>加值等级</item></string-array>
     <string name="other_guide_title">游玩时间与敌人图鉴</string><string name="current_energy_label">当前统率力</string><string name="enemy_id_label">敌人 ID</string><string name="enemy_id_hint">有效范围：%1$d–%2$d</string><string-array name="other_guide_actions"><item>编辑游玩时间</item><item>切换单个敌人图鉴</item><item>解锁全部敌人图鉴</item><item>重置全部敌人图鉴</item></string-array>
     <string name="rewards_title">用户等级奖励</string><string name="reward_id_label">奖励 ID</string><string name="reward_not_unlocked">该奖励高于当前用户等级。</string><string-array name="reward_actions"><item>标记一个已解锁奖励为已领取</item><item>取消一个奖励的领取标记</item><item>修复高于当前等级的错误领取状态</item><item>关闭所有等级排行通知</item><item>一键标记全部已解锁奖励为已领取</item></string-array>
@@ -245,6 +245,8 @@
     <string name="root_no_any_game">无法检测到任何地区版本的猫战存在于手机！</string><string name="root_custom_package">自定义</string><string name="root_custom_package_hint">例如 jp.co.ponos.battlecats</string><string name="root_invalid_package">请输入有效的 Android 包名。</string><string name="root_write_target">选择写入目标</string>
     <string name="session_current_badge">当前</string>
     <string name="session_meta">修改于 %1$s · %2$d 字节</string>
+    <string name="edit_cat_talents">编辑本能</string>
+    <string name="cat_abnormal_named">异常 · %1$s</string>
     <string name="cat_abnormal">异常</string>
     <string name="cat_named_title">%1$s · ID %2$d</string>
     <string name="cat_filters">过滤器</string>
@@ -3918,4 +3920,28 @@
     <string name="batch_part">部件编号</string>
     <string name="batch_level">等级</string>
     <string name="batch_upgrade_warning">基础升级超过正常上限，进入游戏后数值可能被重置。</string>
+    <string name="rare_trade_jp_limit">日版 16.1.0 起，游戏每次兑换只能领取 1 张稀有券，填写更大的数量也不会增加。</string>
+    <string name="pack_title">附加包</string>
+    <string name="pack_source">下载源</string>
+    <string name="pack_icons">猫咪图片 · %1$s</string>
+    <string name="pack_names">猫咪名称翻译 · %1$s</string>
+    <string name="pack_zh">简体中文</string>
+    <string name="pack_hant">繁体中文</string>
+    <string name="pack_ja">日语</string>
+    <string name="pack_ko">韩语</string>
+    <string name="pack_en">英语</string>
+    <string name="pack_download">下载并启用</string>
+    <string name="pack_on">已启用</string>
+    <string name="pack_off">已停用</string>
+    <string name="pack_enable">启用</string>
+    <string name="pack_disable">停用</string>
+    <string name="pack_remove">删除</string>
+    <string name="pack_busy">正在下载，请稍候</string>
+    <string name="pack_icons_info">按当前存档地区和形态显示猫咪图标。来自 battlecats-assets，部分隐藏角色没有图片。仅影响编辑器显示。</string>
+    <string name="pack_names_info">按系统语言显示猫名，可用原名或译名搜索。名称来自 Battle Cats Info，部分地区限定角色使用非官方译名。</string>
+    <string name="pack_corrupt">名称包损坏，请删除后重新下载。</string>
+    <string name="pack_failed">下载或校验失败，请切换下载源后重试。</string>
+    <string name="pack_success">已下载并启用，返回猫咪列表即可查看。</string>
+    <string name="pack_delete_failed">删除失败，请重试。</string>
+    <string-array name="pack_hosts"><item>自动切换</item><item>jsDelivr</item><item>GH Proxy</item><item>GitHub</item><item>Fastly CDN</item></string-array>
 </resources>

@@ -14,6 +14,10 @@ public final class GameVersions {
         return UpstreamGameData.forRegion(region).saveVersion;
     }
 
+    public static boolean singleRareTicketTrade(SaveDocument.Region region, int version) {
+        return region == SaveDocument.Region.JP && version >= 160100;
+    }
+
     public static boolean supported(SaveDocument.Region region, int version) {
         int series=version/100;
         return version >= 150500 && version <= latestSaveVersion(region)

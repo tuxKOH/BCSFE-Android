@@ -708,12 +708,12 @@ public final class MainActivity extends AppCompatActivity {
                 list.setOnItemClickListener((parent,row,position,id)->showFeatureCategory(categories[position], position));
                 return;
             }
-            if (query.matches("3-1-1-(0|[1-9][0-9]{0,4})(-[1-5])?")) {
+            if (query.matches("3-1-1-(0|[1-9][0-9]{0,4})(-[1-6])?")) {
                 int cat = Integer.parseInt(query.split("-")[3]);
                 if (document.hasCatProfile() && cat < document.catCount()) {
                     String path = "3-1-1-" + cat;
                     String name = CatPicker.title(this,document,cat);
-                    submenus.registerCat(path,name,() -> editIndividualCat(cat,name));
+                    submenus.registerCat(path,name,() -> editIndividualCat(cat,name),() -> editTalents(cat));
                 }
             }
             if (query.matches("[1-9][0-9]*(-[0-9]+){2,6}")) {
@@ -1273,7 +1273,25 @@ public final class MainActivity extends AppCompatActivity {
             } else editNumberText(labels[index], readers[index].getAsInt(), changes[index]);
         });
     }
-    private void tradeRareTickets() { EditText field=numberField(R.string.rare_trade_amount,"1");new AppDialog(this).setTitle(R.string.rare_trade_title).setView(dialogInput(field)).setNegativeButton(R.string.close,null).setPositiveButton(android.R.string.ok,(d,w)->{try{document.tradeRareTickets(Integer.parseInt(field.getText().toString()));persistApplied();pages.refresh();}catch(IllegalStateException e){Toast.makeText(this,R.string.storage_full,Toast.LENGTH_LONG).show();}catch(Exception e){Toast.makeText(this,R.string.invalid_number,Toast.LENGTH_SHORT).show();}}).show(); }
+    private void tradeRareTickets() {
+        EditText field=numberField(R.string.rare_trade_amount,"1");
+        AppDialog dialog=new AppDialog(this);
+        if (io.github.tuxkoh.bcsfe.core.GameVersions.singleRareTicketTrade(document.region(),document.gameVersion()))
+            dialog.setMessage(R.string.rare_trade_jp_limit);
+        dialog.setTitle(R.string.rare_trade_title).setView(dialogInput(field))
+                .setNegativeButton(R.string.close,null)
+                .setPositiveButton(android.R.string.ok,(d,w)->{
+                    try {
+                        document.tradeRareTickets(Integer.parseInt(field.getText().toString()));
+                        persistApplied();
+                        pages.refresh();
+                    } catch(IllegalStateException e) {
+                        Toast.makeText(this,R.string.storage_full,Toast.LENGTH_LONG).show();
+                    } catch(Exception e) {
+                        Toast.makeText(this,R.string.invalid_number,Toast.LENGTH_SHORT).show();
+                    }
+                }).show();
+    }
     private void editSeeds() {
         if(!document.hasItemProfile()){unsupportedVersion();return;}
         String[] labels=getResources().getStringArray(R.array.seed_labels);
@@ -1653,6 +1671,7 @@ public final class MainActivity extends AppCompatActivity {
         new IndividualCatEditor(this,pages,document,index,title,
                 (label,current,change,minimum,maximum) ->
                         editCatLevelText(label,current,change::accept,minimum,maximum),
+                () -> editTalents(index),
                 this::persistApplied,this::showFieldError).show();
     }
     private void confirmCatReset(int cat) { int message=cat<0?R.string.cat_reset_all_confirm:R.string.cat_reset_confirm;new AppDialog(this).setTitle(R.string.cat_reset_title).setMessage(message).setNegativeButton(R.string.close,null).setPositiveButton(R.string.cat_reset_action,(d,w)->{if(cat<0)document.resetAllCats();else document.resetCat(cat);persistApplied();}).show(); }
@@ -1678,7 +1697,7 @@ public final class MainActivity extends AppCompatActivity {
             String[] rows = new String[talents.size()+1];
             for (int i=0; i<talents.size(); i++) {
                 SaveDocument.TalentValue talent = talents.get(i);
-                rows[i] = getString(R.string.talent_row, talent.id, talent.level);
+                rows[i] = getString(R.string.talent_row, talent.id, talent.level, talent.maxLevel);
             }
             rows[talents.size()] = getString(R.string.max_all_talents);
             return rows;

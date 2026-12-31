@@ -156,6 +156,7 @@ final class BatchEditor {
     private void updateCount() {
         if (importing) return;
         int count=0;
+        int targetVersion=source.gameVersion();
         targetRegion=source.region();
         for (EditText field : lines) {
             String raw=field.getText().toString().trim();
@@ -164,6 +165,10 @@ final class BatchEditor {
             try {
                 BatchPlan.Command command=raw.isEmpty() ? null : BatchPlan.parseLine(raw,1);
                 preview.setText(command==null ? activity.getString(R.string.batch_guide) : describe(command,targetRegion));
+                if (command!=null && command.path.equals("1-3"))
+                    targetVersion=GameVersions.conversionById(targetRegion,command.arg(0));
+                if (command!=null && command.path.equals("2-3-5") && GameVersions.singleRareTicketTrade(targetRegion,targetVersion))
+                    preview.append("\n"+activity.getString(R.string.rare_trade_jp_limit));
                 preview.setTextColor(activity.getColor(command==null ? R.color.muted : R.color.primary));
                 if (command!=null && command.path.equals("1-2")) targetRegion=SaveDocument.Region.values()[command.arg(0)-1];
             } catch (IllegalArgumentException invalid) {
